@@ -77,9 +77,13 @@ h1, h2, h3, p { margin: 0; }
 .menu[hidden] { display: none; }
 .menu ol { margin: 0; padding: 0; list-style: none; text-align: center; counter-reset: m; }
 .menu li { overflow: hidden; }
-.menu a { display: block; font-size: clamp(48px, 9vw, 120px); line-height: 1.02; font-weight: 600; letter-spacing: -0.05em; text-decoration: none; transition: color 0.3s; animation: menu-in 0.7s var(--ease) both; }
+.menu a { display: block; font-size: clamp(28px, min(6vw, 6.4vh), 76px); line-height: 1.06; font-weight: 600; letter-spacing: -0.05em; text-decoration: none; transition: color 0.3s; animation: menu-in 0.7s var(--ease) both; }
 .menu li:nth-child(2) a { animation-delay: 0.05s; } .menu li:nth-child(3) a { animation-delay: 0.1s; }
 .menu li:nth-child(4) a { animation-delay: 0.15s; } .menu li:nth-child(5) a { animation-delay: 0.2s; }
+.menu li:nth-child(6) a { animation-delay: 0.25s; } .menu li:nth-child(7) a { animation-delay: 0.3s; } .menu li:nth-child(8) a { animation-delay: 0.35s; }
+.menu li:nth-child(9) a { animation-delay: 0.4s; } .menu li:nth-child(10) a { animation-delay: 0.45s; }
+/* The page you are on is marked in the menu. */
+.menu a[aria-current="page"] { color: #7fb2ea; font-family: var(--serif); font-style: italic; font-weight: 400; }
 .menu a:hover { color: #7fb2ea; font-family: var(--serif); font-style: italic; font-weight: 400; }
 @keyframes menu-in { from { transform: translateY(100%); } }
 

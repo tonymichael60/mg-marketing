@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<!-- Generated from index.html by scripts/new-site-pages.mjs: edit index.html and re-run it, not this file. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ — MediaGroots</title>
+  <meta name="description" content="MediaGroots is a digital marketing and growth studio. We plant strategy, grow content and scale campaigns that turn attention into revenue.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Urbanist:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=111">
+</head>
+<body>
+  <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
+  <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="light" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="top">
+    <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
+    <a class="top__logo" href="index.html" aria-label="MediaGroots home">
+      <svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg>
+      <span>media<em>groots</em></span>
+    </a>
+    <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Main" hidden>
+    <!-- Each part of the site also has its own page (generated from this file by scripts/new-site-pages.mjs). -->
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="work.html">Work</a></li>
+      <li><a href="method.html">Method</a></li>
+      <li><a href="clients.html">Clients</a></li>
+      <li><a href="what-we-build.html">What we build</a></li>
+      <li><a href="results.html">Results</a></li>
+      <li><a href="faq.html" aria-current="page">FAQ</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ol>
+  </nav>
+
+  <!-- Side index: which section is in view. -->
+  <div class="hero__scroll idle-scroll" aria-hidden="true">Scroll</div>
+  <!-- Badge: the MG marketing logo inside a ring of text. The ring turns with the page scroll (clockwise going down);
+       clicking the logo glides back to the top, so the ring winds back to where it started. -->
+  <a class="badge" href="#home" aria-label="MediaGroots marketing, back to top">
+    <svg class="badge__ring" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="badge-path" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"/></defs>
+      <text><textPath href="#badge-path" textLength="527" lengthAdjust="spacing">MEDIAGROOTS • DIGITAL MARKETING &amp; GROWTH STUDIO • </textPath></text>
+    </svg>
+    <img class="badge__logo" src="assets/mg-marketing-logo.png" alt="" width="1390" height="1020">
+  </a>
+  <aside class="index"><span class="index__bar" aria-hidden="true"><i></i></span><ol aria-hidden="true"></ol><a class="index__top" href="#home" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg><span>Top</span></a></aside>
+
+  <main>
+    <section class="sec faq" id="faq" data-label="FAQ" data-bg="#00264D" data-fg="light" data-aura="#4d8fd6,#000B18,#0052A2">
+      <h2 class="faq__title" data-reveal>Questions, <i>answered</i></h2>
+      <div class="faq__list">
+        <details data-reveal><summary>What’s the typical timeline from idea to v1?</summary><p>Typically 3–8 weeks depending on scope and complexity. We move from discovery to deployment with regular check-ins.</p></details>
+        <details data-reveal><summary>What do we need to start?</summary><p>A clear problem statement, success metrics, access to sample data, and a stakeholder who can make decisions. We’ll run a kickoff workshop to align scope.</p></details>
+        <details data-reveal><summary>Which models and stack do you use?</summary><p>Modern, scalable stacks like React, Node.js and cloud services. We choose models and APIs based on the use case, performance and cost.</p></details>
+        <details data-reveal><summary>Are model and API costs included in pricing?</summary><p>Model and API costs are usually billed separately based on usage. We share estimates upfront and help optimise costs.</p></details>
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact" data-label="Contact" data-bg="#000B18" data-fg="light" data-aura="#0052A2,#000B18,#4d8fd6">
+      <h2 class="contact__title">
+        <span>Let’s</span>
+        <span>grow</span>
+        <span class="rotator rotator--serif" data-words="brands|revenue|roots|futures">brands</span>
+        <span>together</span>
+      </h2>
+      <div class="contact__info">
+        <div class="office"><span class="office__icon" aria-hidden="true"></span><b>India</b><p>Thodupuzha, Kerala</p></div>
+        <div class="office"><span class="office__icon" aria-hidden="true"></span><b>Email</b><p><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></p></div>
+        <div class="office"><span class="office__icon" aria-hidden="true"></span><b>Phone</b><p><a href="tel:+16475550172">+1 (647) 555 0172</a></p></div>
+      </div>
+      <div class="contact__foot">
+        <div><small>Start a project</small><a class="contact__mail" href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></div>
+        <ul class="contact__social"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Facebook</a></li><li><a href="#">X</a></li></ul>
+        <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="water.js?v=111" defer></script>
+  <script src="app.js?v=111" defer></script>
+</body>
+</html>

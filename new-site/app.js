@@ -11,6 +11,9 @@
   // Progress through a pinned section: 0 when its top reaches the viewport top, 1 when its bottom does.
   const progress = el => { const r = el.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? clamp(-r.top / span, 0, 1) : 0; };
 
+  /* Every page shares this script; the home page has all the sections, the other pages one or two. Each
+     section's behaviour below runs only when that section is on the page. */
+
   /* Section colours and side index */
   const sections = $$('.sec');
   const indexList = $('.index ol');
@@ -98,9 +101,12 @@
     const r = wbPhoto.getBoundingClientRect(), size = `${Math.round(r.width)}x${Math.round(r.height)}x${wbImg.naturalWidth}`;
     if (size !== zoomSize && buildTiles(r.width, r.height)) zoomSize = size;
   }
-  wbImg.loading = 'eager';
-  if (wbImg.complete) prepareTiles(); else wbImg.addEventListener('load', prepareTiles, { once: true });
-  addEventListener('resize', () => requestAnimationFrame(prepareTiles));
+  // What we build's zoom tiles (only on pages with that section).
+  if (build) {
+    wbImg.loading = 'eager';
+    if (wbImg.complete) prepareTiles(); else wbImg.addEventListener('load', prepareTiles, { once: true });
+    addEventListener('resize', () => requestAnimationFrame(prepareTiles));
+  }
   function zoomFrame(g, r, vw, vh) {
     prepareTiles();
     const ready = zoomTiles.length > 0, show = ready && g > 0.001 && g < 0.999;
@@ -119,6 +125,7 @@
     }
   }
   function buildFrame() {
+    if (!build) return false;
     const p = progress(build), vw = innerWidth, vh = innerHeight;
     // 1 → 2: the picture zooms up towards the full screen and breaks into tiles that drift apart and fade,
     // dissolving into the navy panel that grows behind it.
@@ -165,6 +172,7 @@
   const backOut = t => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
   let mediaShift = [0, 0];
   function brandFrame() {
+    if (!work) return false;
     const vw = innerWidth, vh = innerHeight, r = work.getBoundingClientRect(), len = BRAND_VH * vh;
     const b = clamp((-r.top - (r.height - vh - len)) / len, 0, 1);
     // The card's untransformed centre: its on-screen centre less the shift applied last frame.
@@ -242,10 +250,13 @@
 
   /* Measure list: hovering a row blurs the others */
   const measure = $('.measure__list');
-  $$('li', measure).forEach(li => {
-    li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') measure.classList.add('has-focus'); });
-    li.addEventListener('pointerleave', () => measure.classList.remove('has-focus'));
-  });
+  // Only with Results on the page.
+  if (measure) {
+    $$('li', measure).forEach(li => {
+      li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') measure.classList.add('has-focus'); });
+      li.addEventListener('pointerleave', () => measure.classList.remove('has-focus'));
+    });
+  }
 
   /* Pinned sections */
   const svc = $('.services'), svcItems = $$('.services__list li'), svcGroups = $$('.services__group');
@@ -329,10 +340,10 @@
     if (gliding && dir !== gliding.dir) { cancelGlide(); swallow = false; }
     if (gliding || (swallow && sameGesture && dir === swallowDir)) { e.preventDefault(); return; }
     swallow = false;
-    const aboutTop = secTop(about);
+    const aboutTop = about && $('.hero') ? secTop(about) : 0;
     // Only a fresh scroll that starts on the hero itself (the top half of the way to About) jumps; scrolling back
     // up from About and down again just scrolls.
-    if (dir > 0 && !sameGesture && (smoothTarget ?? scrollY) < aboutTop * 0.5) {
+    if (aboutTop && dir > 0 && !sameGesture && (smoothTarget ?? scrollY) < aboutTop * 0.5) {
       e.preventDefault();
       if (reduce) scrollTo({ top: aboutTop, behavior: 'instant' }); else glide(aboutTop, 1050);
       swallow = true; swallowDir = dir;
@@ -341,9 +352,9 @@
     // End of Work → Method: a fresh downward scroll from the closing line ("And grow from deep groots.", the
     // last quarter screen of Work) up to Method's top glides straight to Method, so "Driven by deep groots"
     // lands centred. No stop on the way: a scroll that is already moving carries on through.
-    const methodTop = Math.round(secTop(method)), workEnd = Math.round(secTop(work) + work.offsetHeight - innerHeight);
+    const methodTop = work && method ? Math.round(secTop(method)) : 0, workEnd = methodTop ? Math.round(secTop(work) + work.offsetHeight - innerHeight) : 0;
     const yNow = smoothTarget ?? scrollY;
-    if (dir > 0 && !sameGesture && yNow >= workEnd - innerHeight * 0.25 && yNow < methodTop - 2) {
+    if (methodTop && dir > 0 && !sameGesture && yNow >= workEnd - innerHeight * 0.25 && yNow < methodTop - 2) {
       e.preventDefault();
       if (reduce) scrollTo({ top: methodTop, behavior: 'instant' }); else glide(methodTop, 1050);
       swallow = true; swallowDir = dir;
@@ -355,7 +366,7 @@
     const y = smoothTarget ?? scrollY, dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     const end = sec => Math.round(secTop(sec) + sec.offsetHeight - innerHeight);
     const measureSec = $('.measure');
-    const breaks = [[end(method), Math.round(secTop(clients))], [end(clients), Math.round(secTop(build))], [end(build), Math.round(secTop(measureSec))]];
+    const breaks = [[method, clients], [clients, build], [build, measureSec]].filter(([a, b]) => a && b).map(([a, b]) => [end(a), Math.round(secTop(b))]);
     for (const [at, next] of breaks) {
       if (dir > 0 && Math.abs(y - at) < 6 && !sameGesture) {
         e.preventDefault();
@@ -386,59 +397,62 @@
   // furthest from the ring inside it. Each ring takes a share of the names in proportion to its size. On phones
   // the orbits hold fewer and the rest slide past in a strip. Hovering, focusing or tapping a name puts its logo
   // under the spotlight; left alone, the light moves on to the next client every few seconds.
-  const orbits = $('.clients__orbits'), strip = $('.clients__strip'), track = $('.clients__track');
-  const chip = (i, ring) => { const a = document.createElement('a'); a.href = '#clients'; a.dataset.i = i; a.innerHTML = ring ? `<span>${clientNames[i].textContent}</span>` : clientNames[i].textContent; return a; };
-  function layoutClients() {
-    const n = clientNames.length, phone = innerWidth < 760;
-    const ks = phone ? [0.85] : n <= 8 ? [0.85] : n <= 16 ? [0.6, 1] : [0.56, 0.78, 1];
-    const fit = phone ? Math.min(n, 6) : n, sum = ks.reduce((x, y) => x + y, 0);
-    let left = fit, next = 0, inner = [];
-    orbits.innerHTML = ''; track.innerHTML = '';
-    const R = phone ? innerWidth * 0.42 : Math.min(innerHeight * 0.37, 390);
-    orbits.style.setProperty('--sx', phone ? 1 : clamp(innerWidth * 0.44 / R, 1, ks.length === 1 ? 1.3 : 2).toFixed(3));
-    const spin = document.createElement('div');
-    spin.className = 'clients__spin';
-    orbits.appendChild(spin);
-    ks.forEach((k, r) => {
-      const cnt = r === ks.length - 1 ? left : Math.round(fit * k / sum); left -= cnt;
-      // Best offset: the one whose angles stay furthest from the inner ring's.
-      let off = 0, best = -1;
-      for (let o = 0; o < 360 / cnt; o++) {
-        let m = 360;
-        for (let i = 0; i < cnt; i++) for (const b of inner) { const d = Math.abs(((o + i * 360 / cnt - b) % 360 + 540) % 360 - 180); if (d < m) m = d; }
-        if (m > best) { best = m; off = o; }
-      }
-      inner = Array.from({ length: cnt }, (_, i) => off + i * 360 / cnt);
-      const ring = document.createElement('div');
-      ring.className = 'clients__ring';
-      ring.style.cssText = `--k:${k};--n:${cnt};--off:${off}deg`;
-      for (let i = 0; i < cnt; i++) { const a = chip(next++, true); a.style.setProperty('--i', i); ring.appendChild(a); }
-      spin.appendChild(ring);
-      const line = document.createElement('i');
-      line.style.setProperty('--k', k);
-      orbits.insertBefore(line, spin);
-    });
-    const rest = [];
-    for (; next < n; next++) rest.push(next);
-    strip.classList.toggle('is-on', rest.length > 0);
-    for (const copy of [0, 1]) rest.forEach(i => track.appendChild(chip(i, false)));
-    showClient(clientOn);
+  // Only with Clients on the page.
+  if (clients) {
+    const orbits = $('.clients__orbits'), strip = $('.clients__strip'), track = $('.clients__track');
+    const chip = (i, ring) => { const a = document.createElement('a'); a.href = '#clients'; a.dataset.i = i; a.innerHTML = ring ? `<span>${clientNames[i].textContent}</span>` : clientNames[i].textContent; return a; };
+    function layoutClients() {
+      const n = clientNames.length, phone = innerWidth < 760;
+      const ks = phone ? [0.85] : n <= 8 ? [0.85] : n <= 16 ? [0.6, 1] : [0.56, 0.78, 1];
+      const fit = phone ? Math.min(n, 6) : n, sum = ks.reduce((x, y) => x + y, 0);
+      let left = fit, next = 0, inner = [];
+      orbits.innerHTML = ''; track.innerHTML = '';
+      const R = phone ? innerWidth * 0.42 : Math.min(innerHeight * 0.37, 390);
+      orbits.style.setProperty('--sx', phone ? 1 : clamp(innerWidth * 0.44 / R, 1, ks.length === 1 ? 1.3 : 2).toFixed(3));
+      const spin = document.createElement('div');
+      spin.className = 'clients__spin';
+      orbits.appendChild(spin);
+      ks.forEach((k, r) => {
+        const cnt = r === ks.length - 1 ? left : Math.round(fit * k / sum); left -= cnt;
+        // Best offset: the one whose angles stay furthest from the inner ring's.
+        let off = 0, best = -1;
+        for (let o = 0; o < 360 / cnt; o++) {
+          let m = 360;
+          for (let i = 0; i < cnt; i++) for (const b of inner) { const d = Math.abs(((o + i * 360 / cnt - b) % 360 + 540) % 360 - 180); if (d < m) m = d; }
+          if (m > best) { best = m; off = o; }
+        }
+        inner = Array.from({ length: cnt }, (_, i) => off + i * 360 / cnt);
+        const ring = document.createElement('div');
+        ring.className = 'clients__ring';
+        ring.style.cssText = `--k:${k};--n:${cnt};--off:${off}deg`;
+        for (let i = 0; i < cnt; i++) { const a = chip(next++, true); a.style.setProperty('--i', i); ring.appendChild(a); }
+        spin.appendChild(ring);
+        const line = document.createElement('i');
+        line.style.setProperty('--k', k);
+        orbits.insertBefore(line, spin);
+      });
+      const rest = [];
+      for (; next < n; next++) rest.push(next);
+      strip.classList.toggle('is-on', rest.length > 0);
+      for (const copy of [0, 1]) rest.forEach(i => track.appendChild(chip(i, false)));
+      showClient(clientOn);
+    }
+    let clientOn = 0, ringHeld = false;
+    const showClient = i => {
+      clientOn = i;
+      $$('a[data-i]', clients).forEach(a => a.classList.toggle('is-on', +a.dataset.i === i));
+      clientLogos.forEach((img, j) => img.classList.toggle('is-on', j === i));
+    };
+    const pick = e => { const a = e.target.closest('a[data-i]'); if (a) showClient(+a.dataset.i); return a; };
+    clients.addEventListener('pointerover', pick);
+    clients.addEventListener('focusin', pick);
+    clients.addEventListener('click', e => { if (pick(e)) e.preventDefault(); });
+    for (const el of [orbits, strip]) { el.addEventListener('pointerenter', () => { ringHeld = true; }); el.addEventListener('pointerleave', () => { ringHeld = false; }); }
+    layoutClients();
+    let clientsResize = 0;
+    addEventListener('resize', () => { clearTimeout(clientsResize); clientsResize = setTimeout(layoutClients, 150); });
+    setInterval(() => { if (!ringHeld && !reduce && body.dataset.section === 'clients') showClient((clientOn + 1) % clientNames.length); }, 2800);
   }
-  let clientOn = 0, ringHeld = false;
-  const showClient = i => {
-    clientOn = i;
-    $$('a[data-i]', clients).forEach(a => a.classList.toggle('is-on', +a.dataset.i === i));
-    clientLogos.forEach((img, j) => img.classList.toggle('is-on', j === i));
-  };
-  const pick = e => { const a = e.target.closest('a[data-i]'); if (a) showClient(+a.dataset.i); return a; };
-  clients.addEventListener('pointerover', pick);
-  clients.addEventListener('focusin', pick);
-  clients.addEventListener('click', e => { if (pick(e)) e.preventDefault(); });
-  for (const el of [orbits, strip]) { el.addEventListener('pointerenter', () => { ringHeld = true; }); el.addEventListener('pointerleave', () => { ringHeld = false; }); }
-  layoutClients();
-  let clientsResize = 0;
-  addEventListener('resize', () => { clearTimeout(clientsResize); clientsResize = setTimeout(layoutClients, 150); });
-  setInterval(() => { if (!ringHeld && !reduce && body.dataset.section === 'clients') showClient((clientOn + 1) % clientNames.length); }, 2800);
 
   function frame() {
     ticking = false;
@@ -460,48 +474,57 @@
     for (const el of $$('[data-reveal]:not(.is-in)')) if (!el.closest('.measure__list') && el.getBoundingClientRect().top < innerHeight * 0.88) el.classList.add('is-in');
     // Results rows come in one after another once the section has arrived (top in the upper third), so the
     // stop there is noticed.
-    if (measure.getBoundingClientRect().top < innerHeight * 0.35) $$('li', measure).forEach(li => li.classList.add('is-in'));
+    if (measure && measure.getBoundingClientRect().top < innerHeight * 0.35) $$('li', measure).forEach(li => li.classList.add('is-in'));
 
-    // Services: the list slides up; the centred discipline is full strength, its group label lit.
-    // Services track the scroll closely (light smoothing only), so the list never trails behind the page.
-    again = ease('svc', progress(svc) * (svcItems.length - 1), 1) || again;
-    // Item heights are measured once (and again after a resize), never while the items are being moved.
-    if (!svcHalf) svcHalf = svcItems.map(li => li.offsetHeight / 2);
-    const step = innerWidth < 760 ? 52 : Math.min(120, innerWidth * 0.075);
-    let svcActive = 0;
-    svcItems.forEach((li, i) => {
-      const d = i - eased.svc, a = Math.abs(d);
-      li.style.transform = `translate3d(0, ${(d * step - svcHalf[i]).toFixed(1)}px, 0)`;
-      li.style.opacity = a > 3.5 ? 0 : String(Math.max(0.12, 1 - a * 0.32));
-      if (a < 0.5) svcActive = i;
-    });
-    svcGroups.forEach((g, i) => g.classList.toggle('is-on', +svcItems[svcActive].dataset.group === i));
+  // Services
+  if (svc) {
+      // Services: the list slides up; the centred discipline is full strength, its group label lit.
+      // Services track the scroll closely (light smoothing only), so the list never trails behind the page.
+      again = ease('svc', progress(svc) * (svcItems.length - 1), 1) || again;
+      // Item heights are measured once (and again after a resize), never while the items are being moved.
+      if (!svcHalf) svcHalf = svcItems.map(li => li.offsetHeight / 2);
+      const step = innerWidth < 760 ? 52 : Math.min(120, innerWidth * 0.075);
+      let svcActive = 0;
+      svcItems.forEach((li, i) => {
+        const d = i - eased.svc, a = Math.abs(d);
+        li.style.transform = `translate3d(0, ${(d * step - svcHalf[i]).toFixed(1)}px, 0)`;
+        li.style.opacity = a > 3.5 ? 0 : String(Math.max(0.12, 1 - a * 0.32));
+        if (a < 0.5) svcActive = i;
+      });
+      svcGroups.forEach((g, i) => g.classList.toggle('is-on', +svcItems[svcActive].dataset.group === i));
+  }
 
     // Featured work: one project per quarter of the scroll.
-    const wi = Math.min(workSets[0].length - 1, Math.floor(workProgress() * workSets[0].length));
-    workSets.forEach(set => set.forEach((el, i) => el.classList.toggle('is-on', i === wi)));
-    window.mgWater?.show(wi);
+  // Featured work
+  if (work) {
+      const wi = Math.min(workSets[0].length - 1, Math.floor(workProgress() * workSets[0].length));
+      workSets.forEach(set => set.forEach((el, i) => el.classList.toggle('is-on', i === wi)));
+      window.mgWater?.show(wi);
+  }
 
     // Method: s runs from -1 (heading only, first panel still below the screen) to the last stage. Each stage's panels drift from below the
     // screen to above it while d = s - i goes from -0.8 to 1; the echo panel moves faster and further right.
-    again = ease('method', progress(method) * mTexts.length - 1, gliding ? 1 : 0.35) || again;
-    const ms = eased.method, vh = innerHeight;
-    methodTitle.style.opacity = clamp(-ms * 2.2, 0, 1);
-    // The heading sits exactly centred at the start, then lifts as the first panel rises.
-    methodTitle.style.transform = `translateY(${Math.max(0, ms + 0.6) * -60}px)`;
-    // At d = 0 the main panel is centred (lower on phones, under the text); the echo trails below it.
-    const centre = innerWidth < 760 ? 0.66 : 0.5;
-    mFrames.forEach(f => {
-      const d = ms - +f.dataset.i, echo = f.classList.contains('frame--echo');
-      const y = vh * (centre + (echo ? 0.22 : 0)) - f.offsetHeight / 2 - d * vh * (echo ? 1.25 : 0.95);
-      f.style.transform = `translate3d(0, ${y}px, 0)`;
-      f.style.visibility = d < -1.2 || d > 1.5 ? 'hidden' : '';
-    });
-    mTexts.forEach((t, i) => { const d = ms - i; t.style.opacity = clamp(1 - Math.abs(d) * 2.2, 0, 1); t.style.transform = `translateY(${-d * 30}px)`; });
-    const mi = clamp(Math.round(ms), 0, mTexts.length - 1);
-    mRoll.style.transform = `translateY(${-mi * mNum.offsetHeight}px)`;
-    mRoll.style.transition = 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
-    mNum.style.opacity = clamp((ms + 0.3) * 3, 0, 1);
+  // Method
+  if (method) {
+      again = ease('method', progress(method) * mTexts.length - 1, gliding ? 1 : 0.35) || again;
+      const ms = eased.method, vh = innerHeight;
+      methodTitle.style.opacity = clamp(-ms * 2.2, 0, 1);
+      // The heading sits exactly centred at the start, then lifts as the first panel rises.
+      methodTitle.style.transform = `translateY(${Math.max(0, ms + 0.6) * -60}px)`;
+      // At d = 0 the main panel is centred (lower on phones, under the text); the echo trails below it.
+      const centre = innerWidth < 760 ? 0.66 : 0.5;
+      mFrames.forEach(f => {
+        const d = ms - +f.dataset.i, echo = f.classList.contains('frame--echo');
+        const y = vh * (centre + (echo ? 0.22 : 0)) - f.offsetHeight / 2 - d * vh * (echo ? 1.25 : 0.95);
+        f.style.transform = `translate3d(0, ${y}px, 0)`;
+        f.style.visibility = d < -1.2 || d > 1.5 ? 'hidden' : '';
+      });
+      mTexts.forEach((t, i) => { const d = ms - i; t.style.opacity = clamp(1 - Math.abs(d) * 2.2, 0, 1); t.style.transform = `translateY(${-d * 30}px)`; });
+      const mi = clamp(Math.round(ms), 0, mTexts.length - 1);
+      mRoll.style.transform = `translateY(${-mi * mNum.offsetHeight}px)`;
+      mRoll.style.transition = 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+      mNum.style.opacity = clamp((ms + 0.3) * 3, 0, 1);
+  }
 
     // The header text is dark while a pale scene (end of Work, systems list) covers the middle of the screen
     // (also while gliding out of it, when the next section is already active), and back to the active
@@ -511,8 +534,8 @@
     if (want && body.dataset.fg !== want) body.dataset.fg = want;
 
     // The spotlight only switches on once the page has settled on Clients (screen-filling, not mid-glide).
-    const cr = clients.getBoundingClientRect();
-    body.classList.toggle('spot-on', !gliding && Math.abs(cr.top) < innerHeight * 0.06);
+    const cr = clients?.getBoundingClientRect();
+    body.classList.toggle('spot-on', !!cr && !gliding && Math.abs(cr.top) < innerHeight * 0.06);
 
 
     if (again) request();
