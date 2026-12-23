@@ -1,5 +1,5 @@
 // MediaGroots site behaviour: section colours, side index, reveals, rotating words, and the scroll-driven
-// pinned sections (services list, featured work, method, clients wheel, What we build scenes). One rAF loop runs while the
+// pinned sections (services list, featured work). One rAF loop runs while the
 // page scrolls; pinned sections ease towards their scroll position so motion stays smooth.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,14 +11,143 @@
   // Progress through a pinned section: 0 when its top reaches the viewport top, 1 when its bottom does.
   const progress = el => { const r = el.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? clamp(-r.top / span, 0, 1) : 0; };
 
+  /* Every page shares this script; the home page has all the sections, the other pages one or two. Each
+     section's behaviour below runs only when that section is on the page. */
+
   /* Section colours and side index */
   const sections = $$('.sec');
+  // Layout ruler: the right edge of the header logo. The hero's left column starts on this line (--rule in
+  // styles.css), so the headline and copy hang from the logo's edge at every width.
+  const logo = $('.top__logo');
+  const setRule = () => document.documentElement.style.setProperty('--rule', `${logo.getBoundingClientRect().right.toFixed(1)}px`);
+  setRule(); addEventListener('resize', setRule); document.fonts?.ready.then(setRule);
+  // Glass MG: a soft band of light follows the pointer across the glass while it is over the logo (.is-lit). The
+  // band's centre sits 1300 units right of where its rect starts, so --gx = pointer x (in SVG units) + 1300.
+  const glass = $('.hero__glass'), shine = glass?.querySelector('.glass-shine');
+  if (glass && shine && !reduce) {
+    const vb = glass.querySelector('svg').viewBox.baseVal;
+    const aim = (e) => { const r = glass.getBoundingClientRect(); shine.style.setProperty('--gx', `${vb.x + (e.clientX - r.left) / r.width * vb.width + 1300}px`); };
+    glass.addEventListener('pointerenter', (e) => {
+      // Place the band under the pointer before it fades in, so it does not slide in from the left edge.
+      shine.style.transition = 'none'; aim(e); shine.getBoundingClientRect(); shine.style.transition = '';
+      glass.classList.add('is-lit');
+    });
+    glass.addEventListener('pointermove', aim);
+    glass.addEventListener('pointerleave', () => glass.classList.remove('is-lit'));
+  }
+  // Header panel in three liquid-glass pieces (styles.css, .top__seg): whole at rest; on hover the link under the
+  // pointer splits off as its own capsule and the links either side stay joined.
+  const nav = $('.top__nav');
+  if (nav) {
+    const links = [...nav.querySelectorAll('a')];
+    const [left, on, right] = ['', 'top__seg--on', ''].map((extra) => {
+      const el = document.createElement('span');
+      // Created hidden: a piece made visible at the left edge would show as a thin line sliding into place.
+      el.className = `top__seg ${extra} is-off`.replace('  ', ' '); el.setAttribute('aria-hidden', 'true');
+      nav.prepend(el); return el;
+    });
+    const GAP = 8;
+    const place = (el, x, w) => { el.style.setProperty('--x', `${x}px`); el.style.setProperty('--w', `${Math.max(0, w)}px`); el.classList.toggle('is-off', w <= 0); };
+    const rest = () => {
+      const w = nav.clientWidth;
+      place(left, 0, w);
+      const mid = on.classList.contains('is-off') ? w / 2 : parseFloat(on.style.getPropertyValue('--x')) || w / 2;
+      place(on, mid, 0); place(right, w, 0);
+    };
+    const split = (i) => {
+      const w = nav.clientWidth, a = links[i];
+      const b1 = i ? (links[i - 1].offsetLeft + links[i - 1].offsetWidth + a.offsetLeft) / 2 : 0;
+      const b2 = i < links.length - 1 ? (a.offsetLeft + a.offsetWidth + links[i + 1].offsetLeft) / 2 : w;
+      if (on.classList.contains('is-off')) { on.style.transition = 'none'; place(on, a.offsetLeft + a.offsetWidth / 2, 0); on.offsetWidth; on.style.transition = ''; }
+      place(left, 0, i ? b1 - GAP / 2 : 0);
+      place(on, i ? b1 + GAP / 2 : 0, (i < links.length - 1 ? b2 - GAP / 2 : w) - (i ? b1 + GAP / 2 : 0));
+      place(right, b2 + GAP / 2, i < links.length - 1 ? w - b2 - GAP / 2 : 0);
+      if (!i) place(left, 0, 0);
+    };
+    links.forEach((a, i) => { a.addEventListener('pointerenter', () => split(i)); a.addEventListener('focus', () => split(i)); });
+    nav.addEventListener('pointerleave', rest); nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) rest(); });
+    // On load: first a single Work-sized glass bubble pops up with the Work label inside (the other buttons hidden), then
+    // that bubble spreads out both ways into the whole panel on a long, soft ease-out, and the other buttons fade
+    // in as the glass reaches them. The intro timing is dropped once it ends, so hover keeps its springy curve.
+    // The burst: a glass bubble and a bright ring explode out of the Work bubble at the very instant the bar starts
+    // spreading, so the spread and the blast run together. The hero is revealed by the same shape (a clip-path moved
+    // with the same size, place, curve and duration as the bubble), so it is uncovered exactly as the bubble's edge
+    // passes, and its lines start rising at that same instant.
+    function burst(r) {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const tw = Math.max(cx, innerWidth - cx) * 2 * 1.25, th = Math.max(cy, innerHeight - cy) * 2 * 1.25;
+      const homeSec = $('main .sec'), hr = homeSec ? homeSec.getBoundingClientRect() : null;
+      const inset = (x, y, w, h, rad) => hr ? `inset(${y - hr.top}px ${hr.right - (x + w)}px ${hr.bottom - (y + h)}px ${x - hr.left}px round ${rad})` : '';
+      const mk = cls => {
+        const el = document.createElement('div');
+        el.className = `nav-pop ${cls}`;
+        Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: `${r.height / 2}px` });
+        body.appendChild(el); el.offsetWidth; return el;
+      };
+      const blob = mk(''), ring = mk('nav-pop--ring');
+      if (homeSec) { homeSec.style.transition = 'none'; homeSec.style.clipPath = inset(r.left, r.top, r.width, r.height, `${r.height / 2}px`); }
+      document.documentElement.classList.add('nav-burst');
+      document.documentElement.classList.remove('nav-intro');
+      if (homeSec) homeSec.offsetWidth;
+      for (const el of [blob, ring]) {
+        el.classList.add('is-on');
+        Object.assign(el.style, { left: `${cx - tw / 2}px`, top: `${cy - th / 2}px`, width: `${tw}px`, height: `${th}px`, borderRadius: '50%' });
+      }
+      if (homeSec) { homeSec.style.transition = 'clip-path 1.15s cubic-bezier(0.1, 0.8, 0.2, 1)'; homeSec.style.clipPath = inset(cx - tw / 2, cy - th / 2, tw, th, '50%'); }
+      setTimeout(() => { blob.classList.add('is-gone'); ring.classList.add('is-gone'); }, 550);
+      setTimeout(() => {
+        blob.remove(); ring.remove();
+        if (homeSec) { homeSec.style.transition = ''; homeSec.style.clipPath = ''; }
+        document.documentElement.classList.remove('nav-burst');
+      }, 1300);
+    }
+    let intro = false;
+    const workLink = links.find(a => a.getAttribute('href')?.includes('work')) || links[links.length >> 1];
+    // The opening sequence is for the home page only (html.nav-intro, set in the page head); other pages just show the bar.
+    if (document.documentElement.classList.contains('nav-intro') && nav.clientWidth && !reduce) {
+      intro = true;
+      const pad = 20, soft = 'cubic-bezier(0.25, 1, 0.3, 1)', pop = 'cubic-bezier(0.34, 1.4, 0.5, 1)';
+      links.forEach(a => { a.style.transition = 'none'; a.style.opacity = '0'; });
+      left.style.opacity = '0';
+      // The bubble is measured once the web font has loaded (the fallback font is wider, which pushed the bubble
+      // off-centre), with a cap so a slow font never holds the intro back for long.
+      const fontsIn = Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 1200))]);
+      fontsIn.then(() => {
+        const mid = workLink.offsetLeft + workLink.offsetWidth / 2;
+        // The bubble is already Work-sized from the start (never a thin line), centred on the Work label: hidden
+        // and a little small at first.
+        left.style.transition = 'none'; place(left, mid - workLink.offsetWidth / 2 - pad, workLink.offsetWidth + pad * 2);
+        left.style.scale = '0.7'; left.offsetWidth;
+        // The two hover pieces wait, hidden, at their resting spots (placed without a transition, so they never slide).
+        for (const [el, x] of [[on, mid], [right, nav.clientWidth]]) { el.style.transition = 'none'; place(el, x, 0); el.offsetWidth; el.style.transition = ''; }
+        // 1. The Work bubble pops up with the Work label inside it.
+        setTimeout(() => {
+          left.style.transition = `scale 0.7s ${pop}, opacity 0.45s ease`;
+          left.style.opacity = ''; left.style.scale = '';
+          workLink.style.transition = 'opacity 0.5s ease 0.1s'; workLink.style.opacity = '';
+        }, 250);
+        // 2. It spreads into the whole panel; each other button fades in as the glass reaches it.
+        setTimeout(() => {
+          const bub = left.getBoundingClientRect();
+          burst(bub);
+          left.style.transition = `translate 1.5s ${soft}, width 1.5s ${soft}`;
+          intro = false; rest();
+          links.forEach(a => {
+            if (a === workLink) return;
+            const far = Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) / (nav.clientWidth / 2);
+            a.style.transition = `opacity 0.7s ease ${(0.15 + far * 0.45).toFixed(2)}s`; a.style.opacity = '';
+          });
+          setTimeout(() => { left.style.transition = ''; links.forEach(a => { a.style.transition = ''; }); }, 1700);
+        }, 1250);
+      });
+    } else { rest(); document.documentElement.classList.remove('nav-intro'); }
+    addEventListener('resize', () => { if (!intro) rest(); }); document.fonts?.ready.then(() => { if (!intro) rest(); });
+  }
   const indexList = $('.index ol');
   indexList.innerHTML = sections.map((s, i) => `<li>${i + 1}<span>${s.dataset.label}</span></li>`).join('');
-  const indexFill = $('.index__bar i'), badgeRing = $('.badge__ring');
+  const indexFill = $('.index__bar i');
   const indexItems = $$('li', indexList);
   let activeSection = -1;
-  const light = $('.light');
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   // keepBg: a glide is blending the background itself.
   function setSection(i, keepBg) {
@@ -36,8 +165,8 @@
 
 
   // Menu and header links go straight to their section: a veil in that section's colour fades in, the page jumps
-  // there behind it, and the veil fades away, so nothing scrolls past on the way. The back-to-top arrow and the
-  // badge still glide (the badge's ring winds back with the scroll).
+  // there behind it, and the veil fades away, so nothing scrolls past on the way. The back-to-top arrow
+  // still glides.
   const veil = document.createElement('div');
   veil.className = 'jump-veil';
   body.appendChild(veil);
@@ -56,148 +185,92 @@
       requestAnimationFrame(() => veil.classList.remove('is-on'));
     }, 260);
   }));
-  $$('.index__top, .badge').forEach(a => a.addEventListener('click', e => {
+  $$('.index__top').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     if (reduce) scrollTo({ top: 0, behavior: 'instant' }); else glide(0, Math.min(1600, 700 + scrollY * 0.04));
   }));
 
-  /* What we build: four scenes driven by scroll progress through the section (see index.html). */
-  const build = $('.build'), wbPhoto = $('.wb-photo'), wbS1 = $('.wb-s1'), wbPanel = $('.wb-panel');
-  const wbSay = $$('.wb-say span'), wbS4 = $('.wb-s4');
-  const wbItems = $$('.wb-item'), wbImgs = $$('.wb-stack img');
   const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
   const smooth = t => t * t * (3 - 2 * t);
-  // Tiles for the zoom-and-dissolve: small canvases painted straight from the photo already on screen (no extra
-  // image requests, so they are never blank), cropped to match object-fit: cover. Built as soon as the photo has
-  // loaded, and again after a resize.
-  const wbZoom = $('.wb-zoom'), wbImg = $('.wb-photo img');
-  let zoomTiles = [], zoomSize = '';
-  function buildTiles(w, h) {
-    const iw = wbImg.naturalWidth, ih = wbImg.naturalHeight;
-    if (!iw || !w) return false;
-    const cols = innerWidth < 760 ? 6 : 9, rows = Math.round(cols * h / w), tw = w / cols, th = h / rows;
-    const c = Math.max(w / iw, h / ih), sx0 = (iw - w / c) / 2, sy0 = (ih - h / c) / 2, dpr = Math.min(2, devicePixelRatio || 1);
-    let rnd = 7;
-    const rand = () => (rnd = (rnd * 9301 + 49297) % 233280) / 233280;
-    wbZoom.innerHTML = '';
-    zoomTiles = [];
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const t = document.createElement('canvas');
-      t.width = Math.ceil(tw * dpr); t.height = Math.ceil(th * dpr);
-      Object.assign(t.style, { position: 'absolute', left: `${x * tw}px`, top: `${y * th}px`, width: `${tw + 0.6}px`, height: `${th + 0.6}px` });
-      t.getContext('2d').drawImage(wbImg, sx0 + x * tw / c, sy0 + y * th / c, tw / c, th / c, 0, 0, t.width, t.height);
-      wbZoom.appendChild(t);
-      // Tiles further from the centre break away first; each drifts outwards with a little spin.
-      const dx = (x + 0.5) / cols - 0.5, dy = (y + 0.5) / rows - 0.5, d = Math.hypot(dx, dy);
-      zoomTiles.push({ el: t, start: 0.15 + (0.7 - d) / 0.7 * 0.3 + rand() * 0.15, dx: dx * 260 + (rand() - 0.5) * 120, dy: dy * 260 + (rand() - 0.5) * 120, rot: (rand() - 0.5) * 50 });
-    }
-    wbZoom.style.width = `${w}px`; wbZoom.style.height = `${h}px`;
-    return true;
-  }
-  function prepareTiles() {
-    const r = wbPhoto.getBoundingClientRect(), size = `${Math.round(r.width)}x${Math.round(r.height)}x${wbImg.naturalWidth}`;
-    if (size !== zoomSize && buildTiles(r.width, r.height)) zoomSize = size;
-  }
-  wbImg.loading = 'eager';
-  if (wbImg.complete) prepareTiles(); else wbImg.addEventListener('load', prepareTiles, { once: true });
-  addEventListener('resize', () => requestAnimationFrame(prepareTiles));
-  function zoomFrame(g, r, vw, vh) {
-    prepareTiles();
-    const ready = zoomTiles.length > 0, show = ready && g > 0.001 && g < 0.999;
-    wbZoom.style.visibility = show ? 'visible' : 'hidden';
-    // The photo stays visible until the tiles are ready to take its place.
-    wbImg.style.visibility = ready && g > 0.001 ? 'hidden' : '';
-    if (!show) return;
-    // Grow from the photo's box (scale 1) to a little beyond the screen, moving to the centre.
-    const S = Math.max(vw / r.width, vh / r.height) * 1.08, z = Math.min(1, g * 1.25);
-    const cx = vw / 2 - (r.left + r.width / 2), cy = vh / 2 - (r.top + r.height / 2);
-    wbZoom.style.transform = `translate(${r.left + cx * z}px, ${r.top + cy * z}px) scale(${1 + (S - 1) * z})`;
-    for (const t of zoomTiles) {
-      const k = smooth(clamp((g - t.start) / 0.35, 0, 1));
-      t.el.style.opacity = 1 - k;
-      t.el.style.transform = k ? `translate(${t.dx * k}px, ${t.dy * k}px) rotate(${t.rot * k}deg) scale(${1 - 0.35 * k})` : '';
-    }
-  }
-  function buildFrame() {
-    const p = progress(build), vw = innerWidth, vh = innerHeight;
-    // 1 → 2: the picture zooms up towards the full screen and breaks into tiles that drift apart and fade,
-    // dissolving into the navy panel that grows behind it.
-    const g = smooth(seg(p, 0.1, 0.275));
-    const r = wbPhoto.getBoundingClientRect();
-    // Navy spreads like ink from the photo's centre (drifting to the screen centre) in a widening circle with a
-    // feathered edge, instead of a hard-edged box; scrolling back up draws it back in.
-    const ox = r.left + r.width / 2 + (vw / 2 - r.left - r.width / 2) * g, oy = r.top + r.height / 2 + (vh / 2 - r.top - r.height / 2) * g;
-    const rad = smooth(seg(g, 0.1, 1)) * Math.hypot(vw, vh) * 0.75, feather = 140 + 260 * g;
-    const ink = `radial-gradient(circle at ${ox.toFixed(0)}px ${oy.toFixed(0)}px, #000 ${rad.toFixed(0)}px, transparent ${(rad + feather).toFixed(0)}px)`;
-    wbPanel.style.webkitMaskImage = ink; wbPanel.style.maskImage = ink;
-    zoomFrame(g, r, vw, vh);
-    // The navy panel sits above the photo, so it only appears once the tiles have taken the photo's place.
-    wbPanel.style.opacity = g > 0.001 && (zoomTiles.length || g > 0.5) ? 1 : 0;
-    wbS1.style.opacity = 1 - seg(p, 0.2, 0.25);
-    // 2: statement lines rise in one after another, then lift away.
-    wbSay.forEach((l, i) => { const t = smooth(seg(p, 0.2625 + i * 0.05, 0.3375 + i * 0.05)), out = seg(p, 0.525, 0.6);
-      l.style.transform = `translateY(${(1 - t) * 110 - out * 60}%)`; l.style.opacity = t * (1 - out); });
-    // 3: the systems list fades in on its pale stage; the active one follows the scroll, its picture comes to
-    // the front of the stack.
-    const s4 = seg(p, 0.58, 0.66);
-    // Leaving the section, the pinned stage fades as it scrolls off, so the pale scene dissolves into the
-    // next section's colour instead of ending in a hard edge.
-    const br = build.getBoundingClientRect();
-    $('.wb-pin').style.opacity = br.bottom < vh ? clamp(br.bottom / vh * 1.4 - 0.2, 0, 1).toFixed(3) : '';
-    wbS4.style.opacity = s4; wbS4.style.transform = `translateY(${(1 - s4) * 40}px)`; wbS4.style.pointerEvents = s4 > 0.5 ? '' : 'none';
-    // Continuous position through the five systems (a = 0..4): the stack moves with the scroll itself (no CSS
-    // transitions to lag behind), the front picture is in colour and fades to black and white as it leaves.
-    const a = seg(p, 0.675, 0.9625) * (wbItems.length - 1), act = Math.round(a);
-    wbItems.forEach((it, i) => it.classList.toggle('is-on', i === act));
-    wbImgs.forEach((im, i) => { const d = i - a;
-      if (d < 0) { im.style.transform = `translate(${d * 55}%, ${d * -30}px) rotate(${d * 10}deg) scale(${1 + d * 0.08})`; im.style.opacity = clamp(1 + d * 2, 0, 1); im.style.zIndex = 20; }
-      else { im.style.transform = `translate(${d * 14}px, ${d * -14}px) rotate(${d * 3}deg) scale(${1 - d * 0.05})`; im.style.opacity = clamp(3 - d, 0, 1); im.style.zIndex = 10 - Math.round(d * 2); }
-      im.style.filter = `grayscale(${clamp(Math.abs(d) * 1.6, 0, 1).toFixed(2)}) brightness(${(1 - clamp(Math.abs(d), 0, 1) * 0.08).toFixed(3)})`; });
-    return br.top <= vh * 0.5 && br.bottom > vh * 0.5 && s4 > 0.5;
-  }
+  // True while the background is blending across a section edge (see frame()).
+  let secBlend = false;
 
-  /* End of Work: after the last project its card zooms up to fill the screen while the water melts it to pale
+  /* End of Work: after the Latest work cards, the middle card zooms up to fill the screen while the water melts it to pale
      from the middle outward; the MG mark is pushed up from below to the middle, then on out of the top, and as it
-     leaves the line "And grow from deep groots." pops up. Runs over the last BRAND_VH of the section. */
-  const BRAND_VH = 2.2;
-  const workPin = $('.work__pin'), workMedia = $('.work__media'), workSide = ['.work__titles', '.work__tags', '.work__thumbs'].map(s => $(s));
-  const wbWipe = $('.wb-wipe'), wbPale = $('.wb-pale'), wbSay2 = $('.wb-say2');
-  const backOut = t => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+     settles as the flat brand mark, which holds only briefly before the page moves on to Clients. Runs over the last BRAND_VH
+     of the section; b runs 0..BRAND_END (the timings below were set on a 0..1 scale whose tail was a long hold). */
+  const BRAND_VH = 0.95, BRAND_END = 0.68;
+  const workPin = $('.work__pin'), workMedia = $('.work__media'), workCards = $('.work__cards');
+  // Everything but the zooming picture fades as it zooms.
+  const workSide = [$('.work__head'), $('.work__track')].filter(Boolean);
+  const workTrack = $('.work__track'), workPics = $$('.work__media img').map(im => im.getAttribute('src'));
+  // At the start of the scene: stop the row, find the project card (with a picture) nearest the centre of the
+  // screen, put the zooming card exactly over it with the same picture, and hide the card itself, so that card
+  // is the one that grows. Undone when the page scrolls back above the scene.
+  let workPick = null;
+  function pickWorkCard() {
+    const box = workCards.getBoundingClientRect(), mid = innerWidth / 2;
+    let best = null, bestD = Infinity;
+    for (const fig of $$('.work__card .work__img', workCards)) {
+      const im = $('img', fig), r = fig.getBoundingClientRect();
+      if (!im || r.right < 0 || r.left > innerWidth) continue;
+      const d = Math.abs(r.left + r.width / 2 - mid);
+      if (d < bestD) { bestD = d; best = { fig, r, i: workPics.indexOf(im.getAttribute('src')) }; }
+    }
+    if (!best || best.i < 0) return null;
+    workTrack.style.animationPlayState = 'paused';
+    workMedia.style.left = `${(best.r.left - box.left).toFixed(1)}px`;
+    workMedia.style.top = `${(best.r.top - box.top).toFixed(1)}px`;
+    workMedia.style.visibility = 'visible';
+    $$('img', workMedia).forEach((im, k) => im.classList.toggle('is-on', k === best.i));
+    window.mgWater?.show(best.i, true);
+    best.fig.style.visibility = 'hidden';
+    return best;
+  }
+  function dropWorkCard() {
+    workPick.fig.style.visibility = '';
+    workTrack.style.animationPlayState = '';
+    workMedia.style.visibility = '';
+    workPick = null;
+  }
+  const wbPale = $('.wb-pale');
   let mediaShift = [0, 0];
   function brandFrame() {
+    if (!work) return false;
     const vw = innerWidth, vh = innerHeight, r = work.getBoundingClientRect(), len = BRAND_VH * vh;
-    const b = clamp((-r.top - (r.height - vh - len)) / len, 0, 1);
+    const b = clamp((-r.top - (r.height - vh - len)) / len, 0, 1) * BRAND_END;
+    const zoomOn = seg(b, 0, 0.47) > 0;
+    if (zoomOn && !workPick) { mediaShift = [0, 0]; workMedia.style.transform = ''; workPick = pickWorkCard(); }
+    else if (!zoomOn && workPick) dropWorkCard();
     // The card's untransformed centre: its on-screen centre less the shift applied last frame.
     const m = workMedia.getBoundingClientRect(), w = workMedia.offsetWidth, h = workMedia.offsetHeight;
     const cx = m.left + m.width / 2 - mediaShift[0], cy = m.top + m.height / 2 - mediaShift[1];
-    const z = smooth(seg(b, 0, 0.3)), s = 1 + (Math.max(vw / w, vh / h) * 1.04 - 1) * z;
+    const z = smooth(seg(b, 0, 0.47)), s = 1 + (Math.max(vw / w, vh / h) * 1.04 - 1) * z;
     mediaShift = [(vw / 2 - cx) * z, (vh / 2 - cy) * z];
     workMedia.style.transform = z ? `translate(${mediaShift[0].toFixed(1)}px, ${mediaShift[1].toFixed(1)}px) scale(${s.toFixed(4)})` : '';
-    workSide.forEach(el => { el.style.opacity = z ? 1 - seg(b, 0, 0.12) : ''; });
-    window.mgWater?.melt(seg(b, 0.14, 0.42), smooth(seg(b, 0, 0.16)));
-    wbPale.style.opacity = seg(b, 0.4, 0.44);
-    // The mark (full screen width, as first built) is pushed up from below the screen to the middle (settling with a slight overshoot and tilt),
-    // holds, then carries on up out of the top.
-    const q = seg(b, 0.38, 0.54), u = smooth(seg(b, 0.6, 0.8)), out = vh * 0.5 + wbWipe.offsetHeight * 0.6;
-    const wy = (1 - backOut(q)) * out - u * out;
-    wbWipe.style.transform = `translateY(${wy.toFixed(1)}px) rotate(${((1 - q) * 8 - u * 8).toFixed(2)}deg)`;
-    wbWipe.style.visibility = q > 0 && u < 1 ? 'visible' : 'hidden';
-    // The line pops up (overshooting) only once the mark starts to leave.
-    const t2 = seg(b, 0.64, 0.76);
-    // Half-lit while the mark is still crossing it, full strength once the mark has left the frame.
-    wbSay2.style.opacity = (Math.min(1, t2 * 3) * (0.45 + 0.55 * seg(u, 0.6, 1))).toFixed(3); wbSay2.style.transform = `scale(${(0.6 + 0.4 * backOut(t2)).toFixed(4)})`;
-    // Leaving the section, the pinned stage fades as it scrolls off into Method.
-    // Its lower part dissolves into Method through a widening soft gradient, so the two sections blend instead of
-    // meeting at a hard edge.
-    const leave = clamp(1 - r.bottom / vh, 0, 1), soft = 100 - 85 * smooth(seg(leave, 0, 0.35));
-    const blend = leave > 0 ? `linear-gradient(to bottom, #000 ${(soft - 15).toFixed(1)}%, transparent ${(soft + 15).toFixed(1)}%)` : '';
-    workPin.style.webkitMaskImage = blend; workPin.style.maskImage = blend;
-    workPin.style.opacity = r.bottom < vh ? clamp(r.bottom / vh * 1.4 - 0.2, 0, 1).toFixed(3) : '';
-    // Dark header only while the pale scene still covers the top of the screen (not once it has blended away).
-    return r.top <= vh * 0.5 && r.bottom > vh * 0.5 && b >= 0.36 && leave < 0.15;
+    // Corners square off as it grows, and the phone card row stops clipping it.
+    workMedia.style.borderRadius = z ? `${(16 * (1 - z) / s).toFixed(2)}px` : '';
+    // The zooming card sits exactly over the chosen card, so it shows at full strength straight away while the rest
+    // of the row fades.
+    workMedia.style.opacity = z && workPick ? '1' : '';
+    workSide.forEach(el => { el.style.opacity = z ? 1 - seg(b, 0, 0.19) : ''; });
+    window.mgWater?.melt(seg(b, 0.22, 0.56), smooth(seg(b, 0, 0.25)));
+    // The MG mark is revealed by the water (water.js): its outline appears over the picture as the melt starts and
+    // the flood fills it in blue; it holds on the pale water, then fades as the closing line pops up. Without
+    // WebGL the pale page layer and the line show on their own.
+    const gl = workMedia.classList.contains('has-gl');
+    // The outline fades out smoothly as the flood completes the mark; then the glow eases into the final flat
+    // brand-blue mark with its soft shadow, which holds.
+    const leave = clamp(1 - r.bottom / vh, 0, 1), fade = 1 - smooth(seg(leave, 0.05, 0.75));
+    window.mgWater?.brand(smooth(seg(b, 0.125, 0.31)) * (1 - smooth(seg(leave, 0, 0.45))), smooth(seg(b, 0.44, 0.59)), smooth(seg(b, 0.56, 0.72)));
+    wbPale.style.opacity = gl ? 0 : seg(b, 0.53, 0.59);
+    // Leaving the section: the pale stage stays where it is (held against the scroll) and fades out while Clients
+    // fades in over the same screen, so the two scenes cross-dissolve with no moving edge and no empty frames.
+    workPin.style.transform = leave > 0 ? `translate3d(0, ${(vh - r.bottom).toFixed(1)}px, 0)` : '';
+    workPin.style.opacity = leave > 0 ? fade.toFixed(3) : '';
+    // Dark header only while the pale scene is the stronger of the two.
+    return r.top <= vh * 0.5 && b >= 0.31 && fade > 0.5;
   }
-  // Projects share the part of Work before the MG mark scene.
-  const workProgress = () => { const r = work.getBoundingClientRect(), span = r.height - innerHeight * (1 + BRAND_VH); return span > 0 ? clamp(-r.top / span, 0, 1) : 0; };
 
 
   /* FAQ: answers open and close with a smooth height animation (and the text fades and rises in) instead of
@@ -240,20 +313,21 @@
   $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 
-  /* Measure list: hovering a row blurs the others */
-  const measure = $('.measure__list');
-  $$('li', measure).forEach(li => {
-    li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') measure.classList.add('has-focus'); });
-    li.addEventListener('pointerleave', () => measure.classList.remove('has-focus'));
-  });
-
   /* Pinned sections */
-  const svc = $('.services'), svcItems = $$('.services__list li'), svcGroups = $$('.services__group');
-  const work = $('.work'), workSets = ['.work__titles h3', '.work__media img', '.work__tags ul', '.work__thumbs li'].map(s => $$(s));
+  const svc = $('.services'), svcItems = $$('.services__list li'), svcLinks = $$('.svc-index a'), svcRail = $('.svc-index__rail'), svcCount = $('.svc-index__count'), svcDescs = $$('.svc-desc'), svcNote = $('.services__note'), svcPin = $('.services__pin');
+  // A name in the service index scrolls the page to the point where that service sits in the centre.
+  svcLinks.forEach((l, i) => l.addEventListener('click', e => {
+    e.preventDefault();
+    const top = svc.getBoundingClientRect().top + scrollY, span = svc.offsetHeight - innerHeight - svcTail;
+    scrollTo({ top: top + span * i / (svcItems.length - 1), behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  const work = $('.work');
+  // Clients follows Work: its content is held in place and fades in over the end of Work's pale scene.
+  const clientsInner = work?.nextElementSibling?.id === 'clients' ? $('.clients__inner') : null;
 
-  /* Scrolling is normal everywhere; the pinned sections (Services, Work, Method, Clients, What we build) are
+  /* Scrolling is normal everywhere; the pinned sections (Services, Work) are
      sticky and play with the scroll. glide() is an eased scroll used by the nav links and the client names; it
-     blends the background colour and the Clients light by its own progress, so colour moves with the content. */
+     blends the background colour by its own progress, so colour moves with the content. */
   const secTop = sec => sec.getBoundingClientRect().top + scrollY;
   let gliding = null;
   // Sine in-out: starts moving at once and lands softly (cubic waited too long before moving).
@@ -262,10 +336,9 @@
     stopSmooth();
     const from = scrollY, start = performance.now();
     const dest = sections.findIndex(s => { const t = secTop(s); return target + innerHeight / 2 >= t && target + innerHeight / 2 < t + s.offsetHeight; });
-    const html = document.documentElement, fromSec = sections[activeSection], toSec = sections[dest] || fromSec;
+    const html = document.documentElement, fromSec = sections[activeSection] || sections[0], toSec = sections[dest] || fromSec;
     const c0 = hexRgb(fromSec.dataset.bg), c1 = hexRgb(toSec.dataset.bg);
-    const l0 = fromSec.id === 'clients' ? 1 : 0, l1 = toSec.id === 'clients' ? 1 : 0;
-    html.style.transition = 'none'; light.style.transition = 'none';
+    html.style.transition = 'none';
     if (dest >= 0) setSection(dest, true);
     // Content of the destination starts revealing as the glide starts, so it settles together with the scroll
     // instead of fading in after the page has stopped.
@@ -276,11 +349,10 @@
       const k = Math.min(1, (now - start) / duration), e = easeInOut(k);
       scrollTo({ top: from + (target - from) * e, behavior: 'instant' });
       html.style.backgroundColor = `rgb(${c0.map((v, i) => Math.round(v + (c1[i] - v) * e)).join(',')})`;
-      light.style.opacity = l0 + (l1 - l0) * e;
       // Update the pinned animations in this same frame, so they never trail the scroll by a frame.
       frame();
       if (k < 1) requestAnimationFrame(step);
-      else { gliding = null; html.style.transition = ''; light.style.transition = ''; light.style.opacity = ''; frame(); }
+      else { gliding = null; html.style.transition = ''; frame(); }
     };
     requestAnimationFrame(step);
   }
@@ -289,7 +361,7 @@
   function cancelGlide() {
     if (!gliding) return;
     gliding = null;
-    document.documentElement.style.transition = ''; light.style.transition = ''; light.style.opacity = '';
+    document.documentElement.style.transition = '';
     activeSection = -1;
     frame();
   }
@@ -304,149 +376,47 @@
     smoothTarget = clamp(y, 0, maxY());
     if (start) requestAnimationFrame(smoothFrame);
   }
-  function smoothFrame() {
+  // Time-based easing: the page covers the same share of the distance per millisecond at 60Hz and at 120Hz, so
+  // the glide feels the same on every screen and never stutters when a frame is dropped.
+  let smoothLast = 0;
+  function smoothFrame(now) {
     if (smoothTarget === null) return;
+    const dt = smoothLast ? Math.min(64, now - smoothLast) : 16.7;
+    smoothLast = now;
     const d = smoothTarget - scrollY;
-    if (Math.abs(d) < 0.5) { scrollTo({ top: smoothTarget, behavior: 'instant' }); smoothTarget = null; frame(); return; }
-    scrollTo({ top: scrollY + d * 0.14, behavior: 'instant' });
+    // Steps under a pixel don't move the page, so the last pixels move at least 1px; within 1px it lands exactly.
+    if (Math.abs(d) <= 1) { scrollTo({ top: smoothTarget, behavior: 'instant' }); smoothTarget = null; smoothLast = 0; frame(); return; }
+    // 0.075 a frame: a soft, long glide, so every section moves with the same buttery feel as the eased Services list.
+    const k = 1 - Math.pow(1 - 0.075, dt / 16.7), before = scrollY;
+    scrollTo({ top: scrollY + (Math.abs(d * k) < 1 ? Math.sign(d) : d * k), behavior: 'instant' });
+    // The page could not move (end of page, or held by something else): let go instead of pulling at it forever.
+    if (scrollY === before) { smoothTarget = null; smoothLast = 0; frame(); return; }
     frame();
     requestAnimationFrame(smoothFrame);
   }
-  const stopSmooth = () => { smoothTarget = null; };
-  // Hero → About: the first downward gesture on the hero glides straight to About, so it lands centred. The rest
-  // of that gesture (trackpad inertia) is swallowed; a new gesture scrolls on normally.
-  const about = $('#manifesto');
-  let lastWheel = 0, lastAbs = 0, swallow = false, swallowDir = 0;
+  const stopSmooth = () => { smoothTarget = null; smoothLast = 0; };
+  // One continuous scroll through the whole page: no stops at section ends and no automatic jumps into the
+  // next section. Every pinned scene plays straight from the scroll position.
   addEventListener('wheel', e => {
-    if (e.ctrlKey || Math.abs(e.deltaY) < 2 || !menu.hidden) return;
-    const now = performance.now(), abs = Math.abs(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY);
-    // A new swipe during trackpad inertia counts as a fresh gesture: inertia only fades, so a sudden jump in
-    // speed is the hand again. Without this, the next swipe at a break was swallowed until the inertia died.
-    const sameGesture = now - lastWheel < 180 && !(abs > Math.max(14, lastAbs * 2.2));
-    lastWheel = now; lastAbs = abs;
+    if (e.ctrlKey || Math.abs(e.deltaY) < 1 || !menu.hidden) return;
     const dir = Math.sign(e.deltaY);
-    // Scrolling the other way during a glide takes over straight away instead of being ignored.
-    if (gliding && dir !== gliding.dir) { cancelGlide(); swallow = false; }
-    if (gliding || (swallow && sameGesture && dir === swallowDir)) { e.preventDefault(); return; }
-    swallow = false;
-    const aboutTop = secTop(about);
-    // Only a fresh scroll that starts on the hero itself (the top half of the way to About) jumps; scrolling back
-    // up from About and down again just scrolls.
-    if (dir > 0 && !sameGesture && (smoothTarget ?? scrollY) < aboutTop * 0.5) {
-      e.preventDefault();
-      if (reduce) scrollTo({ top: aboutTop, behavior: 'instant' }); else glide(aboutTop, 1050);
-      swallow = true; swallowDir = dir;
-      return;
-    }
-    // End of Work → Method: a fresh downward scroll from the closing line ("And grow from deep groots.", the
-    // last quarter screen of Work) up to Method's top glides straight to Method, so "Driven by deep groots"
-    // lands centred. No stop on the way: a scroll that is already moving carries on through.
-    const methodTop = Math.round(secTop(method)), workEnd = Math.round(secTop(work) + work.offsetHeight - innerHeight);
-    const yNow = smoothTarget ?? scrollY;
-    if (dir > 0 && !sameGesture && yNow >= workEnd - innerHeight * 0.25 && yNow < methodTop - 2) {
-      e.preventDefault();
-      if (reduce) scrollTo({ top: methodTop, behavior: 'instant' }); else glide(methodTop, 1050);
-      swallow = true; swallowDir = dir;
-      return;
-    }
-    // Breaks: scrolling down stops at the end of Method (Bloom), the end of Clients (last client, where the
-    // spotlight switches off) and the end of What we build (Live KPI dashboards), holding for the rest of that
-    // gesture; the next fresh scroll glides to the start of the following section.
-    const y = smoothTarget ?? scrollY, dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    const end = sec => Math.round(secTop(sec) + sec.offsetHeight - innerHeight);
-    const measureSec = $('.measure');
-    const breaks = [[end(method), Math.round(secTop(clients))], [end(clients), Math.round(secTop(build))], [end(build), Math.round(secTop(measureSec))]];
-    for (const [at, next] of breaks) {
-      if (dir > 0 && Math.abs(y - at) < 6 && !sameGesture) {
-        e.preventDefault();
-        if (reduce) scrollTo({ top: next, behavior: 'instant' }); else glide(next, 1050);
-        swallow = true; swallowDir = dir;
-        return;
-      }
-      if (dir > 0 && y < at - 1 && y + dy > at) {
-        e.preventDefault();
-        if (reduce) scrollTo({ top: at, behavior: 'instant' }); else smoothTo(at);
-        swallow = true; swallowDir = dir;
-        return;
-      }
-    }
+    // Scrolling the other way during a glide (back-to-top, client names) takes over straight away.
+    if (gliding && dir !== gliding.dir) cancelGlide();
+    if (gliding) { e.preventDefault(); return; }
     if (reduce) return;
     e.preventDefault();
-    smoothTo(y + dy);
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    smoothTo((smoothTarget ?? scrollY) + dy);
   }, { passive: false });
-  const clients = $('.clients'), clientNames = $$('.clients__list a'), clientLogos = $$('.clients__logos img');
-  const method = $('.method'), methodTitle = $('.method__title'), mFrames = $$('.frame'), mTexts = $$('.method__text'), mRoll = $('.method__num-roll'), mNum = $('.method__num');
-  let svcHalf = null;
+  let svcHalf = null, svcRoom = 0, svcTail = 0;
   addEventListener('resize', () => { svcHalf = null; });
-  const eased = { svc: 0, method: -1 };
+  const eased = { svc: 0 };
   const ease = (key, target, k = 0.14) => { eased[key] = reduce ? target : eased[key] + (target - eased[key]) * k; if (Math.abs(target - eased[key]) < 0.001) eased[key] = target; return eased[key] !== target; };
 
-  // Clients: names on up to three orbits around the spotlit logo. The orbits turn together as one (separate speeds
-  // made names on neighbouring rings run into each other), each ring's names set at the angle that keeps them
-  // furthest from the ring inside it. Each ring takes a share of the names in proportion to its size. On phones
-  // the orbits hold fewer and the rest slide past in a strip. Hovering, focusing or tapping a name puts its logo
-  // under the spotlight; left alone, the light moves on to the next client every few seconds.
-  const orbits = $('.clients__orbits'), strip = $('.clients__strip'), track = $('.clients__track');
-  const chip = (i, ring) => { const a = document.createElement('a'); a.href = '#clients'; a.dataset.i = i; a.innerHTML = ring ? `<span>${clientNames[i].textContent}</span>` : clientNames[i].textContent; return a; };
-  function layoutClients() {
-    const n = clientNames.length, phone = innerWidth < 760;
-    const ks = phone ? [0.85] : n <= 8 ? [0.85] : n <= 16 ? [0.6, 1] : [0.56, 0.78, 1];
-    const fit = phone ? Math.min(n, 6) : n, sum = ks.reduce((x, y) => x + y, 0);
-    let left = fit, next = 0, inner = [];
-    orbits.innerHTML = ''; track.innerHTML = '';
-    const R = phone ? innerWidth * 0.42 : Math.min(innerHeight * 0.37, 390);
-    orbits.style.setProperty('--sx', phone ? 1 : clamp(innerWidth * 0.44 / R, 1, ks.length === 1 ? 1.3 : 2).toFixed(3));
-    const spin = document.createElement('div');
-    spin.className = 'clients__spin';
-    orbits.appendChild(spin);
-    ks.forEach((k, r) => {
-      const cnt = r === ks.length - 1 ? left : Math.round(fit * k / sum); left -= cnt;
-      // Best offset: the one whose angles stay furthest from the inner ring's.
-      let off = 0, best = -1;
-      for (let o = 0; o < 360 / cnt; o++) {
-        let m = 360;
-        for (let i = 0; i < cnt; i++) for (const b of inner) { const d = Math.abs(((o + i * 360 / cnt - b) % 360 + 540) % 360 - 180); if (d < m) m = d; }
-        if (m > best) { best = m; off = o; }
-      }
-      inner = Array.from({ length: cnt }, (_, i) => off + i * 360 / cnt);
-      const ring = document.createElement('div');
-      ring.className = 'clients__ring';
-      ring.style.cssText = `--k:${k};--n:${cnt};--off:${off}deg`;
-      for (let i = 0; i < cnt; i++) { const a = chip(next++, true); a.style.setProperty('--i', i); ring.appendChild(a); }
-      spin.appendChild(ring);
-      const line = document.createElement('i');
-      line.style.setProperty('--k', k);
-      orbits.insertBefore(line, spin);
-    });
-    const rest = [];
-    for (; next < n; next++) rest.push(next);
-    strip.classList.toggle('is-on', rest.length > 0);
-    for (const copy of [0, 1]) rest.forEach(i => track.appendChild(chip(i, false)));
-    showClient(clientOn);
-  }
-  let clientOn = 0, ringHeld = false;
-  const showClient = i => {
-    clientOn = i;
-    $$('a[data-i]', clients).forEach(a => a.classList.toggle('is-on', +a.dataset.i === i));
-    clientLogos.forEach((img, j) => img.classList.toggle('is-on', j === i));
-  };
-  const pick = e => { const a = e.target.closest('a[data-i]'); if (a) showClient(+a.dataset.i); return a; };
-  clients.addEventListener('pointerover', pick);
-  clients.addEventListener('focusin', pick);
-  clients.addEventListener('click', e => { if (pick(e)) e.preventDefault(); });
-  for (const el of [orbits, strip]) { el.addEventListener('pointerenter', () => { ringHeld = true; }); el.addEventListener('pointerleave', () => { ringHeld = false; }); }
-  layoutClients();
-  let clientsResize = 0;
-  addEventListener('resize', () => { clearTimeout(clientsResize); clientsResize = setTimeout(layoutClients, 150); });
-  setInterval(() => { if (!ringHeld && !reduce && body.dataset.section === 'clients') showClient((clientOn + 1) % clientNames.length); }, 2800);
 
   function frame() {
     ticking = false;
     let again = false;
-
-    // Badge ring: its angle is the scroll position itself (0.1° per pixel), so scrolling down turns it clockwise,
-    // scrolling up turns it back, and any glide to the top (the badge's own click) winds it back to 0 in step.
-    badgeRing.style.transform = `rotate(${(scrollY * 0.1).toFixed(2)}deg)`;
 
     // Page progress: the line beside the index fills from top to bottom as the page is read, full at the end.
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
@@ -454,65 +424,97 @@
 
     // Active section: the one under the middle of the screen.
     const mid = innerHeight * 0.5;
-    if (!gliding) sections.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) setSection(i); });
+    if (!gliding) sections.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid && !(s.style.opacity && +s.style.opacity < 0.5)) setSection(i); });
 
     // Reveals
-    for (const el of $$('[data-reveal]:not(.is-in)')) if (!el.closest('.measure__list') && el.getBoundingClientRect().top < innerHeight * 0.88) el.classList.add('is-in');
-    // Results rows come in one after another once the section has arrived (top in the upper third), so the
-    // stop there is noticed.
-    if (measure.getBoundingClientRect().top < innerHeight * 0.35) $$('li', measure).forEach(li => li.classList.add('is-in'));
+    for (const el of $$('[data-reveal]:not(.is-in)')) if (el.getBoundingClientRect().top < innerHeight * 0.88) el.classList.add('is-in');
 
-    // Services: the list slides up; the centred discipline is full strength, its group label lit.
-    // Services track the scroll closely (light smoothing only), so the list never trails behind the page.
-    again = ease('svc', progress(svc) * (svcItems.length - 1), 1) || again;
-    // Item heights are measured once (and again after a resize), never while the items are being moved.
-    if (!svcHalf) svcHalf = svcItems.map(li => li.offsetHeight / 2);
-    const step = innerWidth < 760 ? 52 : Math.min(120, innerWidth * 0.075);
-    let svcActive = 0;
-    svcItems.forEach((li, i) => {
-      const d = i - eased.svc, a = Math.abs(d);
-      li.style.transform = `translate3d(0, ${(d * step - svcHalf[i]).toFixed(1)}px, 0)`;
-      li.style.opacity = a > 3.5 ? 0 : String(Math.max(0.12, 1 - a * 0.32));
-      if (a < 0.5) svcActive = i;
-    });
-    svcGroups.forEach((g, i) => g.classList.toggle('is-on', +svcItems[svcActive].dataset.group === i));
 
-    // Featured work: one project per quarter of the scroll.
-    const wi = Math.min(workSets[0].length - 1, Math.floor(workProgress() * workSets[0].length));
-    workSets.forEach(set => set.forEach((el, i) => el.classList.toggle('is-on', i === wi)));
-    window.mgWater?.show(wi);
+  // Services
+  if (svc) {
+      // Services: the list slides up; names that have passed fade out quickly above, the centred discipline is full strength and lit in the index, whose rail and counter follow.
+      // Services track the scroll closely (light smoothing only), so the list never trails behind the page.
+      // svcTail: how far Work overlaps the end of Services (its negative top margin); the list reaches its last
+      // name that much earlier, so Work rises into the empty space under it instead of over the names.
+      if (!svcHalf) svcTail = work ? Math.max(0, -parseFloat(getComputedStyle(work).marginTop) || 0) : 0;
+      const svcSpan = svc.offsetHeight - innerHeight - svcTail;
+      const svcP = svcSpan > 0 ? clamp(-svc.getBoundingClientRect().top / svcSpan, 0, 1) : 0;
+      again = ease('svc', svcP * (svcItems.length - 1), 1) || again;
+      if (svcNote) svcNote.style.opacity = String(clamp((1 - svcP) * 8, 0, 1));
+      // As Latest work rises over it, the Services stage fades and lifts away, so its heading never shows through
+      // behind the cards (Work overlaps the end of Services).
+      const wIn = work ? smooth(seg(1 - work.getBoundingClientRect().top / innerHeight, 0.1, 0.55)) : 0;
+      svcPin.style.opacity = wIn ? (1 - wIn).toFixed(3) : '';
+      svcPin.style.translate = wIn ? `0 ${(-60 * wIn).toFixed(1)}px` : '';
+      // Item heights are measured once (and again after a resize), never while the items are being moved.
+      // svcRoom: the space opened under the centred name for its description (tallest description plus a gap).
+      if (!svcHalf) {
+        svcHalf = svcItems.map(li => li.offsetHeight / 2); svcRoom = svcDescs.length ? Math.max(...svcDescs.map(el => el.offsetHeight)) + 40 : 0;
+        // Centre the list across the stage: the widest name sits in the middle, the others share its left edge.
+        const stage = svcItems[0].parentElement.parentElement;
+        stage.style.setProperty('--svc-x', `${Math.max(0, (stage.clientWidth - Math.max(...svcItems.map(li => li.offsetWidth))) / 2).toFixed(0)}px`);
+      }
+      const step = innerWidth < 760 ? 52 : Math.min(120, innerWidth * 0.075);
+      let svcActive = 0;
+      // Roll: the names sit on a drum turning about a horizontal axis. The centred name faces the screen; the
+      // others curve back and tilt away above and below it, like type printed on a rolling cylinder.
+      const ROLL = 0.42, radius = step / Math.sin(ROLL);
+      svcItems.forEach((li, i) => {
+        const d = i - eased.svc, a = Math.abs(d), th = clamp(d * ROLL, -1.45, 1.45);
+        // Names below the centre move down by up to svcRoom (the description's space); the whole group rises by
+        // half of it to stay centred.
+        const y = radius * Math.sin(th) + svcRoom * clamp(d, 0, 1) - svcRoom / 2, z = radius * (Math.cos(th) - 1);
+        li.style.transform = `translate3d(0, ${(y - svcHalf[i]).toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${(-th * 57.2958).toFixed(2)}deg)`;
+        const desc = svcDescs[i];
+        if (desc) {
+          desc.style.transform = `translate3d(0, ${(y + svcHalf[i] + 18).toFixed(1)}px, 0)`;
+          desc.style.opacity = String(clamp(1 - a * 2.5, 0, 1));
+        }
+        // Names more than two places away fade out before they reach the stage's edge.
+        li.style.opacity = String((Math.pow(clamp(Math.cos(th), 0, 1), 1.6) * (1 - Math.min(a, 1) * 0.4) * (1 - smooth(seg(a, 2, 2.9)))).toFixed(3));
+        if (a < 0.5) svcActive = i;
+      });
+      svcLinks.forEach((l, i) => l.classList.toggle('is-on', i === svcActive));
+      svcRail?.style.setProperty('--sr', (eased.svc / (svcItems.length - 1)).toFixed(3));
+      if (svcCount) svcCount.textContent = `${String(svcActive + 1).padStart(2, '0')} / ${String(svcItems.length).padStart(2, '0')}`;
+  }
 
-    // Method: s runs from -1 (heading only, first panel still below the screen) to the last stage. Each stage's panels drift from below the
-    // screen to above it while d = s - i goes from -0.8 to 1; the echo panel moves faster and further right.
-    again = ease('method', progress(method) * mTexts.length - 1, gliding ? 1 : 0.35) || again;
-    const ms = eased.method, vh = innerHeight;
-    methodTitle.style.opacity = clamp(-ms * 2.2, 0, 1);
-    // The heading sits exactly centred at the start, then lifts as the first panel rises.
-    methodTitle.style.transform = `translateY(${Math.max(0, ms + 0.6) * -60}px)`;
-    // At d = 0 the main panel is centred (lower on phones, under the text); the echo trails below it.
-    const centre = innerWidth < 760 ? 0.66 : 0.5;
-    mFrames.forEach(f => {
-      const d = ms - +f.dataset.i, echo = f.classList.contains('frame--echo');
-      const y = vh * (centre + (echo ? 0.22 : 0)) - f.offsetHeight / 2 - d * vh * (echo ? 1.25 : 0.95);
-      f.style.transform = `translate3d(0, ${y}px, 0)`;
-      f.style.visibility = d < -1.2 || d > 1.5 ? 'hidden' : '';
-    });
-    mTexts.forEach((t, i) => { const d = ms - i; t.style.opacity = clamp(1 - Math.abs(d) * 2.2, 0, 1); t.style.transform = `translateY(${-d * 30}px)`; });
-    const mi = clamp(Math.round(ms), 0, mTexts.length - 1);
-    mRoll.style.transform = `translateY(${-mi * mNum.offsetHeight}px)`;
-    mRoll.style.transition = 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
-    mNum.style.opacity = clamp((ms + 0.3) * 3, 0, 1);
+
+  // Section edges: while a section rises over the screen (its top from the bottom edge to the top), the page
+  // background follows the scroll from the previous section's colour to its own, so no edge ever switches
+  // colour at once or fades after the page has stopped.
+  if (!gliding) {
+    const html = document.documentElement;
+    let mix = null;
+    for (let i = 1; i < sections.length && !mix; i++) {
+      const top = sections[i].getBoundingClientRect().top;
+      if (top > 0 && top < innerHeight) {
+        const t = 1 - top / innerHeight, e = t * t * (3 - 2 * t), c0 = hexRgb((sections[i - 1] === work ? sections[i] : sections[i - 1]).dataset.bg), c1 = hexRgb(sections[i].dataset.bg);
+        mix = `rgb(${c0.map((v, j) => Math.round(v + (c1[j] - v) * e)).join(',')})`;
+      }
+    }
+    if (mix) { html.style.transition = 'none'; html.style.backgroundColor = mix; secBlend = true; }
+    else if (secBlend) {
+      // Out of the hand-over: give the background back to the section colour (already equal, so no jump).
+      html.style.backgroundColor = sections[activeSection]?.dataset.bg || ''; html.style.transition = ''; secBlend = false;
+    }
+  }
+
+    // While Clients rises over the screen its content is held where it will settle and fades in as Work's pale
+    // scene fades out (see brandFrame), so the two cross-dissolve instead of Clients sliding up behind it.
+    if (clientsInner) {
+      const cTop = clientsInner.parentElement.getBoundingClientRect().top, rising = cTop > 0 && cTop < innerHeight;
+      const cIn = smooth(seg(1 - cTop / innerHeight, 0.3, 0.85));
+      clientsInner.style.transform = rising ? `translate3d(0, ${(-cTop + 40 * (1 - cIn)).toFixed(1)}px, 0)` : '';
+      clientsInner.style.opacity = rising ? cIn.toFixed(3) : '';
+    }
 
     // The header text is dark while a pale scene (end of Work, systems list) covers the middle of the screen
     // (also while gliding out of it, when the next section is already active), and back to the active
     // section's own colour once it has gone.
-    const pale = brandFrame() | buildFrame();
+    const pale = brandFrame();
     const want = pale ? 'dark' : sections[activeSection]?.dataset.fg;
     if (want && body.dataset.fg !== want) body.dataset.fg = want;
-
-    // The spotlight only switches on once the page has settled on Clients (screen-filling, not mid-glide).
-    const cr = clients.getBoundingClientRect();
-    body.classList.toggle('spot-on', !gliding && Math.abs(cr.top) < innerHeight * 0.06);
 
 
     if (again) request();
@@ -522,7 +524,7 @@
   addEventListener('scroll', request, { passive: true });
   // Idle: 1.5s without scrolling turns on the progress line's drip animation; any scroll turns it off.
   let idleTimer = 0;
-  // All drips (progress line, idle Scroll cue, hero Scroll cue) are put on one shared start time, so they pulse
+  // All drips (the progress line's) are put on one shared start time, so they pulse
   // together instead of each running on its own beat.
   const syncDrips = () => requestAnimationFrame(() => {
     const drips = document.getAnimations().filter(a => a.animationName === 'drip');

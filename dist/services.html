@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<!-- Generated from index.html by scripts/new-site-pages.mjs: edit index.html and re-run it, not this file. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Services — MediaGroots</title>
+  <meta name="description" content="MediaGroots is a digital marketing and growth studio. We plant strategy, grow content and scale campaigns that turn attention into revenue.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Urbanist:wght@400;500;600;700;800&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Opening sequence (desktop, home page only): the header bubble forms and spreads and the hero bursts out with it
+       (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
+       is a safety net so the page can never stay hidden. -->
+  <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
+    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); } })();</script>
+  <link rel="stylesheet" href="styles.css?v=345">
+</head>
+<body>
+  <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
+  <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="top__logo" href="index.html" aria-label="MediaGroots home">
+      <svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg>
+      <span>media<em>groots</em></span>
+    </a>
+    <!-- The menu as a header bar on wide screens; below 1180px it folds back into the Menu button and overlay. -->
+    <nav class="top__nav" aria-label="Sections">
+      <a href="about.html">About</a>
+      <a href="services.html" aria-current="page">Services</a>
+      <a href="work.html">Work</a>
+      <a href="clients.html">Clients</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="top__end">
+      <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
+    </div>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Main" hidden>
+    <!-- Each part of the site also has its own page (generated from this file by scripts/new-site-pages.mjs). -->
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html" aria-current="page">Services</a></li>
+      <li><a href="work.html">Work</a></li>
+      <li><a href="clients.html">Clients</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ol>
+  </nav>
+
+  <!-- Side index: which section is in view. -->
+  <aside class="index"><span class="index__bar" aria-hidden="true"><i></i></span><ol aria-hidden="true"></ol><a class="index__top" href="#home" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg><span>Top</span></a></aside>
+
+  <main>
+    <section class="sec services" id="services" data-label="Services" data-bg="#00264D" data-fg="light" data-aura="#4d8fd6,#000B18,#7fb2ea">
+      <div class="services__pin">
+        <!-- Index of the eight services: a rail fills as the list scrolls, the centred service is lit, the counter
+             follows it. Each name jumps to its place in the list. -->
+        <nav class="svc-index" aria-label="Service index">
+          <ol>
+            <i class="svc-index__rail" aria-hidden="true"></i>
+            <li><a href="#services" data-i="0"><span>01</span>Performance Marketing</a></li>
+            <li><a href="#services" data-i="1"><span>02</span>Social Media</a></li>
+            <li><a href="#services" data-i="2"><span>03</span>SEO &amp; AEO</a></li>
+            <li><a href="#services" data-i="3"><span>04</span>Conversion Copy</a></li>
+            <li><a href="#services" data-i="4"><span>05</span>AI Video Studio</a></li>
+            <li><a href="#services" data-i="5"><span>06</span>Brand Identity</a></li>
+            <li><a href="#services" data-i="6"><span>07</span>Web Design &amp; Build</a></li>
+            <li><a href="#services" data-i="7"><span>08</span>Business Automation</a></li>
+          </ol>
+          <div class="svc-index__foot"><span class="svc-index__count">01 / 08</span><span>One plan</span></div>
+        </nav>
+        <!-- The big list, and under the centred service its short description (headline, line, tags). The services
+             below make room for it as the list scrolls. -->
+        <div class="services__stage">
+          <ol class="services__list">
+            <li data-group="0">Performance Marketing</li>
+            <li data-group="0">Social Media</li>
+            <li data-group="0">SEO &amp; AEO</li>
+            <li data-group="0">Conversion Copy</li>
+            <li data-group="1">AI Video Studio</li>
+            <li data-group="1">Brand Identity</li>
+            <li data-group="2">Web Design &amp; Build</li>
+            <li data-group="2">Business Automation</li>
+          </ol>
+          <div class="svc-desc">
+            <h3>Ads engineered for <em>profit,</em> not clicks.</h3>
+            <p>We build acquisition systems around cost per customer and return on spend. Clean tracking, relentless testing and budget that follows the winners.</p>
+            <ul><li>Meta Ads</li><li>Google Search</li><li>YouTube</li><li>Retargeting</li><li>Conversion tracking</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>A feed that feeds your <em>pipeline.</em></h3>
+            <p>Consistent, scroll-stopping presence on the platforms your customers actually live on, planned around business goals, not a template calendar.</p>
+            <ul><li>Instagram</li><li>Facebook</li><li>LinkedIn</li><li>YouTube Shorts</li><li>X</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>Be the answer, not just a <em>result.</em></h3>
+            <p>People now ask AI before they search. We structure your content so ChatGPT, Perplexity and Google AI Overviews understand, trust and cite you, on top of solid classic SEO.</p>
+            <ul><li>Answer engine optimisation</li><li>Technical SEO</li><li>Local SEO</li><li>Content</li><li>Authority</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>Words that <em>sell</em> while you sleep.</h3>
+            <p>Landing pages, email sequences, ad hooks and scripts written for human psychology, not algorithms.</p>
+            <ul><li>Landing copy</li><li>Email flows</li><li>Ad hooks</li><li>Video scripts</li><li>Lead magnets</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>Cinematic content at the <em>speed of AI.</em></h3>
+            <p>Ads, reels, explainers and brand films produced with AI-assisted workflows. Studio quality in days, not weeks, at a fraction of a traditional shoot.</p>
+            <ul><li>AI ads</li><li>Faceless reels</li><li>Explainers</li><li>Product demos</li><li>Brand films</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>A brand people <em>remember.</em></h3>
+            <p>Positioning, identity and collateral designed as one coherent system, so you look as good as the work you do.</p>
+            <ul><li>Logo &amp; mark</li><li>Typography</li><li>Colour system</li><li>Guidelines</li><li>Pitch decks</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>Websites that <em>convert</em> the traffic we send.</h3>
+            <p>Fast, beautiful, conversion-first websites and landing pages, built to load in a blink and turn visitors into enquiries.</p>
+            <ul><li>Landing pages</li><li>Business sites</li><li>E-commerce</li><li>CRO</li><li>Analytics</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>Let the systems do the <em>busywork.</em></h3>
+            <p>AI workflows and integrations that capture leads, follow up, report and remind, so your team spends its time on the work that grows the business.</p>
+            <ul><li>CRM</li><li>WhatsApp</li><li>Email flows</li><li>AI agents</li><li>Dashboards</li></ul>
+          </div>
+        </div>
+        <p class="services__note">Eight disciplines. One plan. One team.</p>
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact" data-label="Contact" data-bg="#dbe6f7" data-fg="dark" data-aura="#b9d2f0,#dbe6f7,#9cc4ef">
+      <p class="contact__tag">( Next step )</p>
+      <div class="contact__row">
+        <h2 class="contact__title">Let’s grow<br><i>together</i></h2>
+        <div class="contact__side">
+          <p>Tell us where you want to be in twelve months. We map the roots that get you there, then grow it with you.</p>
+          <a class="btn btn--solid" href="mailto:hello@youraiagency.com">Start a project <span aria-hidden="true">→</span></a>
+          <ul class="contact__details">
+            <li><b>Email</b><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></li>
+            <li><b>Phone</b><a href="tel:+16475550172">+1 (647) 555 0172</a></li>
+            <li><b>Office</b><span>Thodupuzha, Kerala, India</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="contact__tagline">Growth rooted with <i>strategy</i></p>
+      <div class="contact__foot">
+        <div class="crew" aria-hidden="true"></div>
+        <ul class="contact__social"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Facebook</a></li><li><a href="#">X</a></li></ul>
+        <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="water.js?v=345" defer></script>
+  <script src="app.js?v=345" defer></script>
+  <script src="crew.js?v=345" defer></script>
+</body>
+</html>

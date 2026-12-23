@@ -12,8 +12,10 @@
   --accent: #7fb2ea;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sans: "Urbanist", system-ui, sans-serif;
-  --serif: "Instrument Serif", Georgia, serif;
+  --serif: "Manrope", "Urbanist", system-ui, sans-serif;
   --pad: clamp(20px, 3vw, 44px);
+  /* Right edge of the header and hero (Let's chat, the glass MG, Our services). */
+  --pad-r: var(--pad);
 }
 body[data-fg="dark"] {
   --fg: #0a1240;
@@ -36,7 +38,11 @@ body {
   overflow-x: clip;
 }
 a { color: inherit; }
-i, em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+i, em { font-family: var(--serif); font-style: normal; font-weight: 400; letter-spacing: -0.02em; }
+/* Type model, taken from the first page: sentences (paragraphs) in Manrope; headings, their accent words, labels,
+   tags and buttons in Urbanist. An accent word in a heading keeps the heading's font and weight, like "deep roots." */
+p { font-family: "Manrope", var(--sans); }
+h1 i, h2 i, h3 i, h1 em, h2 em, h3 em { font-family: var(--sans); font-weight: inherit; letter-spacing: inherit; }
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 
@@ -55,12 +61,43 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Header */
-.top { position: fixed; inset: 0 0 auto; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px var(--pad); }
+.top { position: fixed; inset: 0 0 auto; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px var(--pad-r) 18px var(--pad); }
 /* Header: Menu on the left, logo in the centre, Let's chat on the right. */
-.top__menu { justify-self: start; }
-.top__logo { justify-self: center; }
-.top__chat { justify-self: end; }
-.top__menu { display: inline-flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: 500 15px var(--sans); cursor: pointer; }
+/* Header: logo on the left, the section links in the middle, Let's chat on the right. Below 1180px the links fold
+   into the Menu button beside Let's chat. */
+.top__logo { justify-self: start; }
+.top__end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 28px; }
+/* The section links sit in one glass panel: frosted, faintly tinted, a hairline rim lit along the top. */
+.top__nav { position: relative; display: flex; gap: clamp(18px, 2.2vw, 34px); padding: 11px 26px; }
+/* The panel is drawn by three glass pieces (app.js places them with --x and --w). At rest the first piece is the whole
+   panel. On hover the panel splits, the way Apple's liquid glass does: the link under the pointer becomes its own
+   capsule, lifted a little, and the links either side stay joined as one piece each. The pieces glide on a springy
+   curve, so they stretch as they part and merge back when the pointer leaves. */
+.top__seg { position: absolute; top: 0; bottom: 0; left: 0; width: var(--w, 0px); translate: var(--x, 0px) 0; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)); border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 11, 24, 0.25);
+  transition: translate 0.6s cubic-bezier(0.34, 1.35, 0.5, 1), width 0.6s cubic-bezier(0.34, 1.35, 0.5, 1), opacity 0.35s, scale 0.6s cubic-bezier(0.34, 1.35, 0.5, 1); }
+/* Shine: a soft gloss across the top half and a small glint at the upper left, as light catches curved glass. The
+   lifted capsule shines a little brighter. */
+.top__seg::before { content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(40% 70% at 18% 0%, rgba(255, 255, 255, 0.32), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 48%),
+    radial-gradient(30% 60% at 85% 100%, rgba(170, 210, 255, 0.14), transparent 70%); }
+.top__seg--on::before { background: radial-gradient(45% 80% at 22% 0%, rgba(255, 255, 255, 0.5), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 50%),
+    radial-gradient(35% 70% at 80% 100%, rgba(170, 210, 255, 0.22), transparent 70%); }
+.top__seg.is-off { opacity: 0; visibility: hidden; transition: translate 0.6s cubic-bezier(0.34, 1.35, 0.5, 1), width 0.6s cubic-bezier(0.34, 1.35, 0.5, 1), opacity 0.35s, scale 0.6s cubic-bezier(0.34, 1.35, 0.5, 1), visibility 0s 0.6s; }
+.top__seg--on { scale: 1.08; background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07) 55%, rgba(170, 210, 255, 0.12)); border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.12), inset 0 0 12px rgba(170, 210, 255, 0.2), 0 10px 26px rgba(0, 11, 24, 0.35); }
+.top__seg--on.is-off { scale: 0.6; }
+body[data-fg="dark"] .top__seg { background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.3)); border-color: rgba(0, 38, 77, 0.12); }
+@media (prefers-reduced-motion: reduce) { .top__seg { transition: opacity 0.3s; } }
+.top__nav a { z-index: 1; position: relative; font-size: 14px; font-weight: 500; text-decoration: none; color: inherit; opacity: 0.72; transition: opacity 0.3s; }
+.top__nav a:hover, .top__nav a[aria-current="page"] { opacity: 1; }
+.top__menu { display: none; }
+@media (max-width: 1180px) { .top__nav { display: none; } .top__menu { display: inline-flex; } }
+.top__menu { align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: 500 15px var(--sans); cursor: pointer; }
 .top__menu span, .top__menu span::before { display: block; width: 18px; height: 1.5px; background: currentColor; transition: transform 0.4s var(--ease); }
 .top__menu span { position: relative; }
 .top__menu span::before { content: ""; position: absolute; top: 6px; }
@@ -77,10 +114,14 @@ h1, h2, h3, p { margin: 0; }
 .menu[hidden] { display: none; }
 .menu ol { margin: 0; padding: 0; list-style: none; text-align: center; counter-reset: m; }
 .menu li { overflow: hidden; }
-.menu a { display: block; font-size: clamp(48px, 9vw, 120px); line-height: 1.02; font-weight: 600; letter-spacing: -0.05em; text-decoration: none; transition: color 0.3s; animation: menu-in 0.7s var(--ease) both; }
+.menu a { display: block; font-size: clamp(28px, min(6vw, 6.4vh), 76px); line-height: 1.06; font-weight: 600; letter-spacing: -0.05em; text-decoration: none; transition: color 0.3s; animation: menu-in 0.7s var(--ease) both; }
 .menu li:nth-child(2) a { animation-delay: 0.05s; } .menu li:nth-child(3) a { animation-delay: 0.1s; }
 .menu li:nth-child(4) a { animation-delay: 0.15s; } .menu li:nth-child(5) a { animation-delay: 0.2s; }
-.menu a:hover { color: #7fb2ea; font-family: var(--serif); font-style: italic; font-weight: 400; }
+.menu li:nth-child(6) a { animation-delay: 0.25s; } .menu li:nth-child(7) a { animation-delay: 0.3s; } .menu li:nth-child(8) a { animation-delay: 0.35s; }
+.menu li:nth-child(9) a { animation-delay: 0.4s; } .menu li:nth-child(10) a { animation-delay: 0.45s; }
+/* The page you are on is marked in the menu. */
+.menu a[aria-current="page"] { color: #7fb2ea; font-family: var(--serif); font-style: normal; font-weight: 400; }
+.menu a:hover { color: #7fb2ea; font-family: var(--serif); font-style: normal; font-weight: 400; }
 @keyframes menu-in { from { transform: translateY(100%); } }
 
 /* Side index */
@@ -103,24 +144,10 @@ body.is-idle .index__bar::after { opacity: 0.55; animation: drip 2s ease-in-out 
 /* Jump veil: covers the page in the destination's colour while a menu link jumps there (app.js). */
 .jump-veil { position: fixed; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transition: opacity 0.26s ease; }
 .jump-veil.is-on { opacity: 1; }
-/* Badge (bottom left): a ring of text turning with the scroll around the fixed MG marketing logo. */
-.badge { position: fixed; left: calc(var(--pad) - 6px); bottom: 24px; z-index: 31; width: 112px; height: 112px; display: grid; place-items: center; color: var(--fg); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.badge__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
-.badge__ring text { fill: currentColor; font-family: "Urbanist", sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; }
-.badge__logo { position: relative; width: 44%; height: auto; transition: scale 0.4s var(--ease), filter 0.4s; }
-.badge:hover .badge__logo { scale: 1.08; }
-.badge:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 50%; }
-/* On the pale scenes the header turns dark; the badge follows (white logo inked navy). */
-body[data-fg="dark"] .badge__logo { filter: brightness(0) saturate(100%) invert(11%) sepia(56%) saturate(3000%) hue-rotate(196deg); }
-@media (max-width: 760px) { .badge { width: 84px; height: 84px; left: 12px; bottom: 14px; } }
-/* The hero's "Scroll" cue, fixed at the bottom of the screen: it pops up on every other page while the page is idle
-   (not on Home, which has its own, nor on Contact, the end), and fades away as soon as scrolling starts. */
-.hero__scroll.idle-scroll { position: fixed; z-index: 30; pointer-events: none; opacity: 0; translate: -50% 12px; transition: opacity 0.6s var(--ease), translate 0.6s var(--ease); }
-body.is-idle:not([data-section="home"]):not([data-section="contact"]) .hero__scroll.idle-scroll { opacity: 1; translate: -50% 0; }
-.index li span { order: 3; font-family: var(--serif); font-style: italic; font-size: 14px; }
+.index li span { order: 3; font-family: var(--serif); font-style: normal; font-size: 14px; }
 .index li.is-on { color: var(--fg); opacity: 1; translate: 0 0; filter: none; }
 /* Back to top: under the last number, it fades and rises in once the page reaches the last section (Contact). */
-.index__top { position: absolute; left: 0; top: 100%; margin-top: 22px; display: flex; align-items: center; gap: 8px; color: var(--fg); font-family: var(--serif); font-style: italic; font-size: 14px; text-decoration: none;
+.index__top { position: absolute; left: 0; top: 100%; margin-top: 22px; display: flex; align-items: center; gap: 8px; color: var(--fg); font-family: var(--serif); font-style: normal; font-size: 14px; text-decoration: none;
   opacity: 0; translate: 0 12px; pointer-events: none; transition: opacity 0.6s var(--ease), translate 0.6s var(--ease); }
 .index__top svg { width: 12px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.3s var(--ease); }
 .index__top:hover svg { translate: 0 -3px; }
@@ -133,215 +160,283 @@ body[data-section="contact"] .index__top { opacity: 1; translate: 0 0; pointer-e
 [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* 1. Hero */
-.hero { display: grid; place-content: center; padding-top: 140px; }
-.hero__title { font-size: clamp(48px, 9vw, 140px); line-height: 0.9; font-weight: 700; letter-spacing: -0.055em; text-transform: uppercase; }
-.hero__line { display: block; overflow: hidden; animation: line-in 1.2s var(--ease) both; }
+/* Type and spacing run on one golden-ratio scale (1 : 1.618) taken from the headline size --h:
+   headline 100, changing word 95, then --g1 61.8, --g2 38.2, --g3 23.6 (paragraph), --g4 14.6 (small caps).
+   Layout: one left edge shared by the headline, paragraph and tags; "Results — led" and the changing word share a
+   second edge one indent in. Headline and copy form one group centred in the screen, with the calls to action on
+   the tags' baseline at the right. */
+.hero { overflow-x: clip; --h: 100px; --g1: calc(var(--h) / 1.618); --g2: calc(var(--h) / 2.618); --g3: calc(var(--h) / 4.236); --g4: calc(var(--h) / 6.854);
+  display: grid; grid-template-rows: 1fr auto auto 1fr; padding: 96px var(--pad-r) 62px calc(var(--rule, calc(var(--pad) + 130px)) - 20px); }
+.hero__title { grid-row: 2; font-size: var(--h); line-height: 0.92; font-weight: 700; letter-spacing: -0.05em; text-transform: uppercase; }
+.hero__accent { display: inline-block; position: relative; }
+/* Services ticker: a thin strip on the bottom edge of the hero, hairlines above and below, fading out at both ends.
+   Small Manrope type, the key word of each item in white, and a glowing blue dot between items; it drifts left on a loop. */
+.ticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; overflow: hidden; padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35) 8%, #000 24%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35) 8%, #000 24%, #000 76%, rgba(0, 0, 0, 0.35) 92%, transparent); }
+.ticker__track { display: flex; width: max-content; animation: ticker 48s linear infinite; }
+.ticker__set { display: flex; }
+.ticker__set span { display: flex; align-items: center; gap: 0.3em; padding-right: 22px; font-family: "Manrope", var(--sans); font-size: 13px; letter-spacing: 0; white-space: nowrap; color: var(--muted); }
+.ticker__set span::after { content: ""; width: 4px; height: 4px; margin-left: 14px; border-radius: 50%; background: #2e8bff; box-shadow: 0 0 8px #2e8bff; }
+.ticker__set i { font: inherit; font-style: normal; font-weight: 500; color: var(--fg); }
+@keyframes ticker { to { transform: translateX(-20%); } }
+@media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
+.hero__accent::after { content: ""; position: absolute; left: 0.02em; right: 0.04em; bottom: -0.02em; height: 0.055em; background: currentColor; }
+/* The negative bottom margin offsets the extra space above the tags, so the headline stays put and only the tags
+   and the calls to action move down. */
+/* Foot: the paragraph and tags on the left, the calls to action on the right, both sitting on one baseline. */
+.hero__foot { grid-row: 3; margin-top: var(--g1); margin-bottom: calc(var(--g2) - var(--g1)); display: flex; justify-content: space-between; align-items: flex-end; gap: var(--g1); animation: line-in 1.2s var(--ease) 0.4s both; }
+.hero__about { display: grid; gap: var(--g4); max-width: 26em; font-size: var(--g3); line-height: 1.618; color: var(--muted); }
+/* The hero paragraphs are set in Manrope. */
+.hero__about p { font-family: "Manrope", var(--sans); letter-spacing: -0.01em; }
+.hero__about p:first-child { color: var(--fg); font-weight: 500; }
+.hero__meta { display: flex; flex-wrap: wrap; gap: 8px var(--g2); margin-top: calc(var(--g1) - var(--g4)); font-size: var(--g4); line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; }
+.hero__tags { color: var(--fg); padding-bottom: 6px; border-bottom: 1px solid currentColor; }
+.hero__ctas { display: flex; align-items: center; gap: var(--g4); flex-shrink: 0; }
+.btn { display: inline-flex; white-space: nowrap; align-items: center; gap: 12px; padding: var(--g3, 18px) var(--g2, 28px); font-size: var(--g4, 16px); line-height: 1; font-weight: 600; text-decoration: none; color: var(--fg); border: 1px solid transparent; transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease); }
+.btn span { transition: translate 0.3s var(--ease); }
+.btn:hover span { translate: 4px 0; }
+.btn--solid { background: #0052A2; box-shadow: 0 10px 40px rgba(0, 82, 162, 0.45); }
+.btn--solid:hover { background: #1366bd; }
+.btn--line { border-color: rgba(255, 255, 255, 0.35); }
+.btn--line:hover { border-color: var(--fg); background: rgba(255, 255, 255, 0.06); }
+.hero__line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; animation: line-in 1.2s var(--ease) both; }
 .hero__line:nth-child(2) { animation-delay: 0.08s; } .hero__line:nth-child(3) { animation-delay: 0.16s; } .hero__line:nth-child(4) { animation-delay: 0.24s; }
-.hero__line--in2 { padding-left: 1.2em; }
-.hero__line--in1 { padding-left: 0.6em; }
-@keyframes line-in { from { opacity: 0; transform: translateY(60%); filter: blur(10px); } }
-.hero__pill { display: inline-grid; place-items: center; width: 1.9em; height: 0.78em; margin-left: 0.15em; border-radius: 999px; vertical-align: 0.02em; background: linear-gradient(120deg, #00264D, #0052A2 60%, #7fb2ea); box-shadow: 0 0 40px rgba(0, 82, 162, 0.7); }
-.hero__pill svg { width: 46%; fill: #fff; }
+.hero__line--in2 { padding-left: 1.1em; }
+/* The changing word: 95px bright blue, one --g4 step below the headline, on the same indent as "Results — led". */
+.hero__line--in1 { padding-left: 1.1em; margin-top: var(--g4); }
+/* In capitals, filled with a light-to-deep blue gradient; the underline carries the same gradient. No filter on it:
+   a filter on clipped text paints its whole box, and blurring it on every swap made the change stutter. */
+.hero__line--in1 .hero__accent { font-size: 0.95em; color: #2e8bff;
+  background: linear-gradient(100deg, #a9d0ff 0%, #2e8bff 45%, #0a5bd8 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  will-change: transform, opacity; }
+.hero__line--in1 .hero__accent::after { background: linear-gradient(100deg, #a9d0ff, #2e8bff 45%, #0a5bd8); }
+@keyframes line-in { from { opacity: 0; transform: translateY(60%) scale(0.94); filter: blur(10px); } }
+/* Opening sequence: while the header bubble forms, the hero waits unseen; removing .nav-intro lets its lines and
+   foot pop in (line-in) and the decoration fade up. */
+html.nav-intro .hero__line, html.nav-intro .hero__foot { animation-play-state: paused; }
+/* The whole hero stays hidden until the burst; app.js then reveals it with a clip-path that moves exactly with the
+   bubble (and .nav-burst makes its lines rise at once, with no staggered wait). */
+html.nav-intro main > .sec:first-child { visibility: hidden; }
+/* Every other page opens plainly: the header drops in softly and the page's first section fades up. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.is-home) .top { animation: top-in 0.7s var(--ease) both; }
+  html:not(.is-home) main > .sec:first-child { animation: page-fade 0.9s var(--ease) 0.1s both; }
+}
+@keyframes top-in { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes page-fade { from { opacity: 0; } }
+html.nav-burst .hero__line { animation-duration: 0.9s; animation-delay: 0s; }
+html.nav-burst .hero__line:nth-child(2) { animation-delay: 0.05s; } html.nav-burst .hero__line:nth-child(3) { animation-delay: 0.1s; } html.nav-burst .hero__line:nth-child(4) { animation-delay: 0.15s; }
+html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
+/* The burst of the opening: a glass bubble and a bright shock ring explode out of the Work bubble as the bar starts
+   spreading, growing past the screen's edges, below the header, over the hero. */
+.nav-pop { position: fixed; z-index: 39; pointer-events: none; opacity: 0.95; will-change: left, top, width, height, opacity;
+  background: radial-gradient(closest-side, rgba(150, 205, 255, 0.1) 50%, rgba(120, 190, 255, 0.24) 86%, rgba(190, 225, 255, 0.42) 100%);
+  border: 1px solid rgba(190, 225, 255, 0.5); box-shadow: inset 0 0 40px rgba(170, 210, 255, 0.22), 0 0 30px rgba(80, 160, 255, 0.4); }
+.nav-pop--ring { background: none; box-shadow: none; border: 4px solid rgba(215, 238, 255, 0.85); filter: drop-shadow(0 0 16px rgba(90, 175, 255, 0.9)); }
+.nav-pop.is-on { transition: left 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), top 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), width 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), height 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), border-radius 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.6s ease; }
+.nav-pop--ring.is-on { transition-duration: 0.95s, 0.95s, 0.95s, 0.95s, 0.95s, 0.5s; }
+.nav-pop.is-gone { opacity: 0; }
+.hero__pill { display: inline-grid; place-items: center; width: 1.9em; height: 0.78em; margin-left: 0.15em; border-radius: 999px; vertical-align: 0.02em; background: linear-gradient(120deg, #00264D, #0052A2 60%, #7fb2ea); box-shadow: 0 0 16px rgba(0, 82, 162, 0.6); }
+/* Pill icon: a rising line with an arrow tip, drawn on after the headline lands, then redrawn every few seconds. */
+.hero__pill svg { width: 52%; overflow: visible; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Dash lengths are the paths' own lengths (line 38.3, tip 16), rounded up. */
+.hero__pill path { --len: 40; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: spark 6s var(--ease) 1s infinite; }
+.hero__pill .hero__spark-tip { --len: 17; animation-name: spark-tip; }
+@keyframes spark { 0% { stroke-dashoffset: var(--len); } 14%, 86% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: calc(var(--len) * -1); } }
+@keyframes spark-tip { 0%, 10% { stroke-dashoffset: var(--len); } 20%, 86% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: calc(var(--len) * -1); } }
+
+/* The MG mark beside the headline. Step 1: the outline traces in (two strokes, staggered). Step 2: the gradient fill
+   rises from the base. Step 3: the outline settles to a hairline and a short light runs round the edge, slowly, for
+   as long as the page is open. */
+/* The MG mark in glass: the supplied render, screen-blended and lifted a little so the glass reads clearly, with the
+   liquid-glass layer (index.html) on top. The mark is about 68% of the picture's width. */
+.hero__glass { position: absolute; right: calc(var(--pad-r) + 140px - min(28vw, 430px) * 0.1597); top: 46%; width: min(28vw, 430px); aspect-ratio: 1240 / 760; translate: 0 -50%; z-index: 2; }
+/* mg-glass.webp is the supplied render with its lift, its soft round edge and its black backdrop already baked in as
+   transparency, so the page needs no blend mode, filter or mask on it: those had to be redone on every frame of a
+   scroll and made the move to the next section stutter. */
+.hero__glass img { display: block; width: 100%; height: auto; pointer-events: none; }
+.hero__glass svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.glass-body path { fill: url(#mark-body); }
+/* A wide, faint band of light on the glass, steered by the pointer: it fades in where the pointer enters, trails
+   it across the logo with a slow ease (so it glides rather than snaps), and fades out where it leaves. No hard edge
+   and no bright peak, so it reads as light moving over the surface. app.js sets --gx in the SVG's units. */
+.glass-shine { opacity: 0; transform: translateX(var(--gx, 0px)); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease; }
+.hero__glass.is-lit .glass-shine { opacity: 1; }
+.glass-swell path { fill: none; stroke: #fff; stroke-width: 40; stroke-opacity: 0.08; }
+.glass-light path { fill: #fff; fill-opacity: 0.35; }
+.glass-bounce path { fill: #9cc4ef; fill-opacity: 0.18; }
+/* Background rings on the right half, after the reference: thin glass rims with one bright blue arc each, a soft
+   glow, and a bloom in the bottom-right corner. A soft hole centred on the logo keeps the logo region as it was. */
+/* The rings layer runs 40vh past the bottom of the hero, so the lower ring carries on into the Services page and
+   closes there. --x is that extra height; the glow and the hole around the logo are placed against the hero's own height. */
+.hero__rings { --w: min(28vw, 430px); --x: 40vh; position: absolute; inset: 0 0 auto 0; height: calc(100% + var(--x)); z-index: 0; pointer-events: none; overflow: hidden; contain: strict; will-change: transform;
+  background: radial-gradient(60% calc((100% - var(--x)) * 0.55) at 100% calc(100% - var(--x)), rgba(46, 139, 255, 0.22), transparent 70%) no-repeat 0 0 / 100% calc(100% - var(--x));
+  -webkit-mask-image: radial-gradient(calc(var(--w) * 0.62) calc(var(--w) * 0.42) at calc(100% - var(--pad-r) - 140px - var(--w) * 0.3403) calc((100% - var(--x)) * 0.46), transparent 45%, #000 100%);
+  mask-image: radial-gradient(calc(var(--w) * 0.62) calc(var(--w) * 0.42) at calc(100% - var(--pad-r) - 140px - var(--w) * 0.3403) calc((100% - var(--x)) * 0.46), transparent 45%, #000 100%); }
+.hero__rings i { position: absolute; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(160, 200, 255, 0.10);
+  box-shadow: inset 0 0 80px rgba(46, 139, 255, 0.10), 0 0 60px rgba(46, 139, 255, 0.06); }
+.hero__rings i::before, .hero__rings i::after { content: ""; position: absolute; inset: -1px; border-radius: 50%;
+  background: conic-gradient(from var(--a), transparent 0deg, rgba(120, 180, 255, 0.95) 28deg, #2e8bff 52deg, transparent 96deg, transparent 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 99%, transparent 100%); }
+.hero__rings i::after { filter: blur(14px); opacity: 0.9; }
+.hero__rings i:nth-child(1) { --a: 200deg; width: 92vh; left: 46%; top: -30vh; }
+.hero__rings i:nth-child(2) { --a: 300deg; width: 76vh; left: 60%; top: 62vh; }
+.hero__title, .hero__foot { position: relative; z-index: 1; }
+@media (max-width: 1180px) { .hero__glass, .hero__rings { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero__pill path { animation: none; stroke-dashoffset: 0; } }
 .rotator { display: inline-block; position: relative; }
 .rotator.is-swap { animation: swap 0.9s var(--ease); }
-@keyframes swap { 0% { opacity: 1; transform: none; filter: none; } 45% { opacity: 0; transform: translateY(-40%); filter: blur(10px); } 55% { opacity: 0; transform: translateY(40%); filter: blur(10px); } 100% { opacity: 1; transform: none; filter: none; } }
-.hero__meta { position: absolute; left: calc(var(--pad) + 130px); /* clear of the badge */ right: var(--pad); bottom: 40px; display: flex; justify-content: space-between; align-items: end; gap: 20px; font-size: 14px; color: var(--muted); }
-.hero__tag { font-size: clamp(18px, 2vw, 26px); color: var(--fg); }
-.hero__scroll { position: absolute; left: 50%; bottom: 36px; translate: -50% 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
-.hero__scroll::after { content: ""; display: block; width: 1px; height: 40px; margin: 10px auto 0; background: currentColor; animation: drip 2s ease-in-out infinite; transform-origin: top; }
+@keyframes swap { 0% { opacity: 1; transform: none; } 45% { opacity: 0; transform: translateY(-30%); } 55% { opacity: 0; transform: translateY(30%); } 100% { opacity: 1; transform: none; } }
 @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
-/* 2. Manifesto */
-.manifesto { display: grid; place-content: center; text-align: center; gap: 32px; }
-.manifesto__big { max-width: 17ch; margin: 0 auto; font-size: clamp(36px, 5.4vw, 84px); line-height: 1.02; font-weight: 600; letter-spacing: -0.045em; }
-.manifesto__small { max-width: 52ch; margin: 0 auto; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; color: var(--muted); }
+/* The About statement, folded into the hero as its reading column. */
 
 /* 3. Services */
 .services { height: 320vh; padding: 0; }
 .services__pin { position: sticky; top: 0; height: 100vh; contain: layout paint; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); align-items: center; padding: 0 var(--pad) 0 calc(var(--pad) + 120px); overflow: hidden; }
-.services__groups { display: grid; gap: 14px; }
-.services__group { display: flex; gap: 14px; align-items: baseline; font-size: 22px; color: var(--muted); transition: color 0.4s; }
-.services__group b { font-size: 13px; font-weight: 600; }
-.services__group.is-on { color: var(--fg); }
-.services__group.is-on span { font-family: var(--serif); font-style: italic; font-size: 30px; }
-.services__list { position: relative; margin: 0; padding: 0; list-style: none; height: 100vh; }
-.services__list li { position: absolute; left: 0; top: 50%; font-size: clamp(38px, 5.6vw, 92px); line-height: 1; font-weight: 700; letter-spacing: -0.05em; white-space: nowrap; will-change: transform, opacity; }
+/* Service index: hairline rail with a blue fill that grows with the list's progress (--sr, set by app.js). */
+/* Services content: the current name and its description sit as one block centred on the screen, level with
+   the centred index, a little below mid-screen (the block rises by half the description's room in app.js).
+   It is centred across the stage too: app.js sets --svc-x so the widest name sits in the middle. */
+.services { --svc-at: calc(50% + 70px); }
+.services__pin { align-items: start; }
+.services__stage { align-self: stretch; }
+.svc-index { max-width: 300px; align-self: center; }
+.svc-index ol { position: relative; display: grid; gap: 2px; margin: 0; padding: 0 0 0 20px; list-style: none; }
+.svc-index ol::before, .svc-index__rail { content: ""; position: absolute; left: 0; top: 8px; width: 1px; height: calc(100% - 16px); background: var(--line, rgba(255, 255, 255, 0.14)); }
+.svc-index__rail { width: 2px; left: -0.5px; background: linear-gradient(#a9d0ff, #2e8bff); box-shadow: 0 0 10px #2e8bff; transform-origin: top; transform: scaleY(var(--sr, 0)); }
+.svc-index a { display: flex; align-items: baseline; gap: 14px; padding: 7px 0; font-size: 17px; color: var(--muted); text-decoration: none; transition: color 0.4s, transform 0.5s var(--ease); }
+.svc-index a span { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.svc-index a:hover { color: var(--fg); }
+.svc-index a.is-on { color: var(--fg); transform: translateX(6px); font-family: var(--sans); font-weight: 600; font-size: 22px; }
+.svc-index a.is-on span { font-family: var(--sans); font-style: normal; color: #2e8bff; }
+.svc-index__foot { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line, rgba(255, 255, 255, 0.14)); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.svc-index__count { color: var(--fg); font-variant-numeric: tabular-nums; }
+.services__list { position: relative; margin: 0; padding: 0; list-style: none; height: 100vh; perspective: 1100px; perspective-origin: 50% var(--svc-at, 50%); }
+.services__list li { position: absolute; left: var(--svc-x, 0px); top: var(--svc-at, 50%); font-size: clamp(38px, 5.6vw, 92px); line-height: 1; font-weight: 700; letter-spacing: -0.05em; white-space: nowrap; will-change: transform, opacity; transform-origin: 0 50%; backface-visibility: hidden; }
+/* Description of the centred service: sits under its name (app.js places it and fades it in), Manrope body like the hero. */
+.services__stage { position: relative; min-width: 0; }
+.svc-desc { position: absolute; left: var(--svc-x, 0px); top: var(--svc-at, 50%); max-width: 560px; opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.svc-desc h3 { margin: 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg); }
+.svc-desc h3 em { color: #7fb2ea; }
+.svc-desc p { margin: 12px 0 0; max-width: 52ch; font-family: "Manrope", var(--sans); font-size: 15px; line-height: 1.6; letter-spacing: -0.01em; color: var(--muted); }
+.svc-desc ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.svc-desc li { padding: 5px 12px; border: 1px solid rgba(127, 178, 234, 0.3); border-radius: 999px; background: rgba(46, 139, 255, 0.08); font-family: var(--sans); font-size: 12px; color: #a9d0ff; }
 .services__note { position: absolute; right: var(--pad); bottom: 40px; font-size: 14px; color: var(--muted); }
 
 /* 4. Work */
-.work { height: 640vh; padding: 0; }
-.work__pin { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.6fr) 60px; align-items: center; gap: 32px; padding: 0 var(--pad) 0 calc(var(--pad) + 120px); }
-.work__titles, .work__media, .work__tags { position: relative; height: 60vh; }
-.work__titles h3, .work__tags ul { position: absolute; inset: 0; display: grid; align-content: center; opacity: 0; transition: opacity 0.6s var(--ease), filter 0.8s var(--ease), transform 0.8s var(--ease); filter: blur(12px); transform: translateY(20px); }
-.work__titles h3 { font-size: clamp(32px, 3.6vw, 56px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; }
-.work__tags ul { margin: 0; padding: 0; list-style: none; gap: 6px; font-size: 14px; color: var(--muted); }
-.work__result { margin-top: 10px; color: var(--accent); font-weight: 600; font-size: 16px; }
-.work__titles h3.is-on, .work__tags ul.is-on { opacity: 1; filter: none; transform: none; }
-.work__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; opacity: 0; transform: scale(1.06); clip-path: inset(12% 12% 12% 12%); transition: opacity 0.7s var(--ease), transform 1.2s var(--ease), clip-path 1s var(--ease); }
-.work__media img.is-on { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
-/* Water effect: water.js draws the current image through a WebGL liquid shader on a canvas over the images;
-   the plain images stay as the fallback when WebGL is unavailable. */
-.work__gl { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; }
+.work { height: 255vh; padding: 0; }
+/* Work slides up into the empty lower part of the Services screen (Services finishes its list that much earlier,
+   see app.js), so there is no empty band between the two. Its content sits near the top of its screen. */
+@media (min-width: 761px) {
+  .work { margin-top: -52vh; }
+  .work__pin { justify-content: flex-start; padding-top: max(110px, 16vh); }
+}
+/* Latest work: heading and "Browse all" on one line, three cards below, each a rounded picture with its title
+   under it. Pinned for a short while, then the middle card zooms into the MG scene (app.js brandFrame). */
+.work__pin { --wl: calc(var(--pad) + 120px); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 4vh, 48px); padding: 0 var(--pad-r) 0 var(--wl); }
+.work__head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.work__head h2 { margin: 0; font-size: clamp(40px, 4.4vw, 72px); line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
+.work__all { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; color: var(--fg); text-decoration: none; }
+.work__all span { transition: transform 0.4s var(--ease); }
+.work__all:hover span { transform: translateX(5px); }
+/* The row starts at the content edge and runs to the right edge of the screen; cards leave on the left and arrive
+   on the right through the same soft fade, so both sides keep a faded margin. */
+.work__cards { position: relative; width: calc(100vw - var(--wl, 0px)); }
+/* The fade sits on the row box only, so the zooming card (a sibling of the row) is never faded or clipped. */
+.work__row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 88%, transparent); }
+.work__track { display: flex; width: max-content; animation: work-loop 60s linear infinite; }
+.work__cards:hover .work__track { animation-play-state: paused; }
+.work__set { display: flex; }
+@keyframes work-loop { to { transform: translateX(-50%); } }
+.work__card { width: clamp(280px, 27vw, 430px); margin: 0 clamp(16px, 1.6vw, 28px) 0 0; }
+.work__card a { display: block; color: inherit; text-decoration: none; }
+.work__img { position: relative; margin: 0; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 16px; background: #000; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+/* Hairline drawn over the picture (not around it), so no backdrop colour can bleed through at the rounded edge. */
+.work__img::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255, 255, 255, 0.08); pointer-events: none; z-index: 1; }
+.work__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+.work__card:hover .work__img img { transform: scale(1.04); }
+.work__img--empty { display: grid; place-items: center; background: radial-gradient(120% 90% at 20% 10%, #0d1b2e, #05080f 70%); }
+.work__img--empty span { font-family: var(--sans); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.35); }
+.work__card h3 { margin: 18px 0 0; font-size: clamp(18px, 1.5vw, 24px); font-weight: 500; letter-spacing: -0.01em; }
+/* The zooming card: sized like a row card and invisible until the MG scene, when app.js places it over the card
+   nearest the centre. */
+.work__media { position: absolute; left: 0; top: 0; width: clamp(280px, 27vw, 430px); opacity: 0; visibility: hidden; pointer-events: none; z-index: 2; }
+.work__media img:not(.is-on) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .work__track { animation: none; } .work__row { overflow-x: auto; } }
+.work__media { will-change: transform; }
+.work__gl { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 16px; }
 .work__media.has-gl img { visibility: hidden; }
-/* Black and white until hovered (water.js fades the WebGL image the same way; this covers the plain fallback). */
-.work__media img { filter: grayscale(1); transition: filter 0.6s var(--ease), opacity 0.7s var(--ease), transform 1.2s var(--ease), clip-path 1s var(--ease); }
-.work__media:hover img { filter: none; }
-.work__thumbs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.work__thumbs li { width: 52px; height: 38px; overflow: hidden; border-radius: 4px; opacity: 0.35; transition: opacity 0.4s, transform 0.4s var(--ease); }
-.work__thumbs li.is-on { opacity: 1; transform: translateX(-8px); }
-.work__thumbs img { width: 100%; height: 100%; object-fit: cover; }
 /* After the last project (the final 220vh of the section): the card zooms up and melts to pale, the MG mark pops
    out and rises away, then the closing line. Driven by app.js. */
 .work__pin { overflow: clip; }
 .work__brand { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; --pale: #dbe6f7; --blue: #0052A2; }
 
-/* 5. Method (after fromanother.love "Our team"): pinned stage driven by app.js. Panels drift upward past
-   each other, the big number rolls to the current stage, and each stage's text fades in on the right. */
-.method { height: calc((var(--n) + 1) * 100vh); padding: 0; }
-.method__pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-.method__title { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; font-size: clamp(44px, 6vw, 96px); line-height: 0.98; font-weight: 700; letter-spacing: -0.05em; will-change: opacity, transform; }
-.method__frames { position: absolute; inset: 0; }
-.frame { position: absolute; top: 0; margin: 0; display: grid; place-items: center; overflow: hidden; will-change: transform, opacity; }
-.frame::after { content: ""; position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.frame svg { width: 34%; fill: none; stroke: rgba(255, 255, 255, 0.92); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
-.frame figcaption { position: absolute; left: 18px; bottom: 14px; font-size: 22px; color: rgba(255, 255, 255, 0.9); }
-.frame--main { left: 40%; width: min(300px, 22vw); aspect-ratio: 4 / 5; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6); }
-.frame--echo { left: 60%; width: min(240px, 17vw); aspect-ratio: 1; filter: blur(3px); opacity: 0.55; }
-/* Panels stay in the mid-to-light part of the palette (#02386E to #0052A2) so they sit in the blue
-   backgrounds instead of punching dark holes; a soft top highlight and a hairline edge define each card. */
-.frame--root { background: radial-gradient(circle at 30% 22%, rgba(127, 178, 234, 0.75), transparent 58%), linear-gradient(165deg, #0052A2, #02386E); }
-.frame--grow { background: radial-gradient(circle at 70% 25%, rgba(156, 196, 239, 0.7), transparent 55%), linear-gradient(165deg, #00498D, #00264D 120%); }
-.frame--validate { background: radial-gradient(circle at 40% 30%, rgba(207, 226, 247, 0.6), transparent 55%), linear-gradient(165deg, #0052A2, #00498D); }
-.frame--launch { background: radial-gradient(circle at 60% 22%, rgba(127, 178, 234, 0.75), transparent 55%), linear-gradient(165deg, #02386E, #00498D); }
-.frame--bloom { background: radial-gradient(circle at 35% 28%, rgba(184, 214, 244, 0.7), transparent 55%), linear-gradient(165deg, #0052A2, #02386E); }
-.frame { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(207, 226, 247, 0.14); }
-.frame--main { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(207, 226, 247, 0.14), 0 40px 80px -30px rgba(0, 11, 24, 0.55); }
-.method__texts { position: absolute; right: var(--pad); top: 16vh; z-index: 2; width: min(320px, 24vw); }
-.method__text { position: absolute; inset: 0 0 auto; opacity: 0; will-change: opacity, transform; }
-.method__text h3 { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; }
-.method__text small { display: inline-block; margin: 8px 0 14px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.method__text p { font-size: 16px; line-height: 1.6; color: var(--muted); }
-.method__num { position: absolute; left: calc(var(--pad) + 120px); bottom: 6vh; height: clamp(90px, 14vw, 210px); overflow: hidden; font-size: clamp(90px, 14vw, 210px); line-height: 1; font-weight: 700; letter-spacing: -0.06em; }
-.method__num-roll { display: grid; will-change: transform; }
-.method__num-roll span { height: clamp(90px, 14vw, 210px); }
-
-/* 6. Clients wheel */
-.clients { height: 100vh; padding: 0; }
-.clients__pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-/* One screen: the clients sit on a slowly turning circle around the spotlit logo. Hovering (or focusing, or
-   tapping) a name brings its logo under the light; left alone, the light moves round the circle by itself. */
-.clients__list { display: none; }
-/* Orbits: each ring has its radius (--k of --R), count (--n) and angle offset (--off); the whole set turns slowly and the names
-   counter-turn so they stay upright. */
-/* The orbits are ellipses, wider than tall (--sx, set by app.js from the screen shape), so the rings have room
-   between them at the sides: the outer box stretches sideways, the inner one turns, and each name scales back by
-   1/--sx after its counter-turn so it is never distorted. */
-.clients__orbits { --R: min(37vh, 390px); position: absolute; left: 50%; top: 50%; width: 0; height: 0; scale: var(--sx, 1) 1; }
-.clients__spin { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: ring-spin 120s linear infinite; }
-.clients__ring { --r: calc(var(--R) * var(--k)); position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.clients__ring a { position: absolute; left: 0; top: 0; --a: calc(360deg / var(--n) * var(--i) - 90deg + var(--off, 0deg)); transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1)); text-decoration: none; }
-.clients__ring a span { display: block; translate: -50% -50%; scale: calc(1 / var(--sx, 1)) 1; animation: ring-spin 120s linear infinite reverse; }
-/* Track lines: drawn on the stretched (not turning) box, so they are true ellipses. */
-.clients__orbits i { position: absolute; left: calc(var(--R) * var(--k) * -1); top: calc(var(--R) * var(--k) * -1); width: calc(var(--R) * var(--k) * 2); height: calc(var(--R) * var(--k) * 2); border-radius: 50%; border: 1px dashed rgba(156, 196, 239, 0.24); pointer-events: none; }
-.clients__orbits a span, .clients__track a { white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none;
-  color: #dbe6f7; background: rgba(0, 38, 77, 0.6); border: 1px solid rgba(156, 196, 239, 0.32); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s, scale 0.35s var(--ease), box-shadow 0.35s; }
-.clients__orbits a.is-on span, .clients__track a.is-on { background: #fff; color: #00264D; border-color: #fff; scale: 1.08; box-shadow: 0 0 24px rgba(156, 196, 239, 0.55); }
-.clients__orbits a.is-on span { scale: calc(1.08 / var(--sx, 1)) 1.08; }
-.clients__orbits:hover .clients__spin, .clients__orbits:hover .clients__ring a span { animation-play-state: paused; }
-@keyframes ring-spin { to { rotate: 360deg; } }
-/* Shorter screens: smaller names so the rings stay clear of each other. */
-@media (min-width: 761px) and (max-height: 820px) { .clients__orbits a span { font-size: 11.5px; padding: 6px 11px; } }
-/* Phones: names that do not fit the orbits slide past in a strip near the bottom (two copies for a seamless loop). */
-.clients__strip { display: none; position: absolute; left: 0; right: 0; bottom: 13vh; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.clients__strip.is-on { display: block; }
-.clients__track { display: flex; gap: 10px; width: max-content; padding: 6px 0; animation: strip-slide 40s linear infinite; }
-.clients__strip:hover .clients__track { animation-play-state: paused; }
-@keyframes strip-slide { to { translate: -50% 0; } }
-@media (prefers-reduced-motion: reduce) { .clients__spin, .clients__ring a span, .clients__track { animation: none; } }
-.clients__logos { position: absolute; left: 50%; top: 50%; width: 240px; height: 150px; translate: -50% -50%; --spot-h: calc(50vh + 75px - 120px); /* beam from a lamp below the nav bar down to the logo */ }
-/* Logos have no effects of their own: the one matching the centred company name simply shows. */
-.clients__logos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
-.clients__logos img.is-on { opacity: 1; }
-.clients__note { position: absolute; left: 50%; bottom: 3vh; translate: -50% 0; width: min(520px, 84vw); text-align: center; font-size: 15px; line-height: 1.55; color: var(--muted); }
-
-/* 7. What we build (after agencefoudre.com): a pinned four-scene sequence, driven by app.js through CSS
-   variables on .build: --grow (panel 0..1), --wipe (MG mark sweep 0..1) and per-element styles. */
-.build { height: 628vh; padding: 0; }
-.wb-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; --navy: #000B18; --pale: #dbe6f7; --blue: #0052A2; }
-.wb-big { font-family: "Anton", "Urbanist", sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 7.6vw, 128px); line-height: 0.9; letter-spacing: 0.005em; color: #fff; }
-.wb-big em { font-family: var(--serif); font-style: italic; text-transform: none; letter-spacing: 0; }
-/* Scene 1 */
-.wb-s1 { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 40px; padding: 0 var(--pad) 0 calc(var(--pad) + 120px); }
-.wb-faces { position: absolute; left: calc(var(--pad) + 120px); bottom: 14vh; display: flex; align-items: center; }
-.wb-faces i { width: 36px; height: 36px; margin-right: -10px; border-radius: 50%; border: 2px solid #00498D; background: linear-gradient(135deg, #7fb2ea, #0052A2); }
-.wb-faces i:nth-child(2) { background: linear-gradient(135deg, #cfe2f7, #2f578a); } .wb-faces i:nth-child(3) { background: linear-gradient(135deg, #f4b38a, #6b2a1a); } .wb-faces i:nth-child(4) { background: linear-gradient(135deg, #fff, #9cc4ef); }
-.wb-faces b { margin-left: 18px; padding: 6px 12px; border-radius: 999px; background: #fff; color: #00264D; font-size: 13px; }
-.wb-photo { position: relative; margin: 0; width: min(34vw, 460px); aspect-ratio: 4 / 5; border-radius: 22px; overflow: visible; }
-.wb-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; box-shadow: 0 30px 60px -20px rgba(0, 11, 24, 0.6); }
-.wb-sticker { position: absolute; padding: 10px 16px; border-radius: 18px; background: #fff; color: #00264D; font-weight: 700; font-size: 16px; box-shadow: 0 12px 30px -10px rgba(0, 11, 24, 0.5); animation: wb-bob 4s ease-in-out infinite; }
-.wb-sticker--a { left: -36px; top: 12%; rotate: -8deg; }
-.wb-sticker--b { right: -40px; bottom: 16%; rotate: 7deg; animation-delay: 1.3s; }
-@keyframes wb-bob { 50% { translate: 0 -10px; } }
-/* Scene 2: the navy panel grows from the picture's box to the full screen (clip-path set by app.js). */
-.wb-panel { position: absolute; inset: 0; background: var(--navy); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 0); mask-image: radial-gradient(circle, #000 0, transparent 0); }
-/* The picture's zoom-and-dissolve: a copy of the photo cut into tiles that grows from the photo's box towards the
-   full screen while the tiles drift apart, turn and fade at staggered moments, revealing the navy panel. */
-.wb-zoom { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: none; visibility: hidden; will-change: transform; }
-.wb-zoom i { position: absolute; background-repeat: no-repeat; will-change: transform, opacity; }
-.wb-say, .wb-say2 { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; margin: 0; pointer-events: none;
-  font-family: "Anton", "Urbanist", sans-serif; text-transform: uppercase; font-size: clamp(44px, 6vw, 104px); line-height: 0.95; color: #fff; }
-.wb-say span { display: block; overflow: hidden; }
-/* MG mark scene (at the end of Work): the mark, scaled huge, rises through the screen; behind it the screen turns pale. */
+/* End-of-Work scene layers (pale screen, MG mark shape source for water.js). */
 .wb-pale { position: absolute; inset: 0; background: var(--pale); opacity: 0; }
-.wb-wipe { position: absolute; left: 50%; top: 50%; width: min(110vw, 1500px); translate: -50% -50%; visibility: hidden; pointer-events: none; filter: drop-shadow(0 30px 60px rgba(0, 11, 24, 0.45)); }
-.wb-wipe svg { width: 100%; fill: var(--blue); display: block; }
-.wb-say2 { color: var(--blue); }
-/* Scene 4 */
-.wb-s4 { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); align-items: center; gap: 40px; padding: 90px var(--pad) 40px calc(var(--pad) + 120px); background: var(--pale); color: #00264D; }
-.wb-big--ink { color: var(--blue); font-size: clamp(52px, 6vw, 104px); }
-.wb-s4__head p { max-width: 30ch; margin-top: 22px; font-size: 16px; line-height: 1.5; color: rgba(0, 38, 77, 0.75); }
-.wb-stack { position: relative; aspect-ratio: 4 / 5; width: 100%; max-width: 380px; justify-self: center; }
-.wb-stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 22px; box-shadow: 0 30px 60px -24px rgba(0, 38, 77, 0.55); will-change: transform, opacity, filter; }
-/* Colour and position are set by app.js from the scroll: front picture in colour, others black and white. */
-.wb-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.wb-item h4 { margin: 0; font-family: "Anton", "Urbanist", sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(22px, 2vw, 32px); line-height: 1; color: rgba(0, 82, 162, 0.35); transition: color 0.4s; }
-.wb-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.6s var(--ease), opacity 0.4s, margin 0.6s var(--ease); }
-.wb-tags span { padding: 5px 11px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 600; }
-.wb-item.is-on h4 { color: var(--blue); }
-.wb-item.is-on .wb-tags { max-height: 80px; opacity: 1; margin-top: 10px; }
-@media (max-width: 1024px) { .wb-s1, .wb-s4 { padding-left: var(--pad); } .wb-faces { left: var(--pad); } }
-@media (max-width: 760px) {
-  .wb-s1 { grid-template-columns: 1fr; align-content: center; gap: 24px; padding-top: 80px; }
-  .wb-photo { width: 62vw; justify-self: center; }
-  .wb-faces { display: none; }
-  .wb-s4 { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; align-content: center; gap: 18px; padding-top: 84px; }
-  .wb-s4__head { grid-column: 1 / -1; } .wb-s4__head p { display: none; }
-  .wb-big--ink { font-size: 46px; }
-  .wb-stack { max-width: none; }
-  .wb-item h4 { font-size: 18px; }
-}
+/* The mark's markup is only the source of its shape: water.js draws it into the water. */
+.wb-wipe { display: none; }
 
-/* 8. Measure list */
-.measure { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); align-items: center; gap: 40px; padding-left: calc(var(--pad) + 120px); }
-.measure__side { display: grid; gap: 10px; }
-.measure__side small { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.measure__side em { font-size: 34px; }
-.measure__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.measure__list li { display: flex; align-items: center; gap: 20px; font-size: clamp(34px, 5vw, 78px); line-height: 1.05; font-weight: 700; letter-spacing: -0.05em; text-transform: uppercase; }
-.measure__list li > span:last-child { border-bottom: 2px solid currentColor; }
-.measure__list.has-focus li:not(:hover) { opacity: 0.2; filter: blur(5px); }
-.measure__list li { transition: opacity 0.4s, filter 0.4s, transform 1.1s var(--ease); }
-.measure__tile { flex: none; width: clamp(54px, 5.5vw, 84px); aspect-ratio: 5 / 4; border-radius: 4px; }
-.measure__tile--1 { background: linear-gradient(135deg, #4d8fd6, #00264D); }
-.measure__tile--2 { background: linear-gradient(135deg, #7fb2ea, #02386E); }
-.measure__tile--3 { background: linear-gradient(135deg, #9cc4ef, #00498D); }
-.measure__tile--4 { background: linear-gradient(135deg, #cfe2f7, #0052A2); }
+/* 5. Clients (after jamiewindell.com's logo wall): two rows of logo tiles drifting in opposite directions, faded at
+   both ends. Hovering the rows pauses them; the tile under the pointer lights up and its logo grows a little. */
+.clients { --fg: #fff; --muted: rgba(255, 255, 255, 0.72); color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px 0; }
+.clients__head { text-align: center; padding: 0 var(--pad); margin-bottom: clamp(32px, 5vh, 56px); }
+.clients__tag { font-family: var(--sans); margin: 0 0 14px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.clients__title { font-family: "Urbanist", var(--sans); margin: 0; font-size: clamp(40px, 5.4vw, 88px); line-height: 0.98; font-weight: 700; letter-spacing: -0.05em; }
+.clients__note { font-family: "Manrope", var(--sans); margin: 18px auto 0; max-width: 46ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
+.logo-rows { display: grid; gap: 2px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.logo-track { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: logos-left calc(var(--n) * 3.2s) linear infinite; }
+.logo-track--right { animation-name: logos-right; }
+.logo-track--slow { animation-duration: calc(var(--n) * 4.2s); }
+.logo-row { padding: 6px 0 14px; }
+.logo-rows { padding: 10px 0 34px; margin-bottom: -34px; }
+/* Hovering a row pauses only that row; the other rows keep moving. */
+.logo-track:hover { animation-play-state: paused; }
+.logo-track li { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: clamp(170px, 15vw, 240px); height: clamp(84px, 7vw, 112px); margin-right: 16px;
+  position: relative; overflow: hidden; border-radius: 22px;
+  /* Liquid water: a clear, blue-tinted pane of water. Light pools along the top and bottom edges as on a drop,
+     the inside glows faintly, and soft caustic light (::before) drifts slowly across it. Rim light in ::after. */
+  background: radial-gradient(120% 90% at 50% 0%, rgba(190, 225, 255, 0.2), transparent 60%),
+    radial-gradient(110% 80% at 50% 110%, rgba(80, 170, 255, 0.22), transparent 65%),
+    linear-gradient(180deg, rgba(120, 190, 255, 0.08), rgba(46, 139, 255, 0.12));
+  box-shadow: inset 0 2px 8px rgba(225, 242, 255, 0.35), inset 0 -6px 14px rgba(60, 150, 255, 0.25), inset 0 0 22px rgba(140, 200, 255, 0.12), 0 12px 28px rgba(0, 10, 30, 0.35);
+  transition: box-shadow 0.4s var(--ease), background 0.4s var(--ease); }
+.logo-track li::before { content: ""; position: absolute; inset: -40%; pointer-events: none; opacity: 0.55;
+  background: radial-gradient(18% 14% at 30% 40%, rgba(200, 235, 255, 0.35), transparent 70%),
+    radial-gradient(14% 20% at 65% 60%, rgba(160, 215, 255, 0.3), transparent 70%),
+    radial-gradient(22% 12% at 50% 25%, rgba(220, 240, 255, 0.25), transparent 70%),
+    linear-gradient(115deg, transparent 38%, rgba(235, 247, 255, 0.22) 47%, transparent 56%);
+  animation: water-drift 9s ease-in-out infinite alternate; }
+@keyframes water-drift { from { transform: translate(-8%, -4%) rotate(-4deg); } to { transform: translate(8%, 5%) rotate(5deg); } }
+/* Rim light: a thin bright edge, strongest at the top and bottom like the meniscus of water. */
+.logo-track li::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(240, 250, 255, 0.95), rgba(170, 215, 255, 0.25) 35%, rgba(120, 185, 255, 0.2) 65%, rgba(170, 220, 255, 0.85));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.8; transition: opacity 0.4s var(--ease); }
+.logo-track li:hover { background: radial-gradient(120% 90% at 50% 0%, rgba(200, 232, 255, 0.3), transparent 60%),
+    radial-gradient(110% 80% at 50% 110%, rgba(90, 180, 255, 0.32), transparent 65%),
+    linear-gradient(180deg, rgba(130, 200, 255, 0.14), rgba(46, 139, 255, 0.2));
+  box-shadow: inset 0 2px 10px rgba(230, 245, 255, 0.5), inset 0 -8px 16px rgba(70, 160, 255, 0.35), inset 0 0 26px rgba(150, 210, 255, 0.2), 0 0 26px rgba(90, 170, 255, 0.25), 0 14px 32px rgba(0, 10, 30, 0.4); }
+.logo-track li:hover::after { opacity: 1; }
+.logo-track img { position: relative; z-index: 1; display: block; max-width: 64%; max-height: 72%; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.8; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease); }
+.logo-track li:hover img { opacity: 1; transform: scale(1.08); }
+@keyframes logos-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes logos-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (max-width: 760px) { .logo-track li { width: 132px; height: 72px; margin-right: 12px; } .logo-rows { gap: 0; } .clients { padding: 100px 0; } }
+@media (prefers-reduced-motion: reduce) { .logo-track, .logo-track li::before, .crew__station *, .crew__guy--desk *, .crew__guy--board * { animation: none !important; } .logo-row { overflow-x: auto; } }
 
 /* 9. FAQ */
-.faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 60px; align-items: start; padding-left: calc(var(--pad) + 120px); }
-.faq__title { font-size: clamp(44px, 6vw, 96px); line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; position: sticky; top: 140px; }
+/* FAQ keeps its own light text, so it does not turn dark early while the pale Contact screen scrolls in below. */
+.faq { --fg: #fff; --muted: rgba(255, 255, 255, 0.72); --line: rgba(255, 255, 255, 0.22); color: #fff; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 60px; align-items: start; padding-left: calc(var(--pad) + 120px);
+  /* The heading and the questions sit as one block in the middle of the screen, not at the top with empty space below. */
+  min-height: 100vh; align-content: center; }
+.faq__head { position: sticky; top: 140px; }
+.faq__tag { font-family: var(--sans); margin: 0 0 22px; font-size: clamp(22px, 2vw, 32px); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.faq__title { margin: 0; font-size: clamp(44px, 6vw, 96px); line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; }
 .faq__list { display: grid; }
 .faq details { border-top: 1px solid var(--line); padding: 26px 0; }
 .faq details:last-child { border-bottom: 1px solid var(--line); }
@@ -354,167 +449,163 @@ body[data-section="contact"] .index__top { opacity: 1; translate: 0 0; pointer-e
 .faq details p { max-width: 56ch; padding-top: 14px; font-size: 17px; line-height: 1.6; color: var(--muted); }
 
 /* 10. Contact */
-.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 40px 60px; padding-left: calc(var(--pad) + 120px); }
-.contact__title { align-self: center; display: grid; font-size: clamp(56px, 8.5vw, 140px); line-height: 0.92; font-weight: 700; letter-spacing: -0.055em; }
-.contact__title .rotator--serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; color: #7fb2ea; }
-.contact__info { align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; }
-.office__icon { display: block; width: 30px; height: 30px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--accent) 0 3px, transparent 4px); }
-.office b { display: block; font-size: 24px; font-weight: 600; margin-bottom: 8px; }
-.office p { font-size: 15px; line-height: 1.6; color: var(--muted); }
-.contact__foot { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto auto; align-items: end; gap: 40px; }
-.contact__foot small { display: block; font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
-.contact__mail { font-size: clamp(22px, 2.4vw, 34px); text-decoration: none; border-bottom: 1px solid currentColor; }
-.contact__social { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 15px; }
+.contact { --fg: #00172D; --muted: rgba(0, 23, 45, 0.66); --line: rgba(0, 23, 45, 0.16); color: #00172D; min-height: 100vh; display: flex; flex-direction: column;
+  padding: max(120px, 16vh) var(--pad) 28px calc(var(--pad) + 120px); overflow: hidden; }
+.contact__tag { margin: 0 0 3vh; font-family: var(--sans); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #0052A2; }
+.contact__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px 60px; flex-wrap: wrap; }
+.contact__title { margin: 0; font-size: clamp(52px, 7vw, 120px); line-height: 0.98; font-weight: 700; letter-spacing: -0.05em; }
+.contact__title i { color: #0052A2; }
+.contact__side { max-width: 400px; }
+.contact .btn--solid { color: #fff; }
+.contact__side > p { margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.contact__details { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 15px; }
+.contact__details li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.contact__details b { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #0052A2; padding-top: 2px; }
+.contact__details a { text-decoration: none; }
+.contact__details a:hover { color: #0052A2; }
+/* Tagline: centred in the open space between the contact details and the crew, with room below it for the crew. */
+.contact__tagline { font-family: var(--sans); margin: auto 0; padding: 6vh 0 clamp(170px, 14vw, 220px); text-align: center; font-size: clamp(30px, 3.6vw, 60px); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; color: #00172D; }
+.contact__tagline i { font-family: var(--sans); font-weight: inherit; letter-spacing: inherit; color: #0052A2; }
+/* Wide screens: the section is padded an extra 120px on the left (for the side index), so pull the tagline back by half of
+   that to sit on the centre of the screen. */
+@media (min-width: 1025px) { .contact__tagline { translate: -60px 0; } }
+.contact__foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); }
+/* The office crew (crew.js): ten stick figures standing on the line above the footer, walking about and stopping to
+   work. Each figure is one SVG; legs, arms and head are groups turned about their joints by these animations. */
+.contact__foot { position: relative; }
+.crew { --gw: clamp(64px, 5.6vw, 88px); position: absolute; left: 0; right: 0; bottom: calc(100% + 1px); height: 0; pointer-events: none; }
+.crew__guy { position: absolute; left: 0; bottom: -7px; width: var(--gw); will-change: transform; }
+/* Work spots: two standing desks and a whiteboard, drawn on the same scale as the figures (--sw is the drawing's
+   width in figure units, where a figure is 76 units wide). The figures who work there stand in front of them. */
+.crew__station { position: absolute; left: 0; bottom: -7px; width: calc(var(--gw) * var(--sw) / 76); }
+.crew__station svg { display: block; width: 100%; height: auto; overflow: visible; }
+.crew__station g { transform-box: view-box; }
+.crew__bar { transform-origin: 0 69px; animation: crew-bar 2.4s ease-in-out infinite alternate; }
+@keyframes crew-bar { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
+.crew__cursor { animation: crew-cursor 1s steps(1) infinite; }
+@keyframes crew-cursor { 50% { opacity: 0; } }
+.crew__chart { stroke-dasharray: 80; animation: crew-chart 6s ease-in-out infinite; }
+@keyframes crew-chart { 0% { stroke-dashoffset: 80; } 60%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 80; opacity: 0; } }
+.crew__guy svg { display: block; width: 100%; height: auto; overflow: visible; transform: scaleX(var(--face, 1)); transition: transform 0.25s ease; }
+.crew__guy g { transform-box: view-box; }
+.crew__eyes { animation: crew-blink 4.6s infinite var(--blink, 0s); }
+@keyframes crew-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+/* Walking: legs and arms swing in opposite pairs, the body bobs a little with each step. */
+.crew__guy.is-walking .crew__leg--a { animation: crew-step 0.52s ease-in-out infinite alternate; }
+.crew__guy.is-walking .crew__leg--b { animation: crew-step 0.52s ease-in-out infinite alternate-reverse; }
+.crew__guy.is-walking .crew__arm--front { animation: crew-swing 0.52s ease-in-out infinite alternate; }
+.crew__guy.is-walking .crew__arm--back { animation: crew-swing 0.52s ease-in-out infinite alternate-reverse; }
+.crew__guy.is-walking .crew__body { animation: crew-bob 0.26s ease-in-out infinite alternate; }
+@keyframes crew-step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes crew-swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes crew-bob { to { transform: translateY(-2px); } }
+/* Jobs, while stopped. Carrying keeps both arms up while walking too. */
+.crew__guy--type.is-busy .crew__arm--front { animation: crew-type-f 0.28s steps(2) infinite; }
+.crew__guy--type.is-busy .crew__arm--back { animation: crew-type-b 0.34s steps(2) infinite; }
+.crew__guy--type.is-busy .crew__head { transform: rotate(6deg) translateY(2px); }
+@keyframes crew-type-f { 0% { transform: rotate(68deg); } 100% { transform: rotate(74deg); } }
+@keyframes crew-type-b { 0% { transform: rotate(-64deg); } 100% { transform: rotate(-70deg); } }
+.crew__guy--sip.is-busy .crew__arm--front { animation: crew-sip 2.6s ease-in-out infinite; }
+@keyframes crew-sip { 0%, 100% { transform: rotate(10deg); } 35%, 65% { transform: rotate(148deg); } }
+.crew__guy--sip.is-busy .crew__head { animation: crew-tilt 2.6s ease-in-out infinite; }
+@keyframes crew-tilt { 35%, 65% { transform: rotate(-8deg); } }
+.crew__guy--call.is-busy .crew__arm--front { transform: rotate(-165deg); }
+.crew__guy--call.is-busy .crew__head { animation: crew-nod 1.1s ease-in-out infinite; }
+.crew__guy--call.is-busy .crew__arm--back { animation: crew-talk 1.4s ease-in-out infinite; }
+@keyframes crew-nod { 50% { transform: rotate(5deg) translateY(1px); } }
+@keyframes crew-talk { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-45deg); } }
+.crew__guy--note.is-busy .crew__arm--front, .crew__guy--read.is-busy .crew__arm--front { transform: rotate(62deg); }
+.crew__guy--note.is-busy .crew__arm--back { animation: crew-write 0.5s ease-in-out infinite alternate; }
+.crew__guy--note.is-busy .crew__head, .crew__guy--read.is-busy .crew__head { transform: rotate(7deg) translateY(2px); }
+.crew__guy--read.is-busy .crew__arm--back { transform: rotate(-58deg); }
+@keyframes crew-write { from { transform: rotate(-52deg); } to { transform: rotate(-62deg); } }
+.crew__guy--carry .crew__arm--front, .crew__guy--carry.is-walking .crew__arm--front { animation: none; transform: rotate(72deg); }
+.crew__guy--carry .crew__arm--back, .crew__guy--carry.is-walking .crew__arm--back { animation: none; transform: rotate(-72deg); }
+.crew__guy--carry.is-busy .crew__body { animation: crew-bob 0.9s ease-in-out infinite alternate; }
+/* At a desk: both hands on the keyboard, typing, head tipped towards the screen. At the whiteboard: the marker
+   arm raised to the board, drawing the growth line, the other arm at rest. */
+.crew__guy--desk .crew__arm--front { animation: crew-key-f 0.3s steps(2) infinite; }
+.crew__guy--desk .crew__arm--back { animation: crew-key-b 0.36s steps(2) infinite; }
+.crew__guy--desk .crew__head { transform: rotate(-5deg); }
+@keyframes crew-key-f { from { transform: rotate(-34deg); } to { transform: rotate(-40deg); } }
+@keyframes crew-key-b { from { transform: rotate(-52deg); } to { transform: rotate(-58deg); } }
+.crew__guy--board .crew__arm--front { animation: crew-draw 1.5s ease-in-out infinite alternate; }
+.crew__guy--board .crew__head { transform: rotate(-6deg); }
+@keyframes crew-draw { from { transform: rotate(-96deg); } to { transform: rotate(-114deg); } }
+.crew__guy--wave.is-busy .crew__arm--front { animation: crew-wave 0.5s ease-in-out infinite alternate; }
+.crew__guy--wave.is-busy .crew__body { animation: crew-bob 0.5s ease-in-out infinite alternate; }
+@keyframes crew-wave { from { transform: rotate(-140deg); } to { transform: rotate(-168deg); } }
+@media (max-width: 760px) { .crew { --gw: 46px; } .contact__tagline { padding: 7vh 0 110px; } }
+.contact__social { margin: 0; padding: 0; list-style: none; display: flex; gap: 24px; font-size: 14px; }
 .contact__social a { text-decoration: none; }
-.contact__social a:hover { font-family: var(--serif); font-style: italic; }
-.contact__copy { font-size: 13px; color: var(--muted); }
+.contact__social a:hover { color: #0052A2; }
+.contact__copy { margin: 0; font-size: 13px; color: var(--muted); }
 
 /* Tablet and phone */
 @media (max-width: 1024px) {
   .index { display: none; }
-  .services__pin, .work__pin, .measure, .faq, .contact { padding-left: var(--pad); }
-  .method__num { left: var(--pad); }
-  .work__pin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: auto auto; align-content: center; }
-  .work__titles, .work__tags { height: 22vh; }
-  .work__media { height: 40vh; grid-row: 2; grid-column: 1 / -1; }
-  .work__thumbs { display: none; }
+  .services__pin, .work__pin, .faq, .contact { padding-left: var(--pad); }
+  .work__pin { --wl: var(--pad); }
+  .work__pin { padding-right: var(--pad); }
+}
+/* Narrower screens: the headline scales down on the same ratio and the buttons move under the copy. */
+@media (max-width: 1180px) {
+  .hero { --h: min(100px, 8.6vw, 12vh); }
+  .hero__foot { flex-direction: column; align-items: flex-start; gap: var(--g2); }
 }
 @media (max-width: 760px) {
   .top { padding: 16px 20px; }
   .top__logo { font-size: 20px; } .top__logo em { font-size: 22px; } .top__logo svg { width: 24px; }
-  .top__chat { font-size: 14px; }
-  .hero__line--in2 { padding-left: 0.5em; } .hero__line--in1 { padding-left: 0.25em; }
-  .hero__meta { flex-direction: column; align-items: flex-start; bottom: 112px; left: var(--pad); }
-  .hero__scroll { display: none; }
+  .top__chat { display: none; }
+  .hero__line--in2, .hero__line--in1 { padding-left: 0.5em; }
+  .hero { --h: 11.4vw; padding: 100px var(--pad) 44px; }
+  .hero__about { font-size: 16px; line-height: 1.6; }
+  .hero__meta { font-size: 12px; margin-top: 26px; }
+  .hero__foot { flex-direction: column; align-items: stretch; gap: 44px; }
+  .hero__ctas { flex-wrap: wrap; }
+  .hero__ctas .btn { flex: 1; justify-content: center; padding: 15px 14px; font-size: 15px; }
   .services__pin { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: 110px; }
-  .services__groups { grid-auto-flow: column; justify-content: start; gap: 18px; }
-  .services__group { font-size: 16px; } .services__group.is-on span { font-size: 22px; }
+  .svc-index ol { display: none; } .svc-index__foot { margin-top: 0; border-top: 0; }
+  .services { --svc-at: 50%; } .services__pin { align-items: center; } .services__stage { align-self: auto; } .svc-index { margin-top: 0; }
   .services__list { height: auto; }
   .services__list li { font-size: 34px; }
-  .work__pin { grid-template-columns: 1fr; gap: 16px; padding-top: 90px; }
-  .work__titles { height: 16vh; } .work__media { height: 38vh; grid-row: auto; } .work__tags { height: 20vh; }
-  .method__texts { left: var(--pad); right: var(--pad); top: 92px; width: auto; }
-  .method__text h3 { font-size: 24px; } .method__text p { font-size: 14px; }
-  .frame--main { left: 24%; width: 46vw; } .frame--echo { left: 58%; width: 32vw; }
-  .clients__orbits { --R: 42vw; top: 44%; }
-  .clients__orbits a span, .clients__track a { font-size: 11px; padding: 6px 10px; }
-  .clients__logos { top: 44%; width: 128px; height: 80px; --spot-h: calc(44vh + 40px - 90px); }
-  .clients__note { bottom: 5vh; font-size: 14px; }
-  .measure, .faq, .contact { grid-template-columns: 1fr; }
-  .faq__title { position: static; }
-  .contact__info { grid-template-columns: 1fr; gap: 28px; }
-  .contact__foot { grid-template-columns: 1fr; }
+  .svc-desc p { font-size: 14px; }
+  .work__card, .work__media { width: 72vw; }
+  .work__all { font-size: 15px; }
+  .faq, .contact { grid-template-columns: 1fr; }
+  .faq__head { position: static; }
+  .contact { padding-top: 110px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-reveal] { opacity: 1; transform: none; filter: none; }
 }
 
-/* Method and Clients (after fromanother.love "Our team" and "They trust us"): white text; the page blends from
-   deep navy into a dark red for Clients, lit by a soft white beam from the top left with darkened edges. */
-.method, .clients { --fg: #ffffff; --muted: rgba(255, 255, 255, 0.72); --line: rgba(255, 255, 255, 0.22); color: #fff; }
-/* Spotlight: the only light in Clients. A lamp at the top of the screen throws a beam down onto the active
-   logo: a wide faint cone with a brighter core, soft feathered edges (masks, no blur), slow drifting dust,
-   and the logo lit white with a glow. No pool of white behind the logo. */
-.spot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-.spot__beam, .spot__core, .spot__dust { position: absolute; left: 50%; bottom: -70px; translate: -50% 0; height: calc(var(--spot-h, 100vh) + 70px); }
-/* Beam and core fade out softly below the logo (side feather and bottom feather combined), so there is no
-   hard edge where the light ends. */
-.spot__beam, .spot__core {
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-}
-.spot__beam {
-  width: 420px;
-  background: linear-gradient(to bottom, rgba(236, 244, 255, 0.34), rgba(230, 240, 255, 0.12) 70%, rgba(230, 240, 255, 0.03));
-  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent), linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent), linear-gradient(to bottom, #000 72%, transparent 100%);
-}
-.spot__core {
-  width: 200px;
-  background: linear-gradient(to bottom, rgba(245, 250, 255, 0.5), rgba(236, 244, 255, 0.16) 75%, rgba(236, 244, 255, 0.04));
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 40%, #000 60%, transparent), linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent, #000 40%, #000 60%, transparent), linear-gradient(to bottom, #000 72%, transparent 100%);
-  animation: spot-breathe 6s ease-in-out infinite;
-}
-.spot__dust {
-  width: 360px; bottom: 0; height: var(--spot-h, 100vh);
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.6px);
-  background-size: 90px 110px, 130px 150px;
-  background-position: 0 0, 40px 60px;
-  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 85%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 85%, transparent);
-  opacity: 0.55;
-  animation: spot-dust 22s linear infinite;
-}
-/* The lamp: a small bright lens at the top of the beam. */
-.spot__lamp { position: absolute; left: 50%; top: calc(100% - var(--spot-h, 100vh)); width: 46px; height: 14px; translate: -50% -40%; border-radius: 50%;
-  background: radial-gradient(closest-side, #fff, rgba(232, 242, 255, 0.6) 60%, transparent); box-shadow: 0 0 30px 8px rgba(225, 238, 255, 0.35); }
-@keyframes spot-breathe { 50% { filter: brightness(0.8); } }
-@keyframes spot-dust { to { background-position: 30px -440px, 70px -540px; } }
-.clients__logos img { z-index: 1; filter: brightness(0) invert(1) drop-shadow(0 0 18px rgba(232, 242, 255, 0.55)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6)); }
-.clients__logos img.is-on { opacity: 1; }
-/* The dark edges live on a fixed full-screen layer (.light) and fade in while Clients is the active
-   section, so there are no box edges to show as lines when sections meet. */
-.light { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease); }
-.light::after { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(120% 95% at 50% 50%, rgba(0, 8, 20, 0) 55%, rgba(0, 8, 20, 0.5) 100%); }
-body[data-section="clients"] .light { opacity: 1; }
-
-/* Results rows slide in one after another on arrival. */
-.measure__list li[data-reveal] { transform: translateX(-40px); transition: opacity 0.7s var(--ease), transform 0.8s var(--ease), filter 0.4s var(--ease); }
-.measure__list li[data-reveal].is-in { transform: none; }
-.measure__list li:nth-child(2) { transition-delay: 0.08s; }
-.measure__list li:nth-child(3) { transition-delay: 0.16s; }
-.measure__list li:nth-child(4) { transition-delay: 0.24s; }
-.measure__list.has-focus li { transition-delay: 0s; }
-
 /* Phones: the header gets its own frosted strip so it never collides with content scrolling under it. */
 @media (max-width: 900px) {
   .top { background: linear-gradient(180deg, rgba(0, 11, 24, 0.5), rgba(0, 11, 24, 0.2)); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1); }
 }
 
-/* Under the logo: a faint pool of light on the floor, and a soft dark shadow beneath it. */
-.spot::before, .spot::after { content: ""; position: absolute; left: 50%; translate: -50% 0; pointer-events: none; border-radius: 50%; }
-.spot::before { bottom: -46px; width: 140%; height: 70px; background: radial-gradient(closest-side, rgba(228, 240, 255, 0.14), rgba(228, 240, 255, 0)); }
-.spot::after { bottom: -18px; width: 70%; height: 26px; background: radial-gradient(closest-side, rgba(0, 6, 16, 0.55), rgba(0, 6, 16, 0)); }
-
-/* Spotlight switch: off until the page has settled on Clients (body.spot-on, set by app.js). Turning on, the lamp flickers to life, then the
-   beam pours down from it, the floor glow comes up and the logo lights; leaving, the beam pulls back up into
-   the lamp and the lamp fades out. */
-.spot__beam, .spot__core, .spot__dust { transform-origin: 50% 0; scale: 1 0; opacity: 0;
-  transition: scale 0.45s cubic-bezier(0.55, 0, 0.8, 0.4), opacity 0.35s ease 0.1s; }
-.spot__lamp { opacity: 0; transition: opacity 0.4s ease 0.3s, box-shadow 0.4s ease 0.3s; box-shadow: none; }
-.spot::before, .spot::after { opacity: 0; transition: opacity 0.4s ease; }
-
-body.spot-on .spot__lamp { opacity: 1; box-shadow: 0 0 30px 8px rgba(225, 238, 255, 0.35); animation: spot-flicker 0.6s steps(1) both; transition: none; }
-body.spot-on .spot__beam, body.spot-on .spot__core, body.spot-on .spot__dust {
-  scale: 1 1; opacity: 1; transition: scale 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s, opacity 0.5s ease 0.55s; }
-body.spot-on .spot__dust { opacity: 0.55; }
-body.spot-on .spot::before, body.spot-on .spot::after { opacity: 1; transition: opacity 0.8s ease 1.1s; }
-@keyframes spot-flicker { 0% { opacity: 0; } 12% { opacity: 1; } 22% { opacity: 0.15; } 36% { opacity: 0.9; } 46% { opacity: 0.3; } 60%, 100% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .spot__lamp { animation: none !important; } }
-
-/* Flicker: as it comes on, only the light (beam and core) flickers like a stage lamp catching, then holds steady.
-   The logo is left alone. */
-body.spot-on .spot__beam, body.spot-on .spot__core { animation: spot-flicker-on 1.3s linear 1.1s; }
-@keyframes spot-flicker-on {
-  0% { opacity: 1; } 6% { opacity: 0.25; } 9% { opacity: 0.9; } 14% { opacity: 0.4; } 17% { opacity: 1; }
-  30% { opacity: 0.55; } 33% { opacity: 1; } 52% { opacity: 0.7; } 55%, 100% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { body.spot-on .spot__beam, body.spot-on .spot__core { animation: none; } }
-
-/* A small stage spotlight icon (mount, can and lens) at the top of the beam; the lens glows when the light is on. */
-.spot__fixture { position: absolute; left: 50%; top: calc(100% - var(--spot-h, 100vh)); width: 56px; height: 56px; translate: -50% -80%; overflow: visible;
-  /* Hidden until the page has settled on Clients, so nothing of the light shows while the section scrolls in. */
-  opacity: 0; scale: 0.85; transition: opacity 0.35s ease, scale 0.35s ease; }
-body.spot-on .spot__fixture { opacity: 1; scale: 1; transition: opacity 0.3s ease, scale 0.4s cubic-bezier(0.34, 1.4, 0.5, 1); }
-.spot__mount { fill: none; stroke: #6f86a6; stroke-width: 3; stroke-linecap: round; }
-.spot__pivot { fill: #9fb4cf; }
-.spot__can { fill: #12233d; stroke: #6f86a6; stroke-width: 1.5; stroke-linejoin: round; }
-.spot__fin { fill: none; stroke: #2a4060; stroke-width: 1.5; stroke-linecap: round; }
-.spot__lens { fill: #1d3350; stroke: #6f86a6; stroke-width: 1.2; transition: fill 0.3s ease; }
-body.spot-on .spot__lens { fill: #eef6ff; filter: drop-shadow(0 0 8px rgba(228, 240, 255, 0.9)); transition: fill 0.3s ease 0.3s; }
+/* Phones and tablets ------------------------------------------------------------------------------------------ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+/* Notches and rounded corners: the header keeps clear of the safe areas. */
+.top { padding-top: max(18px, env(safe-area-inset-top)); padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad-r), env(safe-area-inset-right)); }
+/* The on-screen toolbars of mobile browsers move: sections use the stable "small" viewport height where it exists. */
+@supports (height: 100svh) {
+  .sec, .clients, .faq, .contact { min-height: 100svh; }
+}
+/* Touch: every control gets a 44px-tall hit area (the look is unchanged; the area grows around it). */
+@media (pointer: coarse) {
+  .top__menu, .top__chat, .top__logo { min-height: 44px; }
+  .top__chat { display: inline-flex; align-items: center; }
+  .top__menu, .top__chat, .work__all, .contact__details a, .contact__social a, .index__top { position: relative; }
+  .top__menu::after, .top__chat::after, .work__all::after, .contact__details a::after, .contact__social a::after { content: ""; position: absolute; inset: -12px -8px; }
+  .faq summary { padding: 14px 0; margin: -14px 0; }
+  .svc-index a { padding: 10px 0; }
+  .btn { min-height: 48px; }
+  .logo-track li:hover, .logo-track li:hover img { transform: none; }
+}
+@media (max-width: 760px) {
+  .contact__social { gap: 20px; }
+}

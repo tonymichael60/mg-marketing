@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<!-- Generated from index.html by scripts/new-site-pages.mjs: edit index.html and re-run it, not this file. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About — MediaGroots</title>
+  <meta name="description" content="MediaGroots is a digital marketing and growth studio. We plant strategy, grow content and scale campaigns that turn attention into revenue.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Urbanist:wght@400;500;600;700;800&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Opening sequence (desktop, home page only): the header bubble forms and spreads and the hero bursts out with it
+       (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
+       is a safety net so the page can never stay hidden. -->
+  <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
+    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); } })();</script>
+  <link rel="stylesheet" href="styles.css?v=345">
+</head>
+<body>
+  <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
+  <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="top__logo" href="index.html" aria-label="MediaGroots home">
+      <svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg>
+      <span>media<em>groots</em></span>
+    </a>
+    <!-- The menu as a header bar on wide screens; below 1180px it folds back into the Menu button and overlay. -->
+    <nav class="top__nav" aria-label="Sections">
+      <a href="about.html" aria-current="page">About</a>
+      <a href="services.html">Services</a>
+      <a href="work.html">Work</a>
+      <a href="clients.html">Clients</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="top__end">
+      <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
+    </div>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Main" hidden>
+    <!-- Each part of the site also has its own page (generated from this file by scripts/new-site-pages.mjs). -->
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html" aria-current="page">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="work.html">Work</a></li>
+      <li><a href="clients.html">Clients</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ol>
+  </nav>
+
+  <!-- Side index: which section is in view. -->
+  <aside class="index"><span class="index__bar" aria-hidden="true"><i></i></span><ol aria-hidden="true"></ol><a class="index__top" href="#home" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg><span>Top</span></a></aside>
+
+  <main>
+    <section class="sec hero" id="home" data-label="Home" data-bg="#000B18" data-fg="light" data-aura="#0052A2,#000B18,#4d8fd6">
+      <h1 class="hero__title">
+        <span class="hero__line">Great</span>
+        <span class="hero__line hero__line--in2">brands grow</span>
+        <span class="hero__line">from <span class="hero__pill" aria-hidden="true"><svg viewBox="0 0 48 24"><path class="hero__spark" d="M4 19 L15 11 L22 15 L36 6"/><path class="hero__spark-tip" d="M29 5.5 L37 5.5 L37 13.5"/></svg></span></span>
+        <span class="hero__line hero__line--in1"><span class="hero__accent">deep roots.</span></span>
+      </h1>
+      <!-- The MG mark in glass: the supplied render (assets/mg-glass.webp, its black backdrop baked out to transparency so it drops
+           into the page) with a liquid-glass layer laid exactly over the letters (the SVG's viewBox maps the mark's
+           own coordinates onto the picture): a 10% white body, a soft swell in from every edge, and a bevel — light
+           along the top-left edges, a cool bounce along the bottom-right ones (each band is the shape minus a shifted
+           copy of itself). Decorative; hidden below 1180px. -->
+      <!-- Background light on the right: glass rings with blue rims, kept off the logo itself. -->
+      <div class="hero__rings" aria-hidden="true"><i></i><i></i></div>
+      <div class="hero__glass" aria-hidden="true">
+        <img src="assets/mg-glass.webp" alt="" width="1240" height="760">
+        <svg viewBox="-201 22 2335 1431">
+          <defs>
+            <clipPath id="mark-clip"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></clipPath>
+            <mask id="mark-top" maskUnits="userSpaceOnUse" x="-201" y="22" width="2335" height="1431"><g fill="#fff"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g><g fill="#000" transform="translate(8 12)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></mask>
+            <mask id="mark-bottom" maskUnits="userSpaceOnUse" x="-201" y="22" width="2335" height="1431"><g fill="#fff"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g><g fill="#000" transform="translate(-7 -10)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></mask>
+            <filter id="mark-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="20"/></filter>
+            <filter id="mark-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>
+            <linearGradient id="mark-shine" x1="0" y1="0" x2="1" y2="0.45"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.22" stop-color="#eaf3ff" stop-opacity="0.02"/><stop offset="0.38" stop-color="#eaf3ff" stop-opacity="0.09"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.17"/><stop offset="0.62" stop-color="#eaf3ff" stop-opacity="0.09"/><stop offset="0.78" stop-color="#eaf3ff" stop-opacity="0.02"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="mark-body" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.14"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0.07"/></linearGradient>
+          </defs>
+          <g class="glass-body"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g>
+          <g clip-path="url(#mark-clip)">
+            <!-- Glare: a soft diagonal band of light that follows the pointer across the glass while it is over the logo
+                 (app.js). -->
+            <rect class="glass-shine" x="-2300" y="22" width="2000" height="1431" fill="url(#mark-shine)"/>
+            <g class="glass-swell" filter="url(#mark-soft)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g>
+            <g filter="url(#mark-blur)"><g class="glass-light" mask="url(#mark-top)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></g>
+            <g filter="url(#mark-blur)"><g class="glass-bounce" mask="url(#mark-bottom)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></g>
+          </g>
+        </svg>
+      </div>
+      <!-- Foot of the hero: the About copy and the tags on the left, the calls to action on the right. -->
+      <div class="hero__foot">
+        <div class="hero__about">
+          <p>We plant strategy, grow content and scale campaigns that turn attention into revenue. Performance marketing, AI video and automation, measured in customers, not likes.</p>
+          <div class="hero__meta"><span class="hero__tags">Plant · Grow · Scale</span><span>Thodupuzha · Kerala · IN</span></div>
+        </div>
+        <div class="hero__ctas">
+          <a class="btn btn--solid" href="#contact">Start a project <span aria-hidden="true">→</span></a>
+          <a class="btn btn--line" href="work.html">See our work</a>
+        </div>
+      </div>
+      <!-- Services ticker along the bottom of the hero: the list five times, so it covers wide screens and loops without a seam; the copy is hidden
+           from screen readers. -->
+      <div class="ticker" aria-label="Services">
+        <div class="ticker__track">
+          <div class="ticker__set"><span>Performance <i>Marketing</i></span><span>Social Media</span><span>AI Video <i>Studio</i></span><span>Business Automation</span><span>Brand <i>Identity</i></span><span>Web Design</span><span>SEO &amp; <i>AEO</i></span><span>Copy That Converts</span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Performance <i>Marketing</i></span><span>Social Media</span><span>AI Video <i>Studio</i></span><span>Business Automation</span><span>Brand <i>Identity</i></span><span>Web Design</span><span>SEO &amp; <i>AEO</i></span><span>Copy That Converts</span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Performance <i>Marketing</i></span><span>Social Media</span><span>AI Video <i>Studio</i></span><span>Business Automation</span><span>Brand <i>Identity</i></span><span>Web Design</span><span>SEO &amp; <i>AEO</i></span><span>Copy That Converts</span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Performance <i>Marketing</i></span><span>Social Media</span><span>AI Video <i>Studio</i></span><span>Business Automation</span><span>Brand <i>Identity</i></span><span>Web Design</span><span>SEO &amp; <i>AEO</i></span><span>Copy That Converts</span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Performance <i>Marketing</i></span><span>Social Media</span><span>AI Video <i>Studio</i></span><span>Business Automation</span><span>Brand <i>Identity</i></span><span>Web Design</span><span>SEO &amp; <i>AEO</i></span><span>Copy That Converts</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact" data-label="Contact" data-bg="#dbe6f7" data-fg="dark" data-aura="#b9d2f0,#dbe6f7,#9cc4ef">
+      <p class="contact__tag">( Next step )</p>
+      <div class="contact__row">
+        <h2 class="contact__title">Let’s grow<br><i>together</i></h2>
+        <div class="contact__side">
+          <p>Tell us where you want to be in twelve months. We map the roots that get you there, then grow it with you.</p>
+          <a class="btn btn--solid" href="mailto:hello@youraiagency.com">Start a project <span aria-hidden="true">→</span></a>
+          <ul class="contact__details">
+            <li><b>Email</b><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></li>
+            <li><b>Phone</b><a href="tel:+16475550172">+1 (647) 555 0172</a></li>
+            <li><b>Office</b><span>Thodupuzha, Kerala, India</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="contact__tagline">Growth rooted with <i>strategy</i></p>
+      <div class="contact__foot">
+        <div class="crew" aria-hidden="true"></div>
+        <ul class="contact__social"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Facebook</a></li><li><a href="#">X</a></li></ul>
+        <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="water.js?v=345" defer></script>
+  <script src="app.js?v=345" defer></script>
+  <script src="crew.js?v=345" defer></script>
+</body>
+</html>
