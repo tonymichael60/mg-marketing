@@ -3,28 +3,42 @@
 <!-- Generated from index.html by scripts/new-site-pages.mjs: edit index.html and re-run it, not this file. -->
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Work — MediaGroots</title>
   <meta name="description" content="MediaGroots is a digital marketing and growth studio. We plant strategy, grow content and scale campaigns that turn attention into revenue.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Urbanist:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Urbanist:wght@400;500;600;700;800&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=111">
+  <!-- Opening sequence (desktop, home page only): the header bubble forms and spreads and the hero bursts out with it
+       (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
+       is a safety net so the page can never stay hidden. -->
+  <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
+    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); } })();</script>
+  <link rel="stylesheet" href="styles.css?v=345">
 </head>
 <body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
   <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="light" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <header class="top">
-    <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
     <a class="top__logo" href="index.html" aria-label="MediaGroots home">
       <svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg>
       <span>media<em>groots</em></span>
     </a>
-    <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
+    <!-- The menu as a header bar on wide screens; below 1180px it folds back into the Menu button and overlay. -->
+    <nav class="top__nav" aria-label="Sections">
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="work.html" aria-current="page">Work</a>
+      <a href="clients.html">Clients</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="top__end">
+      <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
+    </div>
   </header>
 
   <nav class="menu" id="menu" aria-label="Main" hidden>
@@ -34,85 +48,85 @@
       <li><a href="about.html">About</a></li>
       <li><a href="services.html">Services</a></li>
       <li><a href="work.html" aria-current="page">Work</a></li>
-      <li><a href="method.html">Method</a></li>
       <li><a href="clients.html">Clients</a></li>
-      <li><a href="what-we-build.html">What we build</a></li>
-      <li><a href="results.html">Results</a></li>
       <li><a href="faq.html">FAQ</a></li>
       <li><a href="contact.html">Contact</a></li>
     </ol>
   </nav>
 
   <!-- Side index: which section is in view. -->
-  <div class="hero__scroll idle-scroll" aria-hidden="true">Scroll</div>
-  <!-- Badge: the MG marketing logo inside a ring of text. The ring turns with the page scroll (clockwise going down);
-       clicking the logo glides back to the top, so the ring winds back to where it started. -->
-  <a class="badge" href="#home" aria-label="MediaGroots marketing, back to top">
-    <svg class="badge__ring" viewBox="0 0 200 200" aria-hidden="true">
-      <defs><path id="badge-path" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"/></defs>
-      <text><textPath href="#badge-path" textLength="527" lengthAdjust="spacing">MEDIAGROOTS • DIGITAL MARKETING &amp; GROWTH STUDIO • </textPath></text>
-    </svg>
-    <img class="badge__logo" src="assets/mg-marketing-logo.png" alt="" width="1390" height="1020">
-  </a>
   <aside class="index"><span class="index__bar" aria-hidden="true"><i></i></span><ol aria-hidden="true"></ol><a class="index__top" href="#home" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg><span>Top</span></a></aside>
 
   <main>
-    <section class="sec work" id="work" data-label="Work" data-bg="#02386E" data-fg="light" data-aura="#4d8fd6,#000B18,#9cc4ef">
+    <section class="sec work" id="work" data-label="Work" data-bg="#000000" data-fg="light" data-aura="#0052A2,#02386E,#4d8fd6">
       <div class="work__pin">
-        <div class="work__titles">
-          <h3>Support Copilot<br>for SaaS</h3>
-          <h3>Underwriting<br>Risk Copilot</h3>
-          <h3>Clinical Note<br>Summarizer</h3>
-          <h3>Catalog Intelligence<br>Engine</h3>
+        <div class="work__head">
+          <h2>Latest <em>work</em></h2>
+          <a class="work__all" href="work.html">Browse all <span aria-hidden="true">→</span></a>
         </div>
-        <div class="work__media">
-          <img src="assets/work-support-copilot.svg" alt="Support Copilot for SaaS">
-          <img src="assets/work-underwriting.svg" alt="Underwriting Risk Copilot" loading="lazy">
-          <img src="assets/work-clinical.jpg" alt="Clinical Note Summarizer" loading="lazy">
-          <img src="assets/work-catalog.jpg" alt="Catalog Intelligence Engine" loading="lazy">
+        <!-- Project row: slides left on its own in a loop and pauses while the pointer is on it. The six projects are
+             listed twice (the copy hidden from screen readers) so the loop has no seam. To add a project picture, put
+             the image in assets/ and replace that card's "work__img--empty" figure (in both lists) with an <img>. -->
+        <div class="work__cards">
+          <div class="work__row">
+            <div class="work__track">
+              <div class="work__set">
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-mindly.jpg" alt="Mindly website" loading="lazy"></figure><h3>Mindly website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-railroad.jpg" alt="Railroad.ai landing page" loading="lazy"></figure><h3>Railroad.ai landing page</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-hydraoo.jpg" alt="Hydraoo website" loading="lazy"></figure><h3>Hydraoo website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-regatta.jpg" alt="Grand Regatta website" loading="lazy"></figure><h3>Grand Regatta website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-jesko.jpg" alt="Jesko Jets website" loading="lazy"></figure><h3>Jesko Jets website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-pace.jpg" alt="PACE aircraft configurator" loading="lazy"></figure><h3>PACE aircraft configurator</h3></a></article>
+              </div>
+              <div class="work__set" aria-hidden="true">
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-mindly.jpg" alt="" loading="lazy"></figure><h3>Mindly website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-railroad.jpg" alt="" loading="lazy"></figure><h3>Railroad.ai landing page</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-hydraoo.jpg" alt="" loading="lazy"></figure><h3>Hydraoo website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-regatta.jpg" alt="" loading="lazy"></figure><h3>Grand Regatta website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-jesko.jpg" alt="" loading="lazy"></figure><h3>Jesko Jets website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-pace.jpg" alt="" loading="lazy"></figure><h3>PACE aircraft configurator</h3></a></article>
+              </div>
+            </div>
+          </div>
+          <!-- The zooming card. Hidden until the end of Work: then it is placed exactly over the project card nearest
+               the centre of the screen, takes that project's picture, and zooms into the MG scene with the water
+               effect (water.js). Add each new project picture here too. -->
+          <div class="work__img work__media" aria-hidden="true"><img src="assets/work-mindly.jpg" alt=""><img src="assets/work-railroad.jpg" alt=""><img src="assets/work-hydraoo.jpg" alt=""><img src="assets/work-regatta.jpg" alt=""><img src="assets/work-jesko.jpg" alt=""><img src="assets/work-pace.jpg" alt=""></div>
         </div>
-        <div class="work__tags">
-          <ul><li>AI strategy</li><li>AI UX flows</li><li>LLM agent</li><li>RAG</li><li class="work__result">−38% first-response time</li></ul>
-          <ul><li>Use-case mapping</li><li>Prompt &amp; UI patterns</li><li>Fintech</li><li class="work__result">−42% manual review time</li></ul>
-          <ul><li>AI strategy</li><li>AI UX flows</li><li>Healthcare</li><li class="work__result">−28% front-desk calls</li></ul>
-          <ul><li>Data cleaning</li><li>Embeddings</li><li>Ecommerce</li><li class="work__result">+12% add-to-cart</li></ul>
-        </div>
-        <ol class="work__thumbs" aria-hidden="true">
-          <li><img src="assets/work-support-copilot.svg" alt=""></li>
-          <li><img src="assets/work-underwriting.svg" alt="" loading="lazy"></li>
-          <li><img src="assets/work-clinical.jpg" alt="" loading="lazy"></li>
-          <li><img src="assets/work-catalog.jpg" alt="" loading="lazy"></li>
-        </ol>
-        <!-- After the last project: the MG mark sweeps up and the screen turns pale. -->
+        <!-- After the cards: the MG mark sweeps up and the screen turns pale. -->
         <div class="work__brand">
           <div class="wb-pale" aria-hidden="true"></div>
-          <p class="wb-say2">And grow<br>from deep<br>groots.</p>
           <div class="wb-wipe" aria-hidden="true"><svg viewBox="172 333 1589 806"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg></div>
         </div>
       </div>
     </section>
 
-    <section class="sec contact" id="contact" data-label="Contact" data-bg="#000B18" data-fg="light" data-aura="#0052A2,#000B18,#4d8fd6">
-      <h2 class="contact__title">
-        <span>Let’s</span>
-        <span>grow</span>
-        <span class="rotator rotator--serif" data-words="brands|revenue|roots|futures">brands</span>
-        <span>together</span>
-      </h2>
-      <div class="contact__info">
-        <div class="office"><span class="office__icon" aria-hidden="true"></span><b>India</b><p>Thodupuzha, Kerala</p></div>
-        <div class="office"><span class="office__icon" aria-hidden="true"></span><b>Email</b><p><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></p></div>
-        <div class="office"><span class="office__icon" aria-hidden="true"></span><b>Phone</b><p><a href="tel:+16475550172">+1 (647) 555 0172</a></p></div>
+    <section class="sec contact" id="contact" data-label="Contact" data-bg="#dbe6f7" data-fg="dark" data-aura="#b9d2f0,#dbe6f7,#9cc4ef">
+      <p class="contact__tag">( Next step )</p>
+      <div class="contact__row">
+        <h2 class="contact__title">Let’s grow<br><i>together</i></h2>
+        <div class="contact__side">
+          <p>Tell us where you want to be in twelve months. We map the roots that get you there, then grow it with you.</p>
+          <a class="btn btn--solid" href="mailto:hello@youraiagency.com">Start a project <span aria-hidden="true">→</span></a>
+          <ul class="contact__details">
+            <li><b>Email</b><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></li>
+            <li><b>Phone</b><a href="tel:+16475550172">+1 (647) 555 0172</a></li>
+            <li><b>Office</b><span>Thodupuzha, Kerala, India</span></li>
+          </ul>
+        </div>
       </div>
+      <p class="contact__tagline">Growth rooted with <i>strategy</i></p>
       <div class="contact__foot">
-        <div><small>Start a project</small><a class="contact__mail" href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></div>
+        <div class="crew" aria-hidden="true"></div>
         <ul class="contact__social"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Facebook</a></li><li><a href="#">X</a></li></ul>
         <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
       </div>
     </section>
   </main>
 
-  <script src="water.js?v=111" defer></script>
-  <script src="app.js?v=111" defer></script>
+
+  <script src="water.js?v=345" defer></script>
+  <script src="app.js?v=345" defer></script>
+  <script src="crew.js?v=345" defer></script>
 </body>
 </html>

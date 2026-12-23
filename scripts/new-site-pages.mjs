@@ -10,13 +10,10 @@ const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../new-s
 const home = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 
 const pages = [
-  {file: 'about.html', title: 'About', ids: ['manifesto']},
+  {file: 'about.html', title: 'About', ids: ['home']},
   {file: 'services.html', title: 'Services', ids: ['services']},
   {file: 'work.html', title: 'Work', ids: ['work']},
-  {file: 'method.html', title: 'Method', ids: ['method']},
   {file: 'clients.html', title: 'Clients', ids: ['clients']},
-  {file: 'what-we-build.html', title: 'What we build', ids: ['build']},
-  {file: 'results.html', title: 'Results', ids: ['measure']},
   {file: 'faq.html', title: 'FAQ', ids: ['faq']},
   {file: 'contact.html', title: 'Contact', ids: []},
 ];
@@ -39,7 +36,9 @@ for (const page of pages) {
   html = replaceOnce(html, '<title>MediaGroots</title>', `<title>${page.title} — MediaGroots</title>`);
   html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="index.html"');
   html = replaceOnce(html, '<a href="index.html" aria-current="page">Home</a>', '<a href="index.html">Home</a>');
-  html = replaceOnce(html, `<a href="${page.file}">`, `<a href="${page.file}" aria-current="page">`);
+  html = replaceOnce(html, `<a href="${page.file}">`, `<a href="${page.file}">`) // must exist
+    .replaceAll(`<a href="${page.file}">`, `<a href="${page.file}" aria-current="page">`); // menu and header bar
+  if (!page.ids.includes('work')) html = html.replaceAll('href="#work"', 'href="work.html"');
   html = replaceOnce(html, '<html lang="en">', '<html lang="en">\n<!-- Generated from index.html by scripts/new-site-pages.mjs: edit index.html and re-run it, not this file. -->');
   fs.writeFileSync(path.join(dir, page.file), html);
 }

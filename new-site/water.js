@@ -1,9 +1,15 @@
 // Water effect for the Featured Work images: a WebGL canvas draws the current project image through a
 // moving liquid surface (smooth noise displacement plus a light caustic sheen). Changing project melts the
 // old image into the new one through the same surface; the pointer leaves a ripple ring as it moves. The image
-// is black and white until hovered, then fades to its original colour (and back when the pointer leaves).
+// is shown in full colour.
 // melt(k, liquid) (both 0..1, end of Work): liquid churns the picture with strong flow and ripples while it
-// zooms; k floods it to pale from the middle outward. Exposes window.mgWater = { show(index), melt(k, liquid) }. If WebGL is unavailable the plain <img> elements stay visible.
+// zooms; k floods it to pale from the middle outward.
+// brand(k) (0..1): the MG mark appears in the water. A thin pale outline of the mark is drawn over everything, and
+// wherever the pale water has reached, the mark is filled in flat brand blue #0052A2 with a soft drop shadow, so
+// the flood reveals it. brand(k, done, flat): done 0..1 fades the outline out once the mark is complete; flat is
+// accepted but no longer changes the look (the mark is flat from the start). The mark is drawn into a mask canvas in screen space from the page's SVG.
+// Exposes window.mgWater = { show(index, instant), melt(k, liquid), brand(k, done, flat) }. If WebGL is unavailable the plain
+// <img> elements stay visible.
 (() => {
   const host = document.querySelector('.work__media');
   if (!host) return;
@@ -17,9 +23,9 @@
   const vert = `attribute vec2 p; varying vec2 vUv; void main() { vUv = p * 0.5 + 0.5; vUv.y = 1.0 - vUv.y; gl_Position = vec4(p, 0.0, 1.0); }`;
   const frag = `precision mediump float;
 varying vec2 vUv;
-uniform sampler2D uA, uB;
-uniform vec2 uResA, uResB, uCanvas, uMouse;
-uniform float uTime, uMix, uWave, uStir, uColor, uMelt, uLiquid;
+uniform sampler2D uA, uB, uMask, uMaskB;
+uniform vec2 uResA, uResB, uCanvas, uMouse, uScreen;
+uniform float uTime, uMix, uWave, uStir, uColor, uMelt, uLiquid, uLogo, uDone, uFlat;
 // Smooth value noise (bilinear with smoothstep), cheap and free of pixel stepping.
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -70,6 +76,19 @@ void main() {
   vec3 wcol = pale - vec3(0.28, 0.2, 0.06) * ripple + vec3(0.1) * smoothstep(0.5, 0.75, ripple);
   wcol = mix(wcol, vec3(0.0, 0.32, 0.64), rim * 0.55);
   col.rgb = mix(col.rgb, wcol, water);
+  // MG mark (screen position ls: the canvas is scaled up to cover the screen at the end of Work). Filled only
+  // where the water is, always in flat brand blue #0052A2 with a soft drop shadow (no gradient or glow).
+  vec2 ls = 0.5 + (uv - 0.5) * uScreen;
+  float inS = step(0.0, ls.x) * step(ls.x, 1.0) * step(0.0, ls.y) * step(ls.y, 1.0);
+  vec4 mk = texture2D(uMask, ls) * inS;
+  vec3 fillC = vec3(0.0, 0.322, 0.635);
+  float shade = texture2D(uMaskB, ls - vec2(0.0, 0.03)).r * inS;
+  col.rgb *= 1.0 - (1.0 - mk.r) * shade * water * uLogo * 0.28;
+  col.rgb = mix(col.rgb, fillC, mk.r * water * uLogo);
+  // Thin pale outline of the mark over the picture. It melts away where the water fills the mark, and once the
+  // mark is complete (uDone) it has faded out entirely, so the finished mark has no stroke.
+  col.rgb = mix(col.rgb, vec3(0.92, 0.96, 1.0), mk.g * uLogo * 0.9 * (1.0 - 0.7 * water) * (1.0 - uDone));
+
   gl_FragColor = col;
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -85,9 +104,54 @@ void main() {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const u = {};
-  for (const n of ['uA', 'uB', 'uResA', 'uResB', 'uCanvas', 'uMouse', 'uTime', 'uMix', 'uWave', 'uStir', 'uColor', 'uMelt', 'uLiquid']) u[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uA', 'uB', 'uMask', 'uMaskB', 'uResA', 'uResB', 'uCanvas', 'uMouse', 'uScreen', 'uTime', 'uMix', 'uWave', 'uStir', 'uColor', 'uMelt', 'uLiquid', 'uLogo', 'uDone', 'uFlat']) u[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(u.uA, 0);
   gl.uniform1i(u.uB, 1);
+  gl.uniform1i(u.uMask, 2);
+  gl.uniform1i(u.uMaskB, 3);
+
+  // Mark mask in screen space: red = the mark, green = its thin outline. A blurred copy (scaled down and up, which
+  // works in every browser) gives the glow along its inside edge.
+  const markSvg = document.querySelector('.work__brand svg');
+  const maskTex = [gl.createTexture(), gl.createTexture()];
+  function upload(tex, unit, src) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  function buildMask() {
+    const vw = innerWidth, vh = innerHeight, f = Math.min(2, 1800 / vw);
+    const c = document.createElement('canvas'); c.width = Math.round(vw * f); c.height = Math.round(vh * f);
+    const x = c.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+    if (markSvg) {
+      // Centred, at most 64% of the screen width and 52% of its height.
+      const [bx, by, bw, bh] = markSvg.getAttribute('viewBox').split(/\s+/).map(Number);
+      const k = Math.min(vw * 0.64 / bw, vh * 0.52 / bh);
+      const paths = [...markSvg.querySelectorAll('path')].map(pth => new Path2D(pth.getAttribute('d')));
+      x.scale(f, f); x.translate(vw / 2 - bw * k / 2, vh / 2 - bh * k / 2); x.scale(k, k); x.translate(-bx, -by);
+      x.globalCompositeOperation = 'lighter';
+      x.fillStyle = '#f00'; paths.forEach(pth => x.fill(pth));
+      x.strokeStyle = '#0f0'; x.lineWidth = 2.4 / k; x.lineJoin = 'miter'; paths.forEach(pth => x.stroke(pth));
+    }
+    // Blur: the canvas filter where the browser has it, else halving down four times and scaling back up.
+    const b = document.createElement('canvas'); b.width = c.width; b.height = c.height;
+    const bx2 = b.getContext('2d');
+    if (typeof bx2.filter === 'string') { bx2.filter = `blur(${Math.round(9 * f)}px)`; bx2.drawImage(c, 0, 0); }
+    if (typeof bx2.filter !== 'string' || bx2.filter === 'none') {
+      let src = c;
+      for (let i = 0; i < 4; i++) {
+        const sm = document.createElement('canvas'); sm.width = Math.max(1, src.width >> 1); sm.height = Math.max(1, src.height >> 1);
+        sm.getContext('2d').drawImage(src, 0, 0, sm.width, sm.height); src = sm;
+      }
+      bx2.drawImage(src, 0, 0, b.width, b.height);
+    }
+    upload(maskTex[0], 2, c); upload(maskTex[1], 3, b);
+  }
 
   // Textures (clamped: WebGL 1 cannot repeat non-power-of-two images): each image is drawn into a 2D canvas first, so SVG and JPG sources upload the same way.
   const textures = imgs.map(() => null), sizes = imgs.map(() => [1, 1]);
@@ -110,7 +174,7 @@ void main() {
     });
   }
 
-  let from = 0, to = 0, mix = 1, wave = 0, stir = 0, colour = 0, melt = 0, liquid = 0, hovered = false, mouse = [0.5, 0.5], running = false, transStart = 0;
+  let from = 0, to = 0, mix = 1, wave = 0, stir = 0, melt = 0, liquid = 0, logo = 0, done = 0, flat = 0, mouse = [0.5, 0.5], running = false, transStart = 0;
   const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function resize() {
     // Layout size, not the on-screen one: the box is scaled up to fill the screen at the end of Work, so the canvas
@@ -137,12 +201,17 @@ void main() {
       if (k >= 1) { from = to; mix = 1; wave = 0; }
     }
     stir *= 0.965;
-    if (pointer) { const r = host.getBoundingClientRect(); hovered = pointer[0] >= r.left && pointer[0] <= r.right && pointer[1] >= r.top && pointer[1] <= r.bottom; }
-    else hovered = false;
-    colour += ((hovered || melt > 0 ? 1 : 0) - colour) * 0.09;
-    gl.uniform1f(u.uColor, colour);
+    // The pictures are in the brand blues, so they stay in full colour (no black-and-white until hovered).
+    gl.uniform1f(u.uColor, 1);
     gl.uniform1f(u.uMelt, melt);
     gl.uniform1f(u.uLiquid, reduce ? 0 : liquid);
+    gl.uniform1f(u.uLogo, logo); gl.uniform1f(u.uDone, done); gl.uniform1f(u.uFlat, flat);
+    // Size of the fully zoomed card against the screen (its zoom covers the screen with 4% to spare); while it
+    // is still growing the mark grows with it.
+    const hw = host.offsetWidth || 1, hh = host.offsetHeight || 1, cover = Math.max(innerWidth / hw, innerHeight / hh) * 1.04;
+    gl.uniform2f(u.uScreen, hw * cover / innerWidth, hh * cover / innerHeight);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, maskTex[0]);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, maskTex[1]);
     // Bind "from" to unit 0 and "to" to unit 1; the shader shows A where the edge has not yet passed.
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[from]);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textures[to]);
@@ -160,8 +229,9 @@ void main() {
     host.appendChild(canvas);
     host.classList.add('has-gl');
     resize();
+    buildMask();
     // Resizing clears the canvas, so draw again straight away (no blank card for a frame).
-    addEventListener('resize', () => { resize(); if (running) render(lastNow); });
+    addEventListener('resize', () => { resize(); buildMask(); if (running) render(lastNow); });
     imgs.forEach((_, i) => load(i));
     // Draw only while the work section is on screen.
     new IntersectionObserver(([e]) => {
@@ -183,10 +253,12 @@ void main() {
   });
 
   window.mgWater = {
-    show(i) {
+    show(i, instant) {
+      if (instant) { load(i).then(() => { from = to = i; mix = 1; wave = 0; }); return; }
       if (i === to) return;
       load(i).then(() => { if (mix < 1) from = to; to = i; mix = 0; transStart = performance.now(); });
     },
     melt(k, l) { melt = k; liquid = l; },
+    brand(k, d = 0, f = 0) { logo = k; done = d; flat = f; },
   };
 })();
