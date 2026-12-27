@@ -14,8 +14,19 @@
        (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
        is a safety net so the page can never stay hidden. -->
   <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
-    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); } })();</script>
-  <link rel="stylesheet" href="styles.css?v=345">
+    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); }
+    /* Loading screen for phones and tablets (not desktop, which has the header bubble opening instead): the glass MG mark
+       on a dark screen until the page, its fonts and a short minimum have all passed, then it fades away and the page's own
+       entrance plays. See html.m-load in styles.css. Always cleared after 5s. */
+    if (innerWidth <= 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      h.classList.add('m-load'); var t0 = Date.now(), over = false;
+      var done = function () { if (over) return; over = true; h.classList.add('m-out'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 700); };
+      var ready = function () { setTimeout(done, Math.max(0, 1600 - (Date.now() - t0))); };
+      var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(ready, ready); };
+      if (document.readyState === 'complete') go(); else addEventListener('load', go);
+      setTimeout(done, 5000);
+    } })();</script>
+  <link rel="stylesheet" href="styles.css?v=364">
 </head>
 <body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
@@ -60,39 +71,48 @@
   <main>
     <section class="sec services" id="services" data-label="Services" data-bg="#00264D" data-fg="light" data-aura="#4d8fd6,#000B18,#7fb2ea">
       <div class="services__pin">
-        <!-- Index of the eight services: a rail fills as the list scrolls, the centred service is lit, the counter
+        <!-- Index of the ten services: a rail fills as the list scrolls, the centred service is lit, the counter
              follows it. Each name jumps to its place in the list. -->
         <nav class="svc-index" aria-label="Service index">
           <ol>
             <i class="svc-index__rail" aria-hidden="true"></i>
-            <li><a href="#services" data-i="0"><span>01</span>Performance Marketing</a></li>
-            <li><a href="#services" data-i="1"><span>02</span>Social Media</a></li>
-            <li><a href="#services" data-i="2"><span>03</span>SEO &amp; AEO</a></li>
-            <li><a href="#services" data-i="3"><span>04</span>Conversion Copy</a></li>
-            <li><a href="#services" data-i="4"><span>05</span>AI Video Studio</a></li>
-            <li><a href="#services" data-i="5"><span>06</span>Brand Identity</a></li>
-            <li><a href="#services" data-i="6"><span>07</span>Web Design &amp; Build</a></li>
-            <li><a href="#services" data-i="7"><span>08</span>Business Automation</a></li>
+            <li><a href="#services" data-i="0"><span>01</span>Google &amp; Meta Ads</a></li>
+            <li><a href="#services" data-i="1"><span>02</span>Conversion API &amp; Tracking</a></li>
+            <li><a href="#services" data-i="2"><span>03</span>Social Media</a></li>
+            <li><a href="#services" data-i="3"><span>04</span>SEO &amp; AEO</a></li>
+            <li><a href="#services" data-i="4"><span>05</span>Conversion Copy</a></li>
+            <li><a href="#services" data-i="5"><span>06</span>AI Video Studio</a></li>
+            <li><a href="#services" data-i="6"><span>07</span>Brand Identity</a></li>
+            <li><a href="#services" data-i="7"><span>08</span>Website Development</a></li>
+            <li><a href="#services" data-i="8"><span>09</span>App Development</a></li>
+            <li><a href="#services" data-i="9"><span>10</span>AI Automation</a></li>
           </ol>
-          <div class="svc-index__foot"><span class="svc-index__count">01 / 08</span><span>One plan</span></div>
+          <div class="svc-index__foot"><span class="svc-index__count">01 / 10</span><span>One plan</span></div>
         </nav>
         <!-- The big list, and under the centred service its short description (headline, line, tags). The services
              below make room for it as the list scrolls. -->
         <div class="services__stage">
           <ol class="services__list">
-            <li data-group="0">Performance Marketing</li>
+            <li data-group="0">Google &amp; Meta Ads</li>
+            <li data-group="0">Conversion API &amp; Tracking</li>
             <li data-group="0">Social Media</li>
             <li data-group="0">SEO &amp; AEO</li>
             <li data-group="0">Conversion Copy</li>
             <li data-group="1">AI Video Studio</li>
             <li data-group="1">Brand Identity</li>
-            <li data-group="2">Web Design &amp; Build</li>
-            <li data-group="2">Business Automation</li>
+            <li data-group="2">Website Development</li>
+            <li data-group="2">App Development</li>
+            <li data-group="2">AI Automation</li>
           </ol>
           <div class="svc-desc">
             <h3>Ads engineered for <em>profit,</em> not clicks.</h3>
-            <p>We build acquisition systems around cost per customer and return on spend. Clean tracking, relentless testing and budget that follows the winners.</p>
-            <ul><li>Meta Ads</li><li>Google Search</li><li>YouTube</li><li>Retargeting</li><li>Conversion tracking</li></ul>
+            <p>We build acquisition systems around cost per customer and return on spend. Google Ads and Meta Ads run with clean tracking, relentless testing and budget that follows the winners.</p>
+            <ul><li>Google Ads</li><li>Meta Ads</li><li>YouTube</li><li>Retargeting</li><li>Lead generation</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>Know what every <em>rupee</em> really buys.</h3>
+            <p>Server-side tracking with Meta Conversion API and Google enhanced conversions, so your ads see real sales and leads even when cookies and iOS privacy hide them.</p>
+            <ul><li>Meta Conversion API</li><li>Google Tag Manager</li><li>GA4</li><li>Enhanced conversions</li><li>Dashboards</li></ul>
           </div>
           <div class="svc-desc">
             <h3>A feed that feeds your <em>pipeline.</em></h3>
@@ -122,7 +142,12 @@
           <div class="svc-desc">
             <h3>Websites that <em>convert</em> the traffic we send.</h3>
             <p>Fast, beautiful, conversion-first websites and landing pages, built to load in a blink and turn visitors into enquiries.</p>
-            <ul><li>Landing pages</li><li>Business sites</li><li>E-commerce</li><li>CRO</li><li>Analytics</li></ul>
+            <ul><li>Business websites</li><li>Landing pages</li><li>E-commerce</li><li>SEO-ready build</li><li>Analytics</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h3>Apps your customers <em>keep</em> on their phone.</h3>
+            <p>iOS, Android and web apps built around one business goal, from booking and ordering to dashboards and customer portals, fast to ship and ready to scale.</p>
+            <ul><li>iOS &amp; Android</li><li>Web apps</li><li>Booking &amp; ordering</li><li>Dashboards</li><li>APIs</li></ul>
           </div>
           <div class="svc-desc">
             <h3>Let the systems do the <em>busywork.</em></h3>
@@ -130,7 +155,7 @@
             <ul><li>CRM</li><li>WhatsApp</li><li>Email flows</li><li>AI agents</li><li>Dashboards</li></ul>
           </div>
         </div>
-        <p class="services__note">Eight disciplines. One plan. One team.</p>
+        <p class="services__note">Ten disciplines. One plan. One team.</p>
       </div>
     </section>
 
@@ -140,26 +165,27 @@
         <h2 class="contact__title">Let’s grow<br><i>together</i></h2>
         <div class="contact__side">
           <p>Tell us where you want to be in twelve months. We map the roots that get you there, then grow it with you.</p>
-          <a class="btn btn--solid" href="mailto:hello@youraiagency.com">Start a project <span aria-hidden="true">→</span></a>
+          <a class="btn btn--solid" href="mailto:mediagroots@gmail.com">Start a project <span aria-hidden="true">→</span></a>
           <ul class="contact__details">
-            <li><b>Email</b><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></li>
-            <li><b>Phone</b><a href="tel:+16475550172">+1 (647) 555 0172</a></li>
+            <li><b>Email</b><a href="mailto:mediagroots@gmail.com">mediagroots@gmail.com</a></li>
+            <li><b>Phone</b><a href="tel:+919544195766">+91 95441 95766</a></li>
             <li><b>Office</b><span>Thodupuzha, Kerala, India</span></li>
+            <li><b>Serving</b><span>Kochi · Mumbai · Bangalore · Mysore · Delhi · Dubai &amp; UAE · UK · Canada</span></li>
           </ul>
         </div>
       </div>
       <p class="contact__tagline">Growth rooted with <i>strategy</i></p>
       <div class="contact__foot">
         <div class="crew" aria-hidden="true"></div>
-        <ul class="contact__social"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Facebook</a></li><li><a href="#">X</a></li></ul>
+        <ul class="contact__social"><li><a href="https://www.instagram.com/mediagroots.marketing" target="_blank" rel="noopener me">Instagram</a></li><li><a href="https://www.linkedin.com/company/mediagroots/" target="_blank" rel="noopener me">LinkedIn</a></li></ul>
         <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
       </div>
     </section>
   </main>
 
 
-  <script src="water.js?v=345" defer></script>
-  <script src="app.js?v=345" defer></script>
-  <script src="crew.js?v=345" defer></script>
+  <script src="water.js?v=364" defer></script>
+  <script src="app.js?v=364" defer></script>
+  <script src="crew.js?v=364" defer></script>
 </body>
 </html>

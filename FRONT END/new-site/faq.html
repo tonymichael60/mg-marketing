@@ -14,8 +14,19 @@
        (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
        is a safety net so the page can never stay hidden. -->
   <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
-    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); } })();</script>
-  <link rel="stylesheet" href="styles.css?v=345">
+    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); }
+    /* Loading screen for phones and tablets (not desktop, which has the header bubble opening instead): the glass MG mark
+       on a dark screen until the page, its fonts and a short minimum have all passed, then it fades away and the page's own
+       entrance plays. See html.m-load in styles.css. Always cleared after 5s. */
+    if (innerWidth <= 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      h.classList.add('m-load'); var t0 = Date.now(), over = false;
+      var done = function () { if (over) return; over = true; h.classList.add('m-out'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 700); };
+      var ready = function () { setTimeout(done, Math.max(0, 1600 - (Date.now() - t0))); };
+      var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(ready, ready); };
+      if (document.readyState === 'complete') go(); else addEventListener('load', go);
+      setTimeout(done, 5000);
+    } })();</script>
+  <link rel="stylesheet" href="styles.css?v=364">
 </head>
 <body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
@@ -64,10 +75,13 @@
         <h2 class="faq__title">Questions, <i>answered</i></h2>
       </div>
       <div class="faq__list">
-        <details data-reveal><summary>What’s the typical timeline from idea to v1?</summary><p>Typically 3–8 weeks depending on scope and complexity. We move from discovery to deployment with regular check-ins.</p></details>
-        <details data-reveal><summary>What do we need to start?</summary><p>A clear problem statement, success metrics, access to sample data, and a stakeholder who can make decisions. We’ll run a kickoff workshop to align scope.</p></details>
-        <details data-reveal><summary>Which models and stack do you use?</summary><p>Modern, scalable stacks like React, Node.js and cloud services. We choose models and APIs based on the use case, performance and cost.</p></details>
-        <details data-reveal><summary>Are model and API costs included in pricing?</summary><p>Model and API costs are usually billed separately based on usage. We share estimates upfront and help optimise costs.</p></details>
+        <details data-reveal><summary>What does MediaGroots do?</summary><p>MediaGroots is a digital marketing and growth studio in Kerala. We run Google Ads and Meta Ads, SEO and answer-engine optimisation, Conversion API tracking, AI automation, AI video, website development and app development, as one plan with one team.</p></details>
+        <details data-reveal><summary>Which cities and countries do you work in?</summary><p>We are based in Thodupuzha, Kerala, and work with brands across India, including Kochi, Mumbai, Bangalore, Mysore and Delhi, and in Dubai and the UAE, the UK and Canada. Everything runs remotely, with calls in your time zone.</p></details>
+        <details data-reveal><summary>How much do Google Ads and Meta Ads management cost?</summary><p>It depends on your goals, markets and monthly ad budget. Ad spend is paid directly to Google and Meta; our management fee is agreed upfront. Call or email us for a clear proposal after a short discovery call.</p></details>
+        <details data-reveal><summary>What is Conversion API and do I need it?</summary><p>Conversion API (CAPI) sends your sales and leads to Meta and Google from your server, so tracking still works when browsers and iOS privacy block cookies. If you run paid ads, it makes your reporting and your ad optimisation far more accurate.</p></details>
+        <details data-reveal><summary>How long does SEO take to show results?</summary><p>Local and low-competition searches can move in weeks; competitive terms usually take three to six months of steady work. We track rankings, enquiries and revenue, and we never promise a ranking we cannot control.</p></details>
+        <details data-reveal><summary>Do you build websites and mobile apps?</summary><p>Yes. We design and build fast, conversion-focused websites and iOS, Android and web apps, with SEO structure and tracking set up from day one.</p></details>
+        <details data-reveal><summary>How do we get started?</summary><p>Call +91 95441 95766 or email mediagroots@gmail.com. We start with a discovery call, map your goals and budget, then send a plan you can say yes or no to.</p></details>
       </div>
     </section>
 
@@ -77,26 +91,27 @@
         <h2 class="contact__title">Let’s grow<br><i>together</i></h2>
         <div class="contact__side">
           <p>Tell us where you want to be in twelve months. We map the roots that get you there, then grow it with you.</p>
-          <a class="btn btn--solid" href="mailto:hello@youraiagency.com">Start a project <span aria-hidden="true">→</span></a>
+          <a class="btn btn--solid" href="mailto:mediagroots@gmail.com">Start a project <span aria-hidden="true">→</span></a>
           <ul class="contact__details">
-            <li><b>Email</b><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></li>
-            <li><b>Phone</b><a href="tel:+16475550172">+1 (647) 555 0172</a></li>
+            <li><b>Email</b><a href="mailto:mediagroots@gmail.com">mediagroots@gmail.com</a></li>
+            <li><b>Phone</b><a href="tel:+919544195766">+91 95441 95766</a></li>
             <li><b>Office</b><span>Thodupuzha, Kerala, India</span></li>
+            <li><b>Serving</b><span>Kochi · Mumbai · Bangalore · Mysore · Delhi · Dubai &amp; UAE · UK · Canada</span></li>
           </ul>
         </div>
       </div>
       <p class="contact__tagline">Growth rooted with <i>strategy</i></p>
       <div class="contact__foot">
         <div class="crew" aria-hidden="true"></div>
-        <ul class="contact__social"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Facebook</a></li><li><a href="#">X</a></li></ul>
+        <ul class="contact__social"><li><a href="https://www.instagram.com/mediagroots.marketing" target="_blank" rel="noopener me">Instagram</a></li><li><a href="https://www.linkedin.com/company/mediagroots/" target="_blank" rel="noopener me">LinkedIn</a></li></ul>
         <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
       </div>
     </section>
   </main>
 
 
-  <script src="water.js?v=345" defer></script>
-  <script src="app.js?v=345" defer></script>
-  <script src="crew.js?v=345" defer></script>
+  <script src="water.js?v=364" defer></script>
+  <script src="app.js?v=364" defer></script>
+  <script src="crew.js?v=364" defer></script>
 </body>
 </html>

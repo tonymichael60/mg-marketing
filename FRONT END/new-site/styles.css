@@ -338,7 +338,7 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
    under it. Pinned for a short while, then the middle card zooms into the MG scene (app.js brandFrame). */
 .work__pin { --wl: calc(var(--pad) + 120px); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 4vh, 48px); padding: 0 var(--pad-r) 0 var(--wl); }
 .work__head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.work__head h2 { margin: 0; font-size: clamp(40px, 4.4vw, 72px); line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
+.work__head :is(h1, h2) { margin: 0; font-size: clamp(40px, 4.4vw, 72px); line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
 .work__all { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; color: var(--fg); text-decoration: none; }
 .work__all span { transition: transform 0.4s var(--ease); }
 .work__all:hover span { transform: translateX(5px); }
@@ -351,6 +351,7 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 .work__cards:hover .work__track { animation-play-state: paused; }
 .work__set { display: flex; }
 @keyframes work-loop { to { transform: translateX(-50%); } }
+/* Desktop: landscape cards. Phones and iPads switch to portrait in the media query at the end of this file. */
 .work__card { width: clamp(280px, 27vw, 430px); margin: 0 clamp(16px, 1.6vw, 28px) 0 0; }
 .work__card a { display: block; color: inherit; text-decoration: none; }
 .work__img { position: relative; margin: 0; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 16px; background: #000; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
@@ -570,7 +571,6 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
   .services__list { height: auto; }
   .services__list li { font-size: 34px; }
   .svc-desc p { font-size: 14px; }
-  .work__card, .work__media { width: 72vw; }
   .work__all { font-size: 15px; }
   .faq, .contact { grid-template-columns: 1fr; }
   .faq__head { position: static; }
@@ -609,3 +609,43 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 760px) {
   .contact__social { gap: 20px; }
 }
+
+/* Loading screen, phones and tablets (set up by the script in <head>): the glass MG mark on dark, breathing softly, until the
+   page is ready; the page's own entrance animations wait underneath and play as it fades. */
+html.m-load, html.m-load body { overflow: hidden; }
+html.m-load::before { content: ""; position: fixed; inset: 0; z-index: 300; transition: opacity 0.6s ease;
+  background: radial-gradient(70% 48% at 50% 46%, #0c1c34 0%, #050c18 58%, #02050b 100%); }
+html.m-load::after { content: ""; position: fixed; left: 50%; top: 50%; z-index: 301; width: min(125vw, 720px); aspect-ratio: 1240 / 760; translate: -50% -50%;
+  background: url("assets/mg-glass.webp") center / contain no-repeat; pointer-events: none;
+  transition: opacity 0.5s ease, scale 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+  animation: m-in 0.9s var(--ease) both, m-glow 2.6s ease-in-out 0.9s infinite; }
+html.m-out::before, html.m-out::after { opacity: 0; }
+html.m-out::after { scale: 1.08; }
+@keyframes m-in { from { opacity: 0; scale: 0.94; } }
+@keyframes m-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(110, 165, 255, 0.10)); } 50% { filter: drop-shadow(0 0 26px rgba(110, 165, 255, 0.42)); } }
+html.m-load .top, html.m-load main > .sec:first-child, html.m-load .hero__line, html.m-load .hero__foot { animation-play-state: paused; }
+
+/* Phones and iPads (1180px and under): portrait 3:4 Work cards. Width follows the screen on its own: a share of the width on
+   narrow screens, of the height on wider ones, never under 230px or over 380px. Desktop keeps its landscape cards. */
+@media (max-width: 1180px) {
+  .work__card, .work__media { width: clamp(230px, min(76vw, 36vh, 380px), 380px); }
+  .work__img { aspect-ratio: 3 / 4; }
+}
+
+/* Opening sequence only: the MG mark shown inside the first nav bubble before it turns into the Work label. */
+.top__mark { position: absolute; top: 50%; z-index: 2; translate: -50% -50%; scale: 0.6; opacity: 0; pointer-events: none; display: grid; place-items: center;
+  transition: opacity 0.45s ease, scale 0.55s cubic-bezier(0.3, 0, 0.2, 1); }
+.top__mark svg { width: 26px; height: auto; fill: currentColor; display: block; }
+.top__mark.is-on { opacity: 1; scale: 1; transition: opacity 0.5s ease 0.1s, scale 0.7s cubic-bezier(0.34, 1.4, 0.5, 1) 0.1s; }
+.top__mark--word { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.top__mark--word svg { width: 22px; flex: none; }
+.top__mark--word b { font-family: 'Urbanist', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+
+/* Scrolled: the bar folds into one small glass bubble with the MG mark (class set in app.js). Desktop bar only. */
+.top__mini { top: 0; bottom: 0; left: 50%; width: 84px; translate: -50% 0; display: grid; place-items: center; padding: 0; margin: 0; color: inherit; font: inherit;
+  cursor: pointer; pointer-events: none; opacity: 0; scale: 0.4; visibility: hidden; transition: opacity 0.35s ease, scale 0.55s cubic-bezier(0.34, 1.35, 0.5, 1), visibility 0s 0.55s; }
+.top__mini svg { width: 26px; fill: currentColor; position: relative; }
+.top__nav.is-mini .top__mini { opacity: 1; scale: 1; visibility: visible; pointer-events: auto; transition: opacity 0.4s ease 0.15s, scale 0.6s cubic-bezier(0.34, 1.35, 0.5, 1) 0.15s, visibility 0s; }
+.top__nav.is-mini a { opacity: 0 !important; pointer-events: none; transition: opacity 0.25s ease !important; }
+.top__nav.is-mini .top__seg:not(.top__mini) { opacity: 0 !important; scale: 0.4; pointer-events: none; transition: opacity 0.3s ease, scale 0.5s ease; }
+@media (max-width: 1180px) { .top__mini { display: none; } }

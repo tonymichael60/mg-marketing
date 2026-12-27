@@ -14,8 +14,19 @@
        (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
        is a safety net so the page can never stay hidden. -->
   <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
-    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); } })();</script>
-  <link rel="stylesheet" href="styles.css?v=345">
+    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); }
+    /* Loading screen for phones and tablets (not desktop, which has the header bubble opening instead): the glass MG mark
+       on a dark screen until the page, its fonts and a short minimum have all passed, then it fades away and the page's own
+       entrance plays. See html.m-load in styles.css. Always cleared after 5s. */
+    if (innerWidth <= 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      h.classList.add('m-load'); var t0 = Date.now(), over = false;
+      var done = function () { if (over) return; over = true; h.classList.add('m-out'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 700); };
+      var ready = function () { setTimeout(done, Math.max(0, 1600 - (Date.now() - t0))); };
+      var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(ready, ready); };
+      if (document.readyState === 'complete') go(); else addEventListener('load', go);
+      setTimeout(done, 5000);
+    } })();</script>
+  <link rel="stylesheet" href="styles.css?v=364">
 </head>
 <body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
@@ -79,12 +90,12 @@
                 <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-pace.jpg" alt="PACE aircraft configurator" loading="lazy"></figure><h3>PACE aircraft configurator</h3></a></article>
               </div>
               <div class="work__set" aria-hidden="true">
-                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-mindly.jpg" alt="" loading="lazy"></figure><h3>Mindly website</h3></a></article>
-                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-railroad.jpg" alt="" loading="lazy"></figure><h3>Railroad.ai landing page</h3></a></article>
-                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-hydraoo.jpg" alt="" loading="lazy"></figure><h3>Hydraoo website</h3></a></article>
-                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-regatta.jpg" alt="" loading="lazy"></figure><h3>Grand Regatta website</h3></a></article>
-                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-jesko.jpg" alt="" loading="lazy"></figure><h3>Jesko Jets website</h3></a></article>
-                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-pace.jpg" alt="" loading="lazy"></figure><h3>PACE aircraft configurator</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-mindly.jpg" alt="Mindly website design by MediaGroots" loading="lazy"></figure><h3>Mindly website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-railroad.jpg" alt="Railroad.ai landing page design by MediaGroots" loading="lazy"></figure><h3>Railroad.ai landing page</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-hydraoo.jpg" alt="Hydraoo website design by MediaGroots" loading="lazy"></figure><h3>Hydraoo website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-regatta.jpg" alt="Grand Regatta website design by MediaGroots" loading="lazy"></figure><h3>Grand Regatta website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-jesko.jpg" alt="Jesko Jets website design by MediaGroots" loading="lazy"></figure><h3>Jesko Jets website</h3></a></article>
+                <article class="work__card"><a href="#contact"><figure class="work__img"><img src="assets/work-pace.jpg" alt="PACE aircraft configurator web app by MediaGroots" loading="lazy"></figure><h3>PACE aircraft configurator</h3></a></article>
               </div>
             </div>
           </div>
@@ -107,26 +118,27 @@
         <h2 class="contact__title">Let’s grow<br><i>together</i></h2>
         <div class="contact__side">
           <p>Tell us where you want to be in twelve months. We map the roots that get you there, then grow it with you.</p>
-          <a class="btn btn--solid" href="mailto:hello@youraiagency.com">Start a project <span aria-hidden="true">→</span></a>
+          <a class="btn btn--solid" href="mailto:mediagroots@gmail.com">Start a project <span aria-hidden="true">→</span></a>
           <ul class="contact__details">
-            <li><b>Email</b><a href="mailto:hello@youraiagency.com">hello@youraiagency.com</a></li>
-            <li><b>Phone</b><a href="tel:+16475550172">+1 (647) 555 0172</a></li>
+            <li><b>Email</b><a href="mailto:mediagroots@gmail.com">mediagroots@gmail.com</a></li>
+            <li><b>Phone</b><a href="tel:+919544195766">+91 95441 95766</a></li>
             <li><b>Office</b><span>Thodupuzha, Kerala, India</span></li>
+            <li><b>Serving</b><span>Kochi · Mumbai · Bangalore · Mysore · Delhi · Dubai &amp; UAE · UK · Canada</span></li>
           </ul>
         </div>
       </div>
       <p class="contact__tagline">Growth rooted with <i>strategy</i></p>
       <div class="contact__foot">
         <div class="crew" aria-hidden="true"></div>
-        <ul class="contact__social"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Facebook</a></li><li><a href="#">X</a></li></ul>
+        <ul class="contact__social"><li><a href="https://www.instagram.com/mediagroots.marketing" target="_blank" rel="noopener me">Instagram</a></li><li><a href="https://www.linkedin.com/company/mediagroots/" target="_blank" rel="noopener me">LinkedIn</a></li></ul>
         <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
       </div>
     </section>
   </main>
 
 
-  <script src="water.js?v=345" defer></script>
-  <script src="app.js?v=345" defer></script>
-  <script src="crew.js?v=345" defer></script>
+  <script src="water.js?v=364" defer></script>
+  <script src="app.js?v=364" defer></script>
+  <script src="crew.js?v=364" defer></script>
 </body>
 </html>

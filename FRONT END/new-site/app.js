@@ -114,34 +114,66 @@
       const fontsIn = Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 1200))]);
       fontsIn.then(() => {
         const mid = workLink.offsetLeft + workLink.offsetWidth / 2;
-        // The bubble is already Work-sized from the start (never a thin line), centred on the Work label: hidden
-        // and a little small at first.
-        left.style.transition = 'none'; place(left, mid - workLink.offsetWidth / 2 - pad, workLink.offsetWidth + pad * 2);
+        // The "MG marketing." lockup (the MG mark and the word) sits inside the first bubble; the bubble is sized to it.
+        const lock = document.createElement('span');
+        lock.className = 'top__mark top__mark--word'; lock.setAttribute('aria-hidden', 'true'); lock.style.left = `${mid}px`;
+        lock.innerHTML = '<svg viewBox="172 333 1589 806"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg><b>marketing.</b>';
+        nav.appendChild(lock);
+        const bw = lock.offsetWidth + pad * 2;
+        // The bubble is already full size from the start (never a thin line), hidden and a little small at first.
+        left.style.transition = 'none'; place(left, mid - bw / 2, bw);
         left.style.scale = '0.7'; left.offsetWidth;
         // The two hover pieces wait, hidden, at their resting spots (placed without a transition, so they never slide).
         for (const [el, x] of [[on, mid], [right, nav.clientWidth]]) { el.style.transition = 'none'; place(el, x, 0); el.offsetWidth; el.style.transition = ''; }
-        // 1. The Work bubble pops up with the Work label inside it.
+        const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
+        const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        // 1. The bubble pops up with the lockup inside. The hold is counted from the first painted frames: a busy page
+        //    (the water canvas starting up) can stall frames, and the lockup must still be seen for its full time.
         setTimeout(() => {
           left.style.transition = `scale 0.7s ${pop}, opacity 0.45s ease`;
           left.style.opacity = ''; left.style.scale = '';
-          workLink.style.transition = 'opacity 0.5s ease 0.1s'; workLink.style.opacity = '';
+          lock.classList.add('is-on');
+          frames().then(() => setTimeout(() => Promise.race([loaded, new Promise(r => setTimeout(r, 2400))]).then(spread), 1500));
         }, 250);
-        // 2. It spreads into the whole panel; each other button fades in as the glass reaches it.
-        setTimeout(() => {
-          const bub = left.getBoundingClientRect();
-          burst(bub);
-          left.style.transition = `translate 1.5s ${soft}, width 1.5s ${soft}`;
-          intro = false; rest();
-          links.forEach(a => {
-            if (a === workLink) return;
-            const far = Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) / (nav.clientWidth / 2);
-            a.style.transition = `opacity 0.7s ease ${(0.15 + far * 0.45).toFixed(2)}s`; a.style.opacity = '';
-          });
-          setTimeout(() => { left.style.transition = ''; links.forEach(a => { a.style.transition = ''; }); }, 1700);
-        }, 1250);
+        // 2. Once the page has loaded, the lockup fades and the bubble spreads into the whole panel while the hero bursts
+        //    open; every button fades in as the glass reaches it.
+        function spread() {
+          lock.classList.remove('is-on');
+          setTimeout(() => lock.remove(), 700);
+          setTimeout(() => {
+            burst(left.getBoundingClientRect());
+            left.style.transition = `translate 1.5s ${soft}, width 1.5s ${soft}`;
+            intro = false; rest();
+            links.forEach(a => {
+              const far = Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) / (nav.clientWidth / 2);
+              a.style.transition = `opacity 0.7s ease ${(0.15 + far * 0.45).toFixed(2)}s`; a.style.opacity = '';
+            });
+            setTimeout(() => { left.style.transition = ''; links.forEach(a => { a.style.transition = ''; }); }, 1700);
+          }, 150);
+        }
       });
     } else { rest(); document.documentElement.classList.remove('nav-intro'); }
     addEventListener('resize', () => { if (!intro) rest(); }); document.fonts?.ready.then(() => { if (!intro) rest(); });
+    // Scrolling: once the page starts to scroll the bar folds into one small glass bubble with the MG mark; back at the top it
+    // opens again. Pointing at the bubble (or focusing it, or pressing it) opens the bar while the pointer stays over it.
+    const mini = document.createElement('button');
+    mini.type = 'button'; mini.className = 'top__seg top__mini'; mini.setAttribute('aria-label', 'Open the menu');
+    mini.innerHTML = '<svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg>';
+    nav.appendChild(mini);
+    let folded = false, peek = false, peekTimer = 0;
+    const apply = () => nav.classList.toggle('is-mini', folded && !peek);
+    const onScroll = () => {
+      if (intro || document.documentElement.classList.contains('nav-intro')) return;
+      const f = scrollY > (folded ? 30 : 70);
+      if (f !== folded) { folded = f; if (!f) peek = false; apply(); }
+    };
+    const open = () => { clearTimeout(peekTimer); peek = true; apply(); };
+    const close = () => { clearTimeout(peekTimer); peekTimer = setTimeout(() => { peek = false; apply(); }, 350); };
+    mini.addEventListener('pointerenter', open); mini.addEventListener('focus', open); mini.addEventListener('click', open);
+    nav.addEventListener('pointerenter', () => { if (peek) clearTimeout(peekTimer); });
+    nav.addEventListener('pointerleave', () => { if (peek) close(); });
+    nav.addEventListener('focusout', (e) => { if (peek && !nav.contains(e.relatedTarget)) close(); });
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
   }
   const indexList = $('.index ol');
   indexList.innerHTML = sections.map((s, i) => `<li>${i + 1}<span>${s.dataset.label}</span></li>`).join('');
