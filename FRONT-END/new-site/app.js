@@ -302,8 +302,10 @@
     const gl = workMedia.classList.contains('is-drawn');
     // The outline fades out smoothly as the flood completes the mark; then the glow eases into the final flat
     // brand-blue mark with its soft shadow, which holds.
-    const leave = clamp(1 - r.bottom / vh, 0, 1), fade = 1 - smooth(seg(leave, 0.05, 0.75));
-    window.mgWater?.brand(smooth(seg(b, 0.125, 0.31)) * (1 - smooth(seg(leave, 0, 0.45))), smooth(seg(b, 0.44, 0.59)), smooth(seg(b, 0.56, 0.72)));
+    const leave = clamp(1 - r.bottom / vh, 0, 1), small = vw <= 760, fade = 1 - smooth(seg(leave, 0.05, small ? 0.62 : 0.75));
+    // Phones: the mark fades with its screen instead of being redrawn fainter each frame.
+    window.mgWater?.freeze(small && leave > 0);
+    window.mgWater?.brand(smooth(seg(b, 0.125, 0.31)) * (small ? 1 : 1 - smooth(seg(leave, 0, 0.45))), smooth(seg(b, 0.44, 0.59)), smooth(seg(b, 0.56, 0.72)));
     // Until then (or without WebGL) the pale layer comes in as the header turns dark, so the screen is never black.
     wbPale.style.opacity = gl ? 0 : seg(b, 0.22, 0.34);
     // Leaving the section: the pale stage stays where it is (pinned, see styles.css) and fades out while Clients
@@ -590,8 +592,11 @@
       // Phones: it starts earlier, so there is no empty moment between the mark fading and Clients showing.
       const cIn = smooth(seg(1 - r.top / stageH, early ? 0.16 : 0.3, early ? 0.7 : 0.85));
       clientsInner.style.transform = cIn < 1 ? `translate3d(0, ${(40 * (1 - cIn)).toFixed(1)}px, 0)` : '';
-      clientsInner.style.opacity = cIn < 1 ? cIn.toFixed(3) : '';
-      clientsInner.style.visibility = cIn ? '' : 'hidden';
+      // Painted (but not visible yet) while Work's cards are still on screen; painting it all as the fade began was a hitch.
+      const soon = box(sec).top < stageH * 1.3;
+      clientsInner.style.opacity = cIn < 1 ? Math.max(cIn, 0.001).toFixed(3) : '';
+      clientsInner.style.visibility = cIn || soon ? '' : 'hidden';
+      clientsInner.style.pointerEvents = cIn < 0.5 ? 'none' : '';
       sec.classList.toggle('is-asleep', r.top > stageH * 0.75 || r.bottom < -stageH * 0.25);
     }
 

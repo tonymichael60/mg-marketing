@@ -355,7 +355,7 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
   .services + .work + .clients { margin-top: -160vh; scroll-margin-top: -60vh; }
   .services + .work + .clients::after { height: 60vh; }
 }
-.work + .clients .clients__inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 120px 0; pointer-events: auto; }
+.work + .clients .clients__inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 120px 0; pointer-events: auto; will-change: opacity, transform; }
 @media (max-width: 760px) { .work + .clients .clients__inner { padding: 100px 0; } }
 /* Work slides up into the empty lower part of the Services screen (Services finishes its list that much earlier,
    see app.js), so there is no empty band between the two. Its content sits near the top of its screen. */

@@ -18,7 +18,7 @@
   let early = null;
   // Safari has no requestIdleCallback.
   const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1000 }) : setTimeout(f, 200));
-  window.mgWater = { show(i) { early = i; }, melt() {}, brand() {} };
+  window.mgWater = { show(i) { early = i; }, melt() {}, brand() {}, freeze() {} };
   const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); idle(setup); } }, { rootMargin: '100% 0px' });
   near.observe(host.closest('section') || host);
   // The files alone are fetched, quietly, from the first scroll: on a slow connection a quick scroll reached the scene
@@ -218,11 +218,13 @@ void main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   let lastNow = 0, ready = false;
+  // Frozen while the finished scene fades out: the last picture stays and the shader rests.
+  let still = false, lastOne = false;
   // The card is hidden until the zoom scene starts (app.js), so there is nothing to draw before that.
   const active = () => liquid > 0 || melt > 0 || logo > 0;
   function draw(now) {
     if (!running) return;
-    if (active()) render(now);
+    if (active() && (!still || lastOne)) { render(now); lastOne = false; }
     requestAnimationFrame(draw);
   }
   function render(now) {
@@ -312,6 +314,7 @@ void main() {
       load(i).then(() => { if (mix < 1) from = to; to = i; mix = 0; transStart = performance.now(); });
     },
     melt(k, l) { melt = k; liquid = l; },
+    freeze(v) { if (v && !still) lastOne = true; still = v; },
     brand(k, d = 0, f = 0) { logo = k; done = d; flat = f; },
   };
   if (early !== null) window.mgWater.show(early, true);
