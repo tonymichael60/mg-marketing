@@ -1,3 +1,0 @@
-/* Services accordion: click only. The hover-open and hover lift were removed per request;
-   open/close is animated by Framer's own variant transition (tuned in apply-customizations.mjs). */
-[data-framer-name="Services"] .framer-56cFz { cursor: pointer; }

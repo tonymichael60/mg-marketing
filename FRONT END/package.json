@@ -8,8 +8,8 @@
     "dev": "node scripts/serve.mjs new-site",
     "start": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
+    "sync": "node scripts/sync-dist.mjs",
     "pages": "node scripts/new-site-pages.mjs",
-    "check:framer": "node scripts/check-framer.mjs",
-    "build:framer": "node scripts/apply-customizations.mjs"
+    "check:framer": "node scripts/check-framer.mjs"
   }
 }

@@ -3,16 +3,17 @@
 The site is static HTML, CSS and JavaScript with no build step or dependencies.
 
 - `new-site/` is the source. Edit here. `index.html` holds every section; the other pages are generated from it.
-- `dist/` is what Netlify serves. It is a copy of `new-site/`, made by hand when the work is ready to go live.
+- `dist/` is what Netlify serves. It is a copy of `new-site/`, made with `npm run sync` when the work is ready to go live. Do not edit it.
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Preview `new-site/` at http://127.0.0.1:4173 |
 | `npm start` | Preview `dist/`, the live version, at the same address |
 | `npm run pages` | Rebuild the other pages, SEO tags, sitemap and `?v=` versions. Run after editing `index.html`, a script or the stylesheet |
+| `npm run sync` | Check `new-site/`, then make `dist/` an exact copy of it |
 | `npm run check` | Check `new-site/` for missing files, broken anchors, missing SEO tags and stale versions |
 
-The rest of this file is about the earlier Framer capture, which is no longer served. Its captured files are not in `dist/` any more, so `npm run check:framer` fails and `build:framer` has nothing to work on.
+The rest of this file is about the earlier Framer capture, which is no longer served. Its captured files are not in `dist/` any more, so `npm run check:framer` fails, and the customisation files (`scripts/site-*`) have been removed; both are in git history.
 
 # MediaGroots replica (earlier version)
 
