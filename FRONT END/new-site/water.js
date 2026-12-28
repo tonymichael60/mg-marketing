@@ -16,8 +16,10 @@
   // Nothing is set up until Work is within two screens: the pictures and the shader cost about 700KB and a long task,
   // which the home page used to pay on load for a scene far below the fold. A card picked before then is remembered.
   let early = null;
+  // Safari has no requestIdleCallback.
+  const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1000 }) : setTimeout(f, 200));
   window.mgWater = { show(i) { early = i; }, melt() {}, brand() {} };
-  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); setup(); } }, { rootMargin: '200% 0px' });
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); idle(setup); } }, { rootMargin: '200% 0px' });
   near.observe(host.closest('section') || host);
 
   function setup() {
@@ -258,7 +260,9 @@ void main() {
       clearTimeout(rt);
       rt = setTimeout(() => { rw = innerWidth; rh = innerHeight; resize(); buildMask(); if (running) render(lastNow); }, 200);
     });
-    imgs.forEach((_, i) => load(i));
+    // One picture at a time, in idle moments: all six at once held the page for about 200ms on a phone.
+    const next = i => { if (i < imgs.length) load(i).then(() => idle(() => next(i + 1))); };
+    next(1);
     // Draw only while the work section is on screen.
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !running) { running = true; requestAnimationFrame(draw); }
