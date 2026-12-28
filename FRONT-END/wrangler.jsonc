@@ -1,0 +1,6 @@
+{
+  // Cloudflare: publish new-site/ as static files. /about serves about.html; unknown addresses get 404.html.
+  "name": "mg-marketing",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./new-site", "not_found_handling": "404-page" }
+}
