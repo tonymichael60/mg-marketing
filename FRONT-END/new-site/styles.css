@@ -42,9 +42,11 @@ body {
   color: var(--fg);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
-  transition: color 0.6s var(--ease);
   overflow-x: clip;
 }
+/* Light/dark text fades only where it can be seen changing. On <body> the colour inherits, so the fade restyled the
+   whole page every frame, just as Work hands over to Clients. */
+.top, .index, .contact { transition: color 0.6s var(--ease); }
 a { color: inherit; }
 i, em { font-family: var(--serif); font-style: normal; font-weight: 400; letter-spacing: -0.02em; }
 /* Type model, taken from the first page: sentences (paragraphs) in Manrope; headings, their accent words, labels,
@@ -440,6 +442,8 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 .logo-track li:hover img { opacity: 1; transform: scale(1.08); }
 @keyframes logos-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes logos-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+/* Phones: two sets of six logos already cover the screen and loop; the other two were 36 more animated tiles. */
+@media (max-width: 760px) { .logo-track { --n: 6 !important; } .logo-track li:nth-child(n + 13) { display: none; } }
 @media (max-width: 760px) { .logo-track li { width: 132px; height: 72px; margin-right: 12px; } .logo-rows { gap: 0; } .clients { padding: 100px 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-track, .logo-track li::before, .crew__station *, .crew__guy--desk *, .crew__guy--board * { animation: none !important; } .logo-row { overflow-x: auto; } }
 
