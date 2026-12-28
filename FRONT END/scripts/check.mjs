@@ -9,7 +9,7 @@ import {fileVersion} from './file-version.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const name = process.argv[2] || 'new-site', dir = path.join(root, name);
 const problems = [], pages = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
-const isLocal = u => u && !/^([a-z]+:|\/\/|#)/i.test(u);
+const isLocal = u => u && !/^([a-z]+:|\/\/|#|%23)/i.test(u); // %23 is a # inside an inline SVG
 const exists = u => fs.existsSync(path.join(dir, decodeURIComponent(u.split(/[?#]/)[0])));
 
 for (const page of pages) {
