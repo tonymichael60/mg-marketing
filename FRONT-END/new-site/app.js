@@ -190,8 +190,11 @@
   // keepBg: a glide is blending the background itself.
   function setSection(i, keepBg) {
     if (i === activeSection) return;
+    const s = sections[i], was = sections[activeSection];
     activeSection = i;
-    const s = sections[i];
+    // Between Work and Clients the pale scene covers the aura, so its colours change at once: fading them repainted three
+    // screen-sized glows on every frame of the hand-over.
+    aura.style.transition = (was === work && s === clientsSec) || (was === clientsSec && s === work) ? 'none' : '';
     body.dataset.fg = s.dataset.fg;
     body.dataset.section = s.id;
     $('.index__top').tabIndex = s.id === 'contact' ? 0 : -1;
@@ -563,7 +566,9 @@
       });
       svcLinks.forEach((l, i) => l.classList.toggle('is-on', i === svcActive));
       svcRail?.style.setProperty('--sr', (eased.svc / (svcItems.length - 1)).toFixed(3));
-      if (svcCount) svcCount.textContent = `${String(svcActive + 1).padStart(2, '0')} / ${String(svcItems.length).padStart(2, '0')}`;
+      // Written only when it changes: new text means a new layout, even if it reads the same.
+      const count = `${String(svcActive + 1).padStart(2, '0')} / ${String(svcItems.length).padStart(2, '0')}`;
+      if (svcCount && svcCount.textContent !== count) svcCount.textContent = count;
   }
 
 
@@ -582,8 +587,11 @@
     }
     if (mix) { html.style.transition = 'none'; html.style.backgroundColor = mix; secBlend = true; }
     else if (secBlend) {
-      // Out of the hand-over: give the background back to the section colour (already equal, so no jump).
-      html.style.backgroundColor = sections[activeSection]?.dataset.bg || ''; html.style.transition = ''; secBlend = false;
+      // Out of the hand-over: give the background back to the section colour. It is already equal, or (scrolling up from
+      // Clients into Work) hidden behind the pale scene, so it is applied at once, before the 1s fade is switched back on:
+      // that fade repainted the whole screen on every frame of the way up.
+      html.style.backgroundColor = sections[activeSection]?.dataset.bg || ''; void getComputedStyle(html).backgroundColor;
+      html.style.transition = ''; secBlend = false;
     }
   }
 
@@ -614,7 +622,8 @@
     if (again) request();
   }
   let ticking = false;
-  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  // A glide or a smooth wheel already calls frame() itself on every step, so its scroll events do not add a second one.
+  const request = () => { if (!ticking && !gliding && smoothTarget === null) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', request, { passive: true });
   // Idle: 1.5s without scrolling turns on the progress line's drip animation; any scroll turns it off.
   let idleTimer = 0;

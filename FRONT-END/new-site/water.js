@@ -222,9 +222,13 @@ void main() {
   let still = false, lastOne = false;
   // The card is hidden until the zoom scene starts (app.js), so there is nothing to draw before that.
   const active = () => liquid > 0 || melt > 0 || logo > 0;
+  // Finished: all pale water with the whole mark on it, which no longer moves. Drawn once, then the shader rests until
+  // something changes, so it does not compete with Clients fading in or out.
+  const settled = () => (melt >= 1 && done >= 1 && mix >= 1 && stir < 0.01 ? `${logo} ${to}` : '');
+  let rested = '';
   function draw(now) {
     if (!running) return;
-    if (active() && (!still || lastOne)) { render(now); lastOne = false; }
+    if (active() && (!still || lastOne) && !(rested && rested === settled())) { render(now); lastOne = false; }
     requestAnimationFrame(draw);
   }
   function render(now) {
@@ -258,6 +262,7 @@ void main() {
     gl.uniform1f(u.uWave, reduce ? 0 : wave);
     gl.uniform1f(u.uStir, reduce ? 0 : stir);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    rested = settled();
     // The plain picture and the pale layer give way only now that there is something drawn, so nothing flashes between.
     if (!drawn && active() && textures[from] && textures[to]) { drawn = true; host.classList.add('is-drawn'); dispatchEvent(new Event('scroll')); }
   }
