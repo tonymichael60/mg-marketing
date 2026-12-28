@@ -1,35 +1,4 @@
+# Response headers are in new-site/_headers, which Cloudflare Pages reads too.
 [build]
   publish = "dist"
   command = "npm run build"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "SAMEORIGIN"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-
-# Scripts and styles are linked with ?v=<hash of the file> (npm run pages), so browsers can keep them for a year.
-[[headers]]
-  for = "/styles.css"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-[[headers]]
-  for = "/app.js"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-[[headers]]
-  for = "/water.js"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-[[headers]]
-  for = "/crew.js"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-# Pictures and fonts keep their names when replaced: kept for a day, then refreshed in the background for a week.
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
