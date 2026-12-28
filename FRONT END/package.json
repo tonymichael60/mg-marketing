@@ -1,14 +1,13 @@
 {
-  "name": "mediagroots-replica",
+  "name": "mediagroots-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Faithful capture of the supplied MediaGroots Framer website",
+  "description": "MediaGroots website",
   "scripts": {
     "build": "node scripts/check.mjs",
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
-    "pages": "node scripts/new-site-pages.mjs",
-    "check:framer": "node scripts/check-framer.mjs"
+    "pages": "node scripts/new-site-pages.mjs"
   }
 }
