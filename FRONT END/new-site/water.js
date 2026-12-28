@@ -13,6 +13,14 @@
 (() => {
   const host = document.querySelector('.work__media');
   if (!host) return;
+  // Nothing is set up until Work is within two screens: the pictures and the shader cost about 700KB and a long task,
+  // which the home page used to pay on load for a scene far below the fold. A card picked before then is remembered.
+  let early = null;
+  window.mgWater = { show(i) { early = i; }, melt() {}, brand() {} };
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); setup(); } }, { rootMargin: '200% 0px' });
+  near.observe(host.closest('section') || host);
+
+  function setup() {
   const imgs = [...host.querySelectorAll('img')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.createElement('canvas');
@@ -193,10 +201,12 @@ void main() {
     canvas.width = Math.max(1, Math.round(host.offsetWidth * dpr)); canvas.height = Math.max(1, Math.round(host.offsetHeight * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  let lastNow = 0;
+  let lastNow = 0, ready = false;
+  // The card is hidden until the zoom scene starts (app.js), so there is nothing to draw before that.
+  const active = () => liquid > 0 || melt > 0 || logo > 0;
   function draw(now) {
     if (!running) return;
-    render(now);
+    if (active()) render(now);
     requestAnimationFrame(draw);
   }
   function render(now) {
@@ -237,6 +247,7 @@ void main() {
     host.classList.add('has-gl');
     resize();
     buildMask();
+    ready = true;
     // Resizing clears the canvas, so draw again straight away (no blank card for a frame).
     // Resize: on a phone the address bar sliding in and out fires "resize" all through a scroll (height only). Rebuilding on
     // each one cleared the canvas (a flash) and re-uploaded the mask textures (a stall), so only real changes get through:
@@ -269,11 +280,17 @@ void main() {
 
   window.mgWater = {
     show(i, instant) {
-      if (instant) { load(i).then(() => { from = to = i; mix = 1; wave = 0; }); return; }
+      if (instant) {
+        // Drawn at once, before the card is first painted: the loop has been idle, so the canvas is empty or old.
+        load(i).then(() => { from = to = i; mix = 1; wave = 0; if (ready) render(performance.now()); });
+        return;
+      }
       if (i === to) return;
       load(i).then(() => { if (mix < 1) from = to; to = i; mix = 0; transStart = performance.now(); });
     },
     melt(k, l) { melt = k; liquid = l; },
     brand(k, d = 0, f = 0) { logo = k; done = d; flat = f; },
   };
+  if (early !== null) window.mgWater.show(early, true);
+  }
 })();
