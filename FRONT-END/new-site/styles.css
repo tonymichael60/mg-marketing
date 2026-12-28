@@ -25,7 +25,8 @@
   /* Right edge of the header and hero (Let's chat, the glass MG, Our services). */
   --pad-r: var(--pad);
 }
-body[data-fg="dark"] {
+/* Dark text over pale scenes: only the header and the index change. Set on <body>, every element was restyled at the switch. */
+body[data-fg="dark"] :is(.top, .index) {
   --fg: #0a1240;
   --muted: rgba(10, 18, 64, 0.62);
   --line: rgba(10, 18, 64, 0.16);
@@ -46,7 +47,7 @@ body {
 }
 /* Light/dark text fades only where it can be seen changing. On <body> the colour inherits, so the fade restyled the
    whole page every frame, just as Work hands over to Clients. */
-.top, .index, .contact { transition: color 0.6s var(--ease); }
+.top, .index { color: var(--fg); transition: color 0.6s var(--ease); }
 a { color: inherit; }
 i, em { font-family: var(--serif); font-style: normal; font-weight: 400; letter-spacing: -0.02em; }
 /* Type model, taken from the first page: sentences (paragraphs) in Manrope; headings, their accent words, labels,
@@ -449,6 +450,10 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 .logo-track li:hover img { opacity: 1; transform: scale(1.08); }
 @keyframes logos-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes logos-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+/* Off screen, these keep dozens of layers alive that the phone still has to manage on every frame. */
+.sec.is-asleep :is(.services__pin, .crew) { visibility: hidden; }
+/* Phones: the light inside each logo tile stays still (it gave every tile layers of its own), and the 3.5% film grain is off. */
+@media (max-width: 760px) { .logo-track li::before { animation: none; } .grain { display: none; } }
 /* Phones: two sets of six logos already cover the screen and loop; the other two were 36 more animated tiles. */
 @media (max-width: 760px) { .logo-track { --n: 6 !important; } .logo-track li:nth-child(n + 13) { display: none; } }
 @media (max-width: 760px) { .logo-track li { width: 132px; height: 72px; margin-right: 12px; } .logo-rows { gap: 0; } .clients { padding: 100px 0; } }
@@ -474,7 +479,7 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 .faq details p { max-width: 56ch; padding-top: 14px; font-size: 17px; line-height: 1.6; color: var(--muted); }
 
 /* 10. Contact */
-.contact { --fg: #00172D; --muted: rgba(0, 23, 45, 0.66); --line: rgba(0, 23, 45, 0.16); color: #00172D; min-height: 100vh; display: flex; flex-direction: column;
+.contact { --accent: #1422e3; --fg: #00172D; --muted: rgba(0, 23, 45, 0.66); --line: rgba(0, 23, 45, 0.16); color: #00172D; min-height: 100vh; display: flex; flex-direction: column;
   padding: max(120px, 16vh) var(--pad) 28px calc(var(--pad) + 120px); overflow: hidden; }
 .contact__tag { margin: 0 0 3vh; font-family: var(--sans); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #0052A2; }
 .contact__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px 60px; flex-wrap: wrap; }

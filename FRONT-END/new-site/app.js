@@ -174,7 +174,9 @@
     nav.addEventListener('pointerenter', () => { if (peek) clearTimeout(peekTimer); });
     nav.addEventListener('pointerleave', () => { if (peek) close(); });
     nav.addEventListener('focusout', (e) => { if (peek && !nav.contains(e.relatedTarget)) close(); });
-    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    // The bar only shows on wide screens. Checked once per frame: reading scrollY in the event forced an extra layout.
+    const wide = matchMedia('(min-width: 1181px)');
+    addEventListener('scroll', () => { if (wide.matches) requestAnimationFrame(onScroll); }, { passive: true }); onScroll();
   }
   const indexList = $('.index ol');
   indexList.innerHTML = sections.map((s, i) => `<li>${i + 1}<span>${s.dataset.label}</span></li>`).join('');
@@ -268,17 +270,22 @@
     workPick = null;
   }
   const wbPale = $('.wb-pale');
-  let mediaShift = [0, 0];
+  // Where the zooming card sits before it moves: measured once per scene, as its screen is pinned until the scene is over.
+  let mediaShift = [0, 0], mediaAt = null;
+  addEventListener('resize', () => { mediaAt = null; });
   function brandFrame() {
     if (!work) return false;
-    const vw = innerWidth, vh = stageH, r = secRect(work), len = BRAND_VH * vh;
+    const vw = sizedW, vh = stageH, r = secRect(work), len = BRAND_VH * vh;
     const b = clamp((-r.top - (r.bottom - r.top - vh - len)) / len, 0, 1) * BRAND_END;
     const zoomOn = seg(b, 0, 0.47) > 0;
-    if (zoomOn && !workPick) { mediaShift = [0, 0]; workMedia.style.transform = ''; workPick = pickWorkCard(); }
+    if (zoomOn && !workPick) { mediaShift = [0, 0]; workMedia.style.transform = ''; workPick = pickWorkCard(); mediaAt = null; }
     else if (!zoomOn && workPick) dropWorkCard();
     // The card's untransformed centre: its on-screen centre less the shift applied last frame.
-    const m = workMedia.getBoundingClientRect(), w = workMedia.offsetWidth, h = workMedia.offsetHeight;
-    const cx = m.left + m.width / 2 - mediaShift[0], cy = m.top + m.height / 2 - mediaShift[1];
+    if (!mediaAt) {
+      const m = workMedia.getBoundingClientRect();
+      mediaAt = { w: workMedia.offsetWidth, h: workMedia.offsetHeight, cx: m.left + m.width / 2 - mediaShift[0], cy: m.top + m.height / 2 - mediaShift[1] };
+    }
+    const { w, h, cx, cy } = mediaAt;
     const z = smooth(seg(b, 0, 0.47)), s = 1 + (Math.max(vw / w, vh / h) * 1.04 - 1) * z;
     mediaShift = [(vw / 2 - cx) * z, (vh / 2 - cy) * z];
     workMedia.style.transform = z ? `translate(${mediaShift[0].toFixed(1)}px, ${mediaShift[1].toFixed(1)}px) scale(${s.toFixed(4)})` : '';
@@ -331,7 +338,7 @@
 
   /* Looping animations (logo rows, tickers, the crew) run only in sections on or near the screen: a browser keeps
      working on the ones out of view, which kept a phone busy even while the page was just sitting there. */
-  const awake = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-asleep', !e.isIntersecting)), { rootMargin: '25% 0px' });
+  const awake = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-asleep', !e.isIntersecting)), { rootMargin: '60% 0px' });
   // Clients on Home is pinned under the end of Work, so frame() wakes it instead.
   sections.forEach(s => { if (!s.matches('.work + .clients')) awake.observe(s); });
 
@@ -373,8 +380,11 @@
   const stage = workPin || svcPin;
   let stageH = stage?.offsetHeight || innerHeight;
   // Where a section starts and ends as seen by the reader. Work and Clients overlap by a pinned screen (styles.css).
+  // frame() measures all sections once, before it changes anything, and works from that.
+  let boxes = null;
+  const box = sec => boxes?.get(sec) || sec.getBoundingClientRect();
   const secRect = sec => {
-    const r = sec.getBoundingClientRect();
+    const r = box(sec);
     return { top: r.top + (clientsInner && sec.contains(clientsInner) ? stageH : 0), bottom: r.bottom - (sec === work ? stageH : 0) };
   };
   const secTop = sec => secRect(sec).top + scrollY;
@@ -457,7 +467,7 @@
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     smoothTo((smoothTarget ?? scrollY) + dy);
   }, { passive: false });
-  let svcHalf = null, svcRooms = [], svcRoomMax = 0, svcTail = 0;
+  let svcSeen, svcHalf = null, svcRooms = [], svcRoomMax = 0, svcTail = 0;
   let sizedW = innerWidth;
   addEventListener('resize', () => {
     const h = stage?.offsetHeight || innerHeight;
@@ -471,6 +481,7 @@
   function frame() {
     ticking = false;
     let again = false;
+    boxes = new Map(sections.map(s => [s, s.getBoundingClientRect()]));
 
     // Page progress: the line beside the index fills from top to bottom as the page is read, full at the end.
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
@@ -484,23 +495,25 @@
     for (const el of $$('[data-reveal]:not(.is-in)')) if (el.getBoundingClientRect().top < innerHeight * 0.88) el.classList.add('is-in');
 
 
-  // Services
-  if (svc) {
+  // Services: only while it is near the screen, plus one last pass on the way out.
+  const svcBox = svc && box(svc), svcNear = svc && svcBox.top < stageH * 1.5 && svcBox.bottom > -stageH * 0.5;
+  if (svc && (svcNear || svcSeen !== false)) {
+      svcSeen = svcNear;
       // Services: the list slides up; names that have passed fade out quickly above, the centred discipline is full strength and lit in the index, whose rail and counter follow.
       // Services track the scroll closely (light smoothing only), so the list never trails behind the page.
       // svcTail: how far Work overlaps the end of Services (its negative top margin); the list reaches its last
       // name that much earlier, so Work rises into the empty space under it instead of over the names.
       if (!svcHalf) svcTail = work ? Math.max(0, -parseFloat(getComputedStyle(work).marginTop) || 0) : 0;
-      const svcSpan = svc.offsetHeight - stageH - svcTail;
-      const svcP = svcSpan > 0 ? clamp(-svc.getBoundingClientRect().top / svcSpan, 0, 1) : 0;
+      const svcSpan = svcBox.height - stageH - svcTail;
+      const svcP = svcSpan > 0 ? clamp(-svcBox.top / svcSpan, 0, 1) : 0;
       // Phones: each service holds in place and changes quickly to the next. Moving evenly, half the scroll was spent
       // between two services with no description showing.
-      const phone = innerWidth <= 760, tall = phone && stageH > 700, at = svcP * (svcItems.length - 1), whole = Math.floor(at);
+      const phone = sizedW <= 760, tall = phone && stageH > 700, at = svcP * (svcItems.length - 1), whole = Math.floor(at);
       again = (phone ? ease('svc', whole + smooth(seg(at - whole, 0.25, 0.75)), 0.25) : ease('svc', at, 1)) || again;
       if (svcNote) svcNote.style.opacity = String(clamp((1 - svcP) * 8, 0, 1));
       // As Latest work rises over it, the Services stage fades and lifts away, so its heading never shows through
       // behind the cards (Work overlaps the end of Services).
-      const wIn = work ? smooth(seg(1 - work.getBoundingClientRect().top / stageH, tall ? 0.35 : 0.1, tall ? 0.8 : 0.55)) : 0;
+      const wIn = work ? smooth(seg(1 - box(work).top / stageH, tall ? 0.35 : 0.1, tall ? 0.8 : 0.55)) : 0;
       svcPin.style.opacity = wIn ? (1 - wIn).toFixed(3) : '';
       svcPin.style.translate = wIn ? `0 ${(-60 * wIn).toFixed(1)}px` : '';
       // Item heights are measured once (and again after a resize), never while the items are being moved.
@@ -512,7 +525,7 @@
         const stage = svcItems[0].parentElement.parentElement;
         stage.style.setProperty('--svc-x', `${Math.max(0, (stage.clientWidth - Math.max(...svcItems.map(li => li.offsetWidth))) / 2).toFixed(0)}px`);
       }
-      const step = innerWidth < 760 ? 52 : Math.min(120, innerWidth * 0.075);
+      const step = sizedW < 760 ? 52 : Math.min(120, sizedW * 0.075);
       let svcActive = 0;
       const lo = Math.floor(eased.svc), hi = Math.min(lo + 1, svcItems.length - 1);
       const svcRoom = phone ? svcRooms[lo] + (svcRooms[hi] - svcRooms[lo]) * (eased.svc - lo) : svcRoomMax;
@@ -580,6 +593,7 @@
     if (want && body.dataset.fg !== want) body.dataset.fg = want;
 
 
+    boxes = null;
     if (again) request();
   }
   let ticking = false;

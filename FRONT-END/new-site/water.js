@@ -204,14 +204,17 @@ void main() {
   // Pixels the water canvas may have. Phones get about a third of the desktop budget: the shader runs per pixel, and a
   // full-size canvas on a phone GPU is what made the reveal stutter.
   const BUDGET = (matchMedia('(pointer: coarse)').matches || innerWidth < 760) ? 0.55e6 : 1.6e6;
+  // Measured here and kept: reading sizes in the draw loop made the browser lay out the page on every frame.
+  let hostW = 1, hostH = 1, screenH = 1, screenW = 1;
   function resize() {
     // Layout size, not the on-screen one: the box is scaled up to fill the screen at the end of Work, so the canvas
     // is sized once for that zoom (within a pixel budget) and never resized while zooming: resizing mid-zoom
     // stalled for 100-200ms and cleared the canvas.
-    const w = Math.max(1, host.offsetWidth), h = Math.max(1, host.offsetHeight);
-    const fill = Math.max(innerWidth / w, stageH() / h) * 1.04;
+    const w = hostW = Math.max(1, host.offsetWidth), h = hostH = Math.max(1, host.offsetHeight);
+    screenW = innerWidth; screenH = stageH();
+    const fill = Math.max(screenW / w, screenH / h) * 1.04;
     const dpr = Math.min(Math.max(Math.min(2, devicePixelRatio || 1), fill), Math.sqrt(BUDGET / (w * h)));
-    canvas.width = Math.max(1, Math.round(host.offsetWidth * dpr)); canvas.height = Math.max(1, Math.round(host.offsetHeight * dpr));
+    canvas.width = Math.max(1, Math.round(w * dpr)); canvas.height = Math.max(1, Math.round(h * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   let lastNow = 0, ready = false;
@@ -238,8 +241,8 @@ void main() {
     gl.uniform1f(u.uLogo, logo); gl.uniform1f(u.uDone, done); gl.uniform1f(u.uFlat, flat);
     // Size of the fully zoomed card against the screen (its zoom covers the screen with 4% to spare); while it
     // is still growing the mark grows with it.
-    const hw = host.offsetWidth || 1, hh = host.offsetHeight || 1, sh = stageH(), cover = Math.max(innerWidth / hw, sh / hh) * 1.04;
-    gl.uniform2f(u.uScreen, hw * cover / innerWidth, hh * cover / sh);
+    const cover = Math.max(screenW / hostW, screenH / hostH) * 1.04;
+    gl.uniform2f(u.uScreen, hostW * cover / screenW, hostH * cover / screenH);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, maskTex[0]);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, maskTex[1]);
     // Bind "from" to unit 0 and "to" to unit 1; the shader shows A where the edge has not yet passed.
