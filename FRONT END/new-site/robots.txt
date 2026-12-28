@@ -12,4 +12,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://mgmarketing123.netlify.app/sitemap.xml
+Sitemap: https://mediagroots.com/sitemap.xml
