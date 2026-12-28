@@ -391,7 +391,7 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 @media (prefers-reduced-motion: reduce) { .work__track { animation: none; } .work__row { overflow-x: auto; } }
 .work__media { will-change: transform; }
 .work__gl { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 16px; }
-.work__media.has-gl img { visibility: hidden; }
+.work__media.is-drawn img { visibility: hidden; }
 /* After the last project (the final 220vh of the section): the card zooms up and melts to pale, the MG mark pops
    out and rises away, then the closing line. Driven by app.js. */
 .work__pin { overflow: clip; }

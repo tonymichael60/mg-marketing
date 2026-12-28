@@ -253,7 +253,10 @@ void main() {
     gl.uniform1f(u.uWave, reduce ? 0 : wave);
     gl.uniform1f(u.uStir, reduce ? 0 : stir);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // The plain picture and the pale layer give way only now that there is something drawn, so nothing flashes between.
+    if (!drawn && active() && textures[from] && textures[to]) { drawn = true; host.classList.add('is-drawn'); dispatchEvent(new Event('scroll')); }
   }
+  let drawn = false;
 
   // First picture, mask and the other pictures each get their own idle moment: together they held a phone for about 150ms.
   load(0).then(() => idle(() => {
@@ -262,7 +265,7 @@ void main() {
     resize();
     buildMask();
     ready = true;
-    dispatchEvent(new Event('scroll'));   // app.js redraws its scene now that the water can take over from the pale layer
+    dispatchEvent(new Event('scroll'));   // app.js sends the scene's current state, so drawing can start
     // Resizing clears the canvas, so draw again straight away (no blank card for a frame).
     // Resize: on a phone the address bar sliding in and out fires "resize" all through a scroll (height only). Rebuilding on
     // each one cleared the canvas (a flash) and re-uploaded the mask textures (a stall), so only real changes get through:

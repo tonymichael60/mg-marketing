@@ -292,7 +292,7 @@
     // The MG mark is revealed by the water (water.js): its outline appears over the picture as the melt starts and
     // the flood fills it in blue; it holds on the pale water, then fades as the closing line pops up. Without
     // WebGL the pale page layer and the line show on their own.
-    const gl = workMedia.classList.contains('has-gl');
+    const gl = workMedia.classList.contains('is-drawn');
     // The outline fades out smoothly as the flood completes the mark; then the glow eases into the final flat
     // brand-blue mark with its soft shadow, which holds.
     const leave = clamp(1 - r.bottom / vh, 0, 1), fade = 1 - smooth(seg(leave, 0.05, 0.75));
