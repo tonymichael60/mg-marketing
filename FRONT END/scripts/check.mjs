@@ -1,13 +1,13 @@
 // Checks the site's pages without a browser: every local file and in-page anchor they point at exists, each page has its
 // title, description, canonical link and one <h1>, and the ?v= on scripts and styles matches the file's contents.
-//   node scripts/check.mjs [folder]     folder: new-site (default) or dist
+//   npm run check     (also the build command: a deploy stops here if something is wrong)
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fileVersion} from './file-version.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const name = process.argv[2] || 'new-site', dir = path.join(root, name);
+const name = 'new-site', dir = path.join(root, name);
 const problems = [], pages = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
 const isLocal = u => u && !/^([a-z]+:|\/\/|#|%23)/i.test(u); // %23 is a # inside an inline SVG
 const exists = u => fs.existsSync(path.join(dir, decodeURIComponent(u.split(/[?#]/)[0])));

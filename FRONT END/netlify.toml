@@ -1,4 +1,4 @@
 # Response headers are in new-site/_headers, which Cloudflare Pages reads too.
 [build]
-  publish = "dist"
+  publish = "new-site"
   command = "npm run build"
