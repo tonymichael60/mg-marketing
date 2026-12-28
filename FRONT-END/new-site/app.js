@@ -447,7 +447,7 @@
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     smoothTo((smoothTarget ?? scrollY) + dy);
   }, { passive: false });
-  let svcHalf = null, svcRoom = 0, svcTail = 0;
+  let svcHalf = null, svcRooms = [], svcRoomMax = 0, svcTail = 0;
   addEventListener('resize', () => { svcHalf = null; });
   const eased = { svc: 0 };
   const ease = (key, target, k = 0.14) => { eased[key] = reduce ? target : eased[key] + (target - eased[key]) * k; if (Math.abs(target - eased[key]) < 0.001) eased[key] = target; return eased[key] !== target; };
@@ -478,23 +478,31 @@
       if (!svcHalf) svcTail = work ? Math.max(0, -parseFloat(getComputedStyle(work).marginTop) || 0) : 0;
       const svcSpan = svc.offsetHeight - innerHeight - svcTail;
       const svcP = svcSpan > 0 ? clamp(-svc.getBoundingClientRect().top / svcSpan, 0, 1) : 0;
-      again = ease('svc', svcP * (svcItems.length - 1), 1) || again;
+      // Phones: each service holds in place and changes quickly to the next. Moving evenly, half the scroll was spent
+      // between two services with no description showing.
+      const phone = innerWidth <= 760, tall = phone && innerHeight > 700, at = svcP * (svcItems.length - 1), whole = Math.floor(at);
+      again = (phone ? ease('svc', whole + smooth(seg(at - whole, 0.25, 0.75)), 0.25) : ease('svc', at, 1)) || again;
       if (svcNote) svcNote.style.opacity = String(clamp((1 - svcP) * 8, 0, 1));
       // As Latest work rises over it, the Services stage fades and lifts away, so its heading never shows through
       // behind the cards (Work overlaps the end of Services).
-      const wIn = work ? smooth(seg(1 - work.getBoundingClientRect().top / innerHeight, 0.1, 0.55)) : 0;
+      const wIn = work ? smooth(seg(1 - work.getBoundingClientRect().top / innerHeight, tall ? 0.35 : 0.1, tall ? 0.8 : 0.55)) : 0;
       svcPin.style.opacity = wIn ? (1 - wIn).toFixed(3) : '';
       svcPin.style.translate = wIn ? `0 ${(-60 * wIn).toFixed(1)}px` : '';
       // Item heights are measured once (and again after a resize), never while the items are being moved.
-      // svcRoom: the space opened under the centred name for its description (tallest description plus a gap).
+      // svcRooms: the space opened under a centred name for its description (its height plus a gap). Phones use each
+      // service's own; wider screens use the tallest for all.
       if (!svcHalf) {
-        svcHalf = svcItems.map(li => li.offsetHeight / 2); svcRoom = svcDescs.length ? Math.max(...svcDescs.map(el => el.offsetHeight)) + 40 : 0;
+        svcHalf = svcItems.map(li => li.offsetHeight / 2); svcRooms = svcItems.map((li, i) => (svcDescs[i] ? svcDescs[i].offsetHeight + 40 : 0)); svcRoomMax = Math.max(...svcRooms);
         // Centre the list across the stage: the widest name sits in the middle, the others share its left edge.
         const stage = svcItems[0].parentElement.parentElement;
         stage.style.setProperty('--svc-x', `${Math.max(0, (stage.clientWidth - Math.max(...svcItems.map(li => li.offsetWidth))) / 2).toFixed(0)}px`);
       }
       const step = innerWidth < 760 ? 52 : Math.min(120, innerWidth * 0.075);
       let svcActive = 0;
+      const lo = Math.floor(eased.svc), hi = Math.min(lo + 1, svcItems.length - 1);
+      const svcRoom = phone ? svcRooms[lo] + (svcRooms[hi] - svcRooms[lo]) * (eased.svc - lo) : svcRoomMax;
+      // Phones: with no names above it yet, the first service sits higher, under the counter.
+      const lift = phone ? -clamp((innerHeight - 560) * 0.25, 0, 70) * (1.35 - clamp(eased.svc, 0, 1)) : 0;
       // Roll: the names sit on a drum turning about a horizontal axis. The centred name faces the screen; the
       // others curve back and tilt away above and below it, like type printed on a rolling cylinder.
       const ROLL = 0.42, radius = step / Math.sin(ROLL);
@@ -502,7 +510,7 @@
         const d = i - eased.svc, a = Math.abs(d), th = clamp(d * ROLL, -1.45, 1.45);
         // Names below the centre move down by up to svcRoom (the description's space); the whole group rises by
         // half of it to stay centred.
-        const y = radius * Math.sin(th) + svcRoom * clamp(d, 0, 1) - svcRoom / 2, z = radius * (Math.cos(th) - 1);
+        const y = radius * Math.sin(th) + svcRoom * clamp(d, 0, 1) - svcRoom / 2 + lift, z = radius * (Math.cos(th) - 1);
         li.style.transform = `translate3d(0, ${(y - svcHalf[i]).toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${(-th * 57.2958).toFixed(2)}deg)`;
         const desc = svcDescs[i];
         if (desc) {

@@ -586,6 +586,10 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
   .svc-index ol { display: none; } .svc-index__foot { margin-top: 0; border-top: 0; }
   .services { --svc-at: 50%; } .services__pin { align-items: center; } .services__stage { align-self: auto; } .svc-index { margin-top: 0; }
   .services__list { height: auto; }
+  /* Less empty scrolling: a shorter Services, Work rising into the space under the last service, and FAQ closer to the logos. */
+  .services { height: 280vh; }
+  .services + .work { margin-top: -52vh; }
+  .clients + .faq { margin-top: -100px; }
   .services__list li { font-size: 34px; }
   .svc-desc p { font-size: 14px; }
   .work__all { font-size: 15px; }
