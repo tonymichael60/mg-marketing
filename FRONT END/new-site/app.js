@@ -125,7 +125,8 @@
         left.style.scale = '0.7'; left.offsetWidth;
         // The two hover pieces wait, hidden, at their resting spots (placed without a transition, so they never slide).
         for (const [el, x] of [[on, mid], [right, nav.clientWidth]]) { el.style.transition = 'none'; place(el, x, 0); el.offsetWidth; el.style.transition = ''; }
-        const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
+        // The hero needs only its glass logo (the fonts are in by now), not every picture on the page.
+        const loaded = $('.hero__glass img')?.decode().catch(() => {}) ?? Promise.resolve();
         const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         // 1. The bubble pops up with the lockup inside. The hold is counted from the first painted frames: a busy page
         //    (the water canvas starting up) can stall frames, and the lockup must still be seen for its full time.
@@ -135,7 +136,7 @@
           lock.classList.add('is-on');
           frames().then(() => setTimeout(() => Promise.race([loaded, new Promise(r => setTimeout(r, 2400))]).then(spread), 1500));
         }, 250);
-        // 2. Once the page has loaded, the lockup fades and the bubble spreads into the whole panel while the hero bursts
+        // 2. Once the hero's logo is ready, the lockup fades and the bubble spreads into the whole panel while the hero bursts
         //    open; every button fades in as the glass reaches it.
         function spread() {
           lock.classList.remove('is-on');

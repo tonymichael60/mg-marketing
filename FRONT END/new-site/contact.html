@@ -24,18 +24,21 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <!-- Opening sequence (desktop, home page only): the header bubble forms and spreads and the hero bursts out with it
        (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
-       is a safety net so the page can never stay hidden. -->
+       is a safety net so the page can never stay hidden. Either opening plays once per visit (seen, kept for the browser tab). -->
   <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
-    if (home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); }
+    var seen = false, mark = function () { try { sessionStorage.setItem('mg-opened', '1'); } catch (e) {} };
+    try { seen = sessionStorage.getItem('mg-opened') === '1'; } catch (e) {}
+    if (!seen && home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { mark(); h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); }
     /* Loading screen for phones and tablets (not desktop, which has the header bubble opening instead): the glass MG mark
-       on a dark screen until the page, its fonts and a short minimum have all passed, then it fades away and the page's own
+       on a dark screen until the fonts, the mark itself and a short minimum have all passed (not every picture), then it fades away and the page's own
        entrance plays. See html.m-load in styles.css. Always cleared after 5s. */
-    if (innerWidth <= 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      h.classList.add('m-load'); var t0 = Date.now(), over = false;
+    if (!seen && innerWidth <= 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mark(); h.classList.add('m-load'); var t0 = Date.now(), over = false;
       var done = function () { if (over) return; over = true; h.classList.add('m-out'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 700); };
-      var ready = function () { setTimeout(done, Math.max(0, 1600 - (Date.now() - t0))); };
-      var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(ready, ready); };
-      if (document.readyState === 'complete') go(); else addEventListener('load', go);
+      var ready = function () { setTimeout(done, Math.max(0, 1000 - (Date.now() - t0))); };
+      var logo = new Image(); logo.src = 'assets/mg-glass.webp';
+      var go = function () { Promise.all([document.fonts.load('700 1em Urbanist'), document.fonts.load('400 1em Manrope'), logo.decode()]).then(ready, ready); };
+      addEventListener('DOMContentLoaded', go);
       setTimeout(done, 5000);
     } })();</script>
   <link rel="stylesheet" href="styles.css?v=bd942ddac6">
@@ -107,7 +110,7 @@
 
 
   <script src="water.js?v=badc66d6e2" defer></script>
-  <script src="app.js?v=cbf69df0a6" defer></script>
+  <script src="app.js?v=94c28552c0" defer></script>
   <script src="crew.js?v=4cba92b375" defer></script>
 </body>
 </html>
