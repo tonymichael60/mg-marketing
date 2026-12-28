@@ -619,7 +619,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 /* Touch: every control gets a 44px-tall hit area (the look is unchanged; the area grows around it). */
 @media (pointer: coarse) {
   .top__menu, .top__chat, .top__logo { min-height: 44px; }
-  .top__chat { display: inline-flex; align-items: center; }
+  @media (min-width: 761px) { .top__chat { display: inline-flex; align-items: center; } }
   .top__menu, .top__chat, .work__all, .contact__details a, .contact__social a, .index__top { position: relative; }
   .top__menu::after, .top__chat::after, .work__all::after, .contact__details a::after, .contact__social a::after { content: ""; position: absolute; inset: -14px -8px; }
   .faq summary { padding: 14px 0; margin: -14px 0; }
