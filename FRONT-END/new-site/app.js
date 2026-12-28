@@ -180,6 +180,7 @@
   indexList.innerHTML = sections.map((s, i) => `<li>${i + 1}<span>${s.dataset.label}</span></li>`).join('');
   const indexFill = $('.index__bar i');
   const indexItems = $$('li', indexList);
+  const aura = $('.aura');
   let activeSection = -1;
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   // keepBg: a glide is blending the background itself.
@@ -192,7 +193,7 @@
     $('.index__top').tabIndex = s.id === 'contact' ? 0 : -1;
     if (!keepBg) document.documentElement.style.backgroundColor = s.dataset.bg;
     const [a1, a2, a3] = s.dataset.aura.split(',');
-    body.style.setProperty('--a1', a1); body.style.setProperty('--a2', a2); body.style.setProperty('--a3', a3);
+    aura.style.setProperty('--a1', a1); aura.style.setProperty('--a2', a2); aura.style.setProperty('--a3', a3);
     indexItems.forEach((li, j) => li.classList.toggle('is-on', j === i));
   }
 
