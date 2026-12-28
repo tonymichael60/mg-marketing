@@ -5,22 +5,31 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Access-Control-Allow-Origin = "*"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
+# Scripts and styles are linked with ?v=<hash of the file> (npm run pages), so browsers can keep them for a year.
 [[headers]]
-  for = "/*.mjs"
-  [headers.values]
-    Content-Type = "text/javascript; charset=utf-8"
-
-[[headers]]
-  for = "/mirror/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-    Access-Control-Allow-Origin = "*"
-
-# Cache-busted asset URLs from the build (/m/<hash>/...) are rewritten to /mirror/ by dist/_redirects.
-[[headers]]
-  for = "/m/*"
+  for = "/styles.css"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-    Access-Control-Allow-Origin = "*"
+[[headers]]
+  for = "/app.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/water.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/crew.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Pictures and fonts keep their names when replaced: kept for a day, then refreshed in the background for a week.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
