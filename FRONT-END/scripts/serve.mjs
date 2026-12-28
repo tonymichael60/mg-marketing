@@ -11,7 +11,9 @@ const server = http.createServer((req,res) => {
   let file = path.resolve(root, '.' + pathname);
   if (file !== root && !file.startsWith(root + path.sep)) {res.writeHead(403).end();return;}
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file,'index.html');
-  if (!fs.existsSync(file)) {res.writeHead(404).end('Not found');return;}
+  // Like the host: /about serves about.html, and an unknown address gets the 404 page.
+  if (!fs.existsSync(file) && fs.existsSync(`${file}.html`)) file += '.html';
+  if (!fs.existsSync(file)) {file = path.join(root,'404.html');res.statusCode = 404;}
   res.setHeader('Content-Type',types[path.extname(file)] || 'application/octet-stream');
   res.setHeader('Access-Control-Allow-Origin','*');
   fs.createReadStream(file).pipe(res);

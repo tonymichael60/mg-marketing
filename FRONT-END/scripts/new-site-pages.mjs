@@ -34,17 +34,17 @@ const SERVICES = [
 const PAGES = {
   index:    {path: '',               name: 'Home',     title: 'Digital Marketing Agency in Kochi, Kerala | MediaGroots',
              desc: 'Digital marketing agency in Kerala for brands in India, UAE, UK and Canada: SEO, Google Ads, Meta Ads, AI automation, website and app development.'},
-  about:    {path: 'about.html',     name: 'About',    title: 'About MediaGroots | Growth Marketing Studio, Kerala',
+  about:    {path: 'about',     name: 'About',    title: 'About MediaGroots | Growth Marketing Studio, Kerala',
              desc: 'MediaGroots plants strategy, grows content and scales campaigns. A digital marketing and growth studio in Thodupuzha, Kerala, working across India and abroad.'},
-  services: {path: 'services.html',  name: 'Services', title: 'SEO, Google Ads, Meta Ads & AI Automation | MediaGroots',
+  services: {path: 'services',  name: 'Services', title: 'SEO, Google Ads, Meta Ads & AI Automation | MediaGroots',
              desc: 'SEO, Google Ads, Meta Ads, Conversion API tracking, AI automation, website development and app development from one team in Kerala.'},
-  work:     {path: 'work.html',      name: 'Work',     title: 'Website & Campaign Portfolio | MediaGroots',
+  work:     {path: 'work',      name: 'Work',     title: 'Website & Campaign Portfolio | MediaGroots',
              desc: 'Recent websites, landing pages and web apps built by MediaGroots, including Mindly, Railroad.ai, Hydraoo, Grand Regatta, Jesko Jets and PACE.'},
-  clients:  {path: 'clients.html',   name: 'Clients',  title: 'Trusted by 100+ Brands | MediaGroots Marketing',
+  clients:  {path: 'clients',   name: 'Clients',  title: 'Trusted by 100+ Brands | MediaGroots Marketing',
              desc: 'From family businesses to fast-growing academies, 100+ brands trust MediaGroots with their digital marketing, websites and automation.'},
-  faq:      {path: 'faq.html',       name: 'FAQ',      title: 'Digital Marketing FAQ: Costs, SEO, Tracking | MediaGroots',
+  faq:      {path: 'faq',       name: 'FAQ',      title: 'Digital Marketing FAQ: Costs, SEO, Tracking | MediaGroots',
              desc: 'Answers on Google Ads and Meta Ads costs, Conversion API, SEO timelines, websites, apps and where MediaGroots works: Kochi, Dubai, the UK and Canada.'},
-  contact:  {path: 'contact.html',   name: 'Contact',  title: 'Contact MediaGroots | Marketing Agency in Kochi & Kerala',
+  contact:  {path: 'contact',   name: 'Contact',  title: 'Contact MediaGroots | Marketing Agency in Kochi & Kerala',
              desc: 'Start a project with MediaGroots. Call {phone} or send an email. Thodupuzha, Kerala; serving India, UAE, UK and Canada.'},
 };
 const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -127,13 +127,32 @@ for (const page of pages) {
   // One <h1> per page: the page's own heading (the home page has it in the hero).
   if (page.key === 'services') html = replaceOnce(html, '<p class="services__note">Ten disciplines. One plan. One team.</p>', '<h1 class="services__note">Ten disciplines. One plan. One team.</h1>');
   else if (page.key !== 'about') html = html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/, '<h1$1>$2</h1>');
-  html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="index.html"');
-  html = replaceOnce(html, '<a href="index.html" aria-current="page">Home</a>', '<a href="index.html">Home</a>');
-  html = replaceOnce(html, `<a href="${page.file}">`, `<a href="${page.file}">`) // must exist
-    .replaceAll(`<a href="${page.file}">`, `<a href="${page.file}" aria-current="page">`); // menu and header bar
-  if (!page.ids.includes('work')) html = html.replaceAll('href="#work"', 'href="work.html"');
+  html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="/"');
+  html = replaceOnce(html, '<a href="/" aria-current="page">Home</a>', '<a href="/">Home</a>');
+  html = replaceOnce(html, `<a href="/${page.key}">`, `<a href="/${page.key}">`) // must exist
+    .replaceAll(`<a href="/${page.key}">`, `<a href="/${page.key}" aria-current="page">`); // menu and header bar
+  if (!page.ids.includes('work')) html = html.replaceAll('href="#work"', 'href="/work"');
   html = replaceOnce(html, '<html lang="en">', '<html lang="en">\n<!-- Generated from index.html by scripts/new-site-pages.mjs: edit index.html and re-run it, not this file. -->');
   fs.writeFileSync(path.join(dir, page.file), html);
+}
+
+// 404.html: the shell with a short message. It can be served at any address, so its own files are linked from the root.
+{
+  const message = `    <section class="sec clients" id="not-found" data-label="Not found" data-bg="#00264D" data-fg="light" data-aura="#0052A2,#000B18,#4d8fd6">
+      <div class="clients__head">
+        <p class="clients__tag">( 404 )</p>
+        <h1 class="clients__title">Page not found</h1>
+        <p class="clients__note">This page has moved or never existed.</p>
+        <p class="clients__note"><a class="btn btn--solid" href="/">Back to the home page</a></p>
+      </div>
+    </section>`;
+  let html = `${before}  <main>\n${message}\n\n${section('contact')}\n${after}`
+    .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, '<title>Page not found | MediaGroots</title>\n  <meta name="robots" content="noindex">');
+  html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="/"');
+  html = replaceOnce(html, '<a href="/" aria-current="page">Home</a>', '<a href="/">Home</a>')
+    .replace(/((?:href|src)="|logo\.src = ')(?=assets\/|[\w-]+\.(?:js|css)\?)/g, '$1/');
+  html = replaceOnce(html, '<html lang="en">', '<html lang="en">\n<!-- Generated from index.html by scripts/new-site-pages.mjs: edit that script, not this file. -->');
+  fs.writeFileSync(path.join(dir, '404.html'), html);
 }
 
 // robots.txt, sitemap.xml, llms.txt
@@ -141,4 +160,4 @@ const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(dir, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.entries(PAGES).map(([k, p]) => `  <url><loc>${p.path ? abs(p.path) : SITE + '/'}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>${k === 'index' ? '1.0' : k === 'services' || k === 'contact' ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(dir, 'llms.txt'), `# MediaGroots\n\n> Digital marketing and growth studio based in Thodupuzha, Kerala, India. We serve brands in Kochi, Mumbai, Bangalore, Mysore, Delhi, Dubai and the UAE, the UK, Canada and across India.\n\n## Services\n${SERVICES.map(([n, d]) => `- ${n}: ${d}`).join('\n')}\n\n## Pages\n${Object.values(PAGES).map(p => `- [${p.name}](${p.path ? abs(p.path) : SITE + '/'}): ${p.desc.replace('{phone}', BIZ.phoneShown)}`).join('\n')}\n\n## Contact\n- Email: ${BIZ.email}\n- Phone: ${BIZ.phoneShown}\n- Instagram: ${BIZ.instagram}\n- LinkedIn: ${BIZ.linkedin}\n`);
-console.log(`Wrote ${pages.length} pages, robots.txt, sitemap.xml and llms.txt to new-site/.`);
+console.log(`Wrote ${pages.length} pages, 404.html, robots.txt, sitemap.xml and llms.txt to new-site/.`);

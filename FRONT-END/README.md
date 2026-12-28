@@ -2,7 +2,7 @@
 
 The site is static HTML, CSS and JavaScript with no build step or dependencies.
 
-The whole site is in `new-site/`: edit it there, and the host publishes that folder as it is. `index.html` holds every section; the other pages are generated from it.
+The whole site is in `new-site/`: edit it there, and the host publishes that folder as it is. `index.html` holds every section; the other pages are generated from it. Link to pages without `.html` (`/about`), the address the host serves them at. `wrangler.jsonc` is the Cloudflare setup.
 
 | Command | What it does |
 | --- | --- |
