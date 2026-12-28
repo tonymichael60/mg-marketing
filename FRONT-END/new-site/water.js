@@ -13,13 +13,13 @@
 (() => {
   const host = document.querySelector('.work__media');
   if (!host) return;
-  // Nothing is set up until Work is within two screens: the pictures and the shader cost about 700KB and a long task,
+  // Nothing is set up until Work is within one screen: the pictures and the shader cost about 700KB and a long task,
   // which the home page used to pay on load for a scene far below the fold. A card picked before then is remembered.
   let early = null;
   // Safari has no requestIdleCallback.
   const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1000 }) : setTimeout(f, 200));
   window.mgWater = { show(i) { early = i; }, melt() {}, brand() {} };
-  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); idle(setup); } }, { rootMargin: '200% 0px' });
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); idle(setup); } }, { rootMargin: '100% 0px' });
   near.observe(host.closest('section') || host);
 
   function setup() {
