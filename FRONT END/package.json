@@ -4,11 +4,10 @@
   "private": true,
   "description": "Faithful capture of the supplied MediaGroots Framer website",
   "scripts": {
-    "build": "echo \"dist/ holds the new MediaGroots site (copied from new-site/); nothing to build\"",
+    "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs new-site",
     "start": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
-    "sync": "node scripts/sync-dist.mjs",
     "pages": "node scripts/new-site-pages.mjs",
     "check:framer": "node scripts/check-framer.mjs"
   }

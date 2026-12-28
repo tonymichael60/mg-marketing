@@ -1,5 +1,6 @@
-// Makes dist/ (what the host serves) an exact copy of new-site/, after checking new-site/ for problems.
-//   npm run sync
+// The build: checks new-site/, then makes dist/ (what the host serves) an exact copy of it. Netlify runs this on every
+// deploy (netlify.toml), so dist/ is never edited by hand.
+//   npm run build
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
