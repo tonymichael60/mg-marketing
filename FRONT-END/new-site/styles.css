@@ -36,8 +36,8 @@ body[data-fg="dark"] :is(.top, .index) {
 /* No CSS smooth scrolling: app.js runs its own eased glides between stops. */
 /* Page background: app.js sets <html> to the active section's colour and it fades over 1s, so colour flows
    section to section (#000B18 > #00172D > #00264D > #02386E > #00498D > #0052A2). */
-/* The page head hides the body until this file is in (style#wait in index.html). */
-body { visibility: visible; }
+/* Tells the page that this file is in, so the waiting logo can go (#wait in index.html). */
+html { --css: 1; }
 html { background-color: #000B18; transition: background-color 1s cubic-bezier(0.22, 1, 0.36, 1); }
 body {
   margin: 0;

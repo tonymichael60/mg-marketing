@@ -22,11 +22,26 @@
   <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <!-- Slow or dropped connection: a plain dark screen, never the bare unstyled page, until styles.css is in (it makes the
-       body visible again). A failed stylesheet is asked for once more; after 10s the text is shown whatever happened. -->
-  <style id="wait">html { background: #000B18; } body { visibility: hidden; }</style>
-  <script>setTimeout(function () { var w = document.getElementById('wait'); if (w) w.remove(); }, 10000);</script>
-  <link rel="stylesheet" href="styles.css?v=0435afed2d" onerror="this.onerror=null;this.href+='&retry'">
+  <!-- Waiting screen for a slow or failing connection: the MG logo on dark (#wait, first thing in the body), drawn from this page
+       alone. While it is there the rest of the page is hidden, so the bare unstyled page never shows. The logo waits 0.3s, so
+       a normal load never flashes it, and after 10s a line says it is still trying. -->
+  <style>
+    html { background: #000B18; }
+    #wait { display: none; }
+    .is-js #wait { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; }
+    .is-js #wait ~ * { display: none !important; }
+    #wait svg { width: min(76vw, 438px); fill: currentColor; animation: wait-in 0.5s ease 0.3s both, wait-breathe 1.8s ease-in-out 0.8s infinite alternate; }
+    #wait p { position: absolute; bottom: 14%; margin: 0; font: 15px/1.5 system-ui, sans-serif; opacity: 0.7; animation: wait-in 0.5s ease 10s backwards; }
+    @keyframes wait-in { from { opacity: 0; } }
+    @keyframes wait-breathe { to { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { #wait svg { animation: none; } }
+  </style>
+  <script>document.documentElement.classList.add('is-js');</script>
+</head>
+<body>
+  <div id="wait" role="status" aria-label="Loading"><svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg><p>Slow connection, still loading…</p></div>
+  <!-- In the body on purpose: a stylesheet in the head keeps the browser from drawing anything, the logo above included. -->
+  <link rel="stylesheet" href="styles.css?v=1c5082790d">
   <!-- Opening, once per visit (kept for the browser tab). Desktop, home page: the header bubble forms and spreads and bursts
        out of the header bar over the complete page (html.nav-intro, app.js); other desktop pages just fade in. Phones and
        tablets have no header bar: a loading screen with the glass MG mark covers the page until the fonts, the mark and a
@@ -34,6 +49,14 @@
        Kept after the stylesheet on purpose: it measures the screen, which before the styles are in can make a browser
        draw the bare page. -->
   <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
+    /* This runs once styles.css has arrived or failed (--css is set in it). Failed: keep the logo and ask again every 3s; once
+       it is in, start the page afresh, now with the file at hand. */
+    if (!getComputedStyle(h).getPropertyValue('--css')) {
+      var again = function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = document.querySelector('link[rel="stylesheet"]').href;
+        l.onload = function () { location.reload(); }; l.onerror = function () { l.remove(); setTimeout(again, 3000); }; document.head.appendChild(l); };
+      setTimeout(again, 1000); return;
+    }
+    document.getElementById('wait').remove();
     var seen = false, wide = innerWidth > 1180;
     if (wide && !home) return;
     try { seen = sessionStorage.getItem('mg-opened') === '1'; sessionStorage.setItem('mg-opened', '1'); } catch (e) {}
@@ -46,8 +69,6 @@
     addEventListener('DOMContentLoaded', function () { Promise.all([document.fonts.load('700 1em Urbanist'), document.fonts.load('400 1em Manrope'), logo.decode()]).then(ready, ready); });
     setTimeout(done, 5000);
   })();</script>
-</head>
-<body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
   <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="grain" aria-hidden="true"></div>
