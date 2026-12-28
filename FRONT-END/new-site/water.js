@@ -110,6 +110,12 @@ void main() {
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, vert));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
   gl.linkProgram(prog);
+  // The browser compiles the shader in the background where it can; asking for the result early would hold the page.
+  const bg = gl.getExtension('KHR_parallel_shader_compile');
+  const wait = () => (!bg || gl.getProgramParameter(prog, bg.COMPLETION_STATUS_KHR) ? idle(build) : setTimeout(wait, 30));
+  wait();
+
+  function build() {
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -296,5 +302,6 @@ void main() {
     brand(k, d = 0, f = 0) { logo = k; done = d; flat = f; },
   };
   if (early !== null) window.mgWater.show(early, true);
+  }
   }
 })();
