@@ -346,7 +346,7 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 /* Work slides up into the empty lower part of the Services screen (Services finishes its list that much earlier,
    see app.js), so there is no empty band between the two. Its content sits near the top of its screen. */
 @media (min-width: 761px) {
-  .work { margin-top: -52vh; }
+  .services + .work { margin-top: -52vh; }
   .work__pin { justify-content: flex-start; padding-top: max(110px, 16vh); }
 }
 /* Latest work: heading and "Browse all" on one line, three cards below, each a rounded picture with its title
