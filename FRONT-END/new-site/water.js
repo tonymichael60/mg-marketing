@@ -24,6 +24,8 @@
 
   function setup() {
   const imgs = [...host.querySelectorAll('img')];
+  // The pinned screen's height: steady while a phone's address bar slides in and out (innerHeight is not).
+  const pin = host.closest('.work__pin'), stageH = () => pin?.offsetHeight || innerHeight;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.createElement('canvas');
   canvas.className = 'work__gl';
@@ -144,7 +146,7 @@ void main() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
   function buildMask() {
-    const vw = innerWidth, vh = innerHeight, f = Math.min(vw < 760 ? 1.25 : 2, 1800 / vw);
+    const vw = innerWidth, vh = stageH(), f = Math.min(vw < 760 ? 1.25 : 2, 1800 / vw);
     const c = document.createElement('canvas'); c.width = Math.round(vw * f); c.height = Math.round(vh * f);
     const x = c.getContext('2d');
     x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
@@ -204,7 +206,7 @@ void main() {
     // is sized once for that zoom (within a pixel budget) and never resized while zooming: resizing mid-zoom
     // stalled for 100-200ms and cleared the canvas.
     const w = Math.max(1, host.offsetWidth), h = Math.max(1, host.offsetHeight);
-    const fill = Math.max(innerWidth / w, innerHeight / h) * 1.04;
+    const fill = Math.max(innerWidth / w, stageH() / h) * 1.04;
     const dpr = Math.min(Math.max(Math.min(2, devicePixelRatio || 1), fill), Math.sqrt(BUDGET / (w * h)));
     canvas.width = Math.max(1, Math.round(host.offsetWidth * dpr)); canvas.height = Math.max(1, Math.round(host.offsetHeight * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -233,8 +235,8 @@ void main() {
     gl.uniform1f(u.uLogo, logo); gl.uniform1f(u.uDone, done); gl.uniform1f(u.uFlat, flat);
     // Size of the fully zoomed card against the screen (its zoom covers the screen with 4% to spare); while it
     // is still growing the mark grows with it.
-    const hw = host.offsetWidth || 1, hh = host.offsetHeight || 1, cover = Math.max(innerWidth / hw, innerHeight / hh) * 1.04;
-    gl.uniform2f(u.uScreen, hw * cover / innerWidth, hh * cover / innerHeight);
+    const hw = host.offsetWidth || 1, hh = host.offsetHeight || 1, sh = stageH(), cover = Math.max(innerWidth / hw, sh / hh) * 1.04;
+    gl.uniform2f(u.uScreen, hw * cover / innerWidth, hh * cover / sh);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, maskTex[0]);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, maskTex[1]);
     // Bind "from" to unit 0 and "to" to unit 1; the shader shows A where the edge has not yet passed.

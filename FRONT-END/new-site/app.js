@@ -208,7 +208,7 @@
     const target = document.querySelector(a.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
-    const y = target.getBoundingClientRect().top + scrollY;
+    const y = secTop(target);
     if (reduce) { scrollTo({ top: y, behavior: 'instant' }); return; }
     veil.style.background = (target.closest('.sec') || target).dataset.bg || '#000B18';
     veil.classList.add('is-on');
@@ -271,8 +271,8 @@
   let mediaShift = [0, 0];
   function brandFrame() {
     if (!work) return false;
-    const vw = innerWidth, vh = innerHeight, r = work.getBoundingClientRect(), len = BRAND_VH * vh;
-    const b = clamp((-r.top - (r.height - vh - len)) / len, 0, 1) * BRAND_END;
+    const vw = innerWidth, vh = stageH, r = secRect(work), len = BRAND_VH * vh;
+    const b = clamp((-r.top - (r.bottom - r.top - vh - len)) / len, 0, 1) * BRAND_END;
     const zoomOn = seg(b, 0, 0.47) > 0;
     if (zoomOn && !workPick) { mediaShift = [0, 0]; workMedia.style.transform = ''; workPick = pickWorkCard(); }
     else if (!zoomOn && workPick) dropWorkCard();
@@ -298,9 +298,8 @@
     const leave = clamp(1 - r.bottom / vh, 0, 1), fade = 1 - smooth(seg(leave, 0.05, 0.75));
     window.mgWater?.brand(smooth(seg(b, 0.125, 0.31)) * (1 - smooth(seg(leave, 0, 0.45))), smooth(seg(b, 0.44, 0.59)), smooth(seg(b, 0.56, 0.72)));
     wbPale.style.opacity = gl ? 0 : seg(b, 0.53, 0.59);
-    // Leaving the section: the pale stage stays where it is (held against the scroll) and fades out while Clients
+    // Leaving the section: the pale stage stays where it is (pinned, see styles.css) and fades out while Clients
     // fades in over the same screen, so the two scenes cross-dissolve with no moving edge and no empty frames.
-    workPin.style.transform = leave > 0 ? `translate3d(0, ${(vh - r.bottom).toFixed(1)}px, 0)` : '';
     workPin.style.opacity = leave > 0 ? fade.toFixed(3) : '';
     // Dark header only while the pale scene is the stronger of the two.
     return r.top <= vh * 0.5 && b >= 0.31 && fade > 0.5;
@@ -332,7 +331,8 @@
   /* Looping animations (logo rows, tickers, the crew) run only in sections on or near the screen: a browser keeps
      working on the ones out of view, which kept a phone busy even while the page was just sitting there. */
   const awake = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-asleep', !e.isIntersecting)), { rootMargin: '25% 0px' });
-  sections.forEach(s => awake.observe(s));
+  // Clients on Home is pinned under the end of Work, so frame() wakes it instead.
+  sections.forEach(s => { if (!s.matches('.work + .clients')) awake.observe(s); });
 
   /* Rotating words */
   for (const r of $$('.rotator')) {
@@ -357,7 +357,7 @@
   // A name in the service index scrolls the page to the point where that service sits in the centre.
   svcLinks.forEach((l, i) => l.addEventListener('click', e => {
     e.preventDefault();
-    const top = svc.getBoundingClientRect().top + scrollY, span = svc.offsetHeight - innerHeight - svcTail;
+    const top = svc.getBoundingClientRect().top + scrollY, span = svc.offsetHeight - stageH - svcTail;
     scrollTo({ top: top + span * i / (svcItems.length - 1), behavior: reduce ? 'auto' : 'smooth' });
   }));
   const work = $('.work');
@@ -367,14 +367,23 @@
   /* Scrolling is normal everywhere; the pinned sections (Services, Work) are
      sticky and play with the scroll. glide() is an eased scroll used by the nav links and the client names; it
      blends the background colour by its own progress, so colour moves with the content. */
-  const secTop = sec => sec.getBoundingClientRect().top + scrollY;
+  // stageH: the pinned screens' height (100vh). Unlike innerHeight it does not change when a phone's address bar slides
+  // in or out, which made the scenes jump mid-scroll.
+  const stage = workPin || svcPin;
+  let stageH = stage?.offsetHeight || innerHeight;
+  // Where a section starts and ends as seen by the reader. Work and Clients overlap by a pinned screen (styles.css).
+  const secRect = sec => {
+    const r = sec.getBoundingClientRect();
+    return { top: r.top + (clientsInner && sec.contains(clientsInner) ? stageH : 0), bottom: r.bottom - (sec === work ? stageH : 0) };
+  };
+  const secTop = sec => secRect(sec).top + scrollY;
   let gliding = null;
   // Sine in-out: starts moving at once and lands softly (cubic waited too long before moving).
   const easeInOut = t => (1 - Math.cos(Math.PI * t)) / 2;
   function glide(target, duration) {
     stopSmooth();
     const from = scrollY, start = performance.now();
-    const dest = sections.findIndex(s => { const t = secTop(s); return target + innerHeight / 2 >= t && target + innerHeight / 2 < t + s.offsetHeight; });
+    const dest = sections.findIndex(s => { const r = secRect(s), at = target - scrollY + innerHeight / 2; return at >= r.top && at < r.bottom; });
     const html = document.documentElement, fromSec = sections[activeSection] || sections[0], toSec = sections[dest] || fromSec;
     const c0 = hexRgb(fromSec.dataset.bg), c1 = hexRgb(toSec.dataset.bg);
     html.style.transition = 'none';
@@ -448,7 +457,12 @@
     smoothTo((smoothTarget ?? scrollY) + dy);
   }, { passive: false });
   let svcHalf = null, svcRooms = [], svcRoomMax = 0, svcTail = 0;
-  addEventListener('resize', () => { svcHalf = null; });
+  let sizedW = innerWidth;
+  addEventListener('resize', () => {
+    const h = stage?.offsetHeight || innerHeight;
+    if (h !== stageH || innerWidth !== sizedW) svcHalf = null;
+    stageH = h; sizedW = innerWidth;
+  });
   const eased = { svc: 0 };
   const ease = (key, target, k = 0.14) => { eased[key] = reduce ? target : eased[key] + (target - eased[key]) * k; if (Math.abs(target - eased[key]) < 0.001) eased[key] = target; return eased[key] !== target; };
 
@@ -463,7 +477,7 @@
 
     // Active section: the one under the middle of the screen.
     const mid = innerHeight * 0.5;
-    if (!gliding) sections.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid && !(s.style.opacity && +s.style.opacity < 0.5)) setSection(i); });
+    if (!gliding) sections.forEach((s, i) => { const r = secRect(s); if (r.top <= mid && r.bottom > mid && !(s.style.opacity && +s.style.opacity < 0.5)) setSection(i); });
 
     // Reveals
     for (const el of $$('[data-reveal]:not(.is-in)')) if (el.getBoundingClientRect().top < innerHeight * 0.88) el.classList.add('is-in');
@@ -476,16 +490,16 @@
       // svcTail: how far Work overlaps the end of Services (its negative top margin); the list reaches its last
       // name that much earlier, so Work rises into the empty space under it instead of over the names.
       if (!svcHalf) svcTail = work ? Math.max(0, -parseFloat(getComputedStyle(work).marginTop) || 0) : 0;
-      const svcSpan = svc.offsetHeight - innerHeight - svcTail;
+      const svcSpan = svc.offsetHeight - stageH - svcTail;
       const svcP = svcSpan > 0 ? clamp(-svc.getBoundingClientRect().top / svcSpan, 0, 1) : 0;
       // Phones: each service holds in place and changes quickly to the next. Moving evenly, half the scroll was spent
       // between two services with no description showing.
-      const phone = innerWidth <= 760, tall = phone && innerHeight > 700, at = svcP * (svcItems.length - 1), whole = Math.floor(at);
+      const phone = innerWidth <= 760, tall = phone && stageH > 700, at = svcP * (svcItems.length - 1), whole = Math.floor(at);
       again = (phone ? ease('svc', whole + smooth(seg(at - whole, 0.25, 0.75)), 0.25) : ease('svc', at, 1)) || again;
       if (svcNote) svcNote.style.opacity = String(clamp((1 - svcP) * 8, 0, 1));
       // As Latest work rises over it, the Services stage fades and lifts away, so its heading never shows through
       // behind the cards (Work overlaps the end of Services).
-      const wIn = work ? smooth(seg(1 - work.getBoundingClientRect().top / innerHeight, tall ? 0.35 : 0.1, tall ? 0.8 : 0.55)) : 0;
+      const wIn = work ? smooth(seg(1 - work.getBoundingClientRect().top / stageH, tall ? 0.35 : 0.1, tall ? 0.8 : 0.55)) : 0;
       svcPin.style.opacity = wIn ? (1 - wIn).toFixed(3) : '';
       svcPin.style.translate = wIn ? `0 ${(-60 * wIn).toFixed(1)}px` : '';
       // Item heights are measured once (and again after a resize), never while the items are being moved.
@@ -502,7 +516,7 @@
       const lo = Math.floor(eased.svc), hi = Math.min(lo + 1, svcItems.length - 1);
       const svcRoom = phone ? svcRooms[lo] + (svcRooms[hi] - svcRooms[lo]) * (eased.svc - lo) : svcRoomMax;
       // Phones: with no names above it yet, the first service sits higher, under the counter.
-      const lift = phone ? -clamp((innerHeight - 560) * 0.25, 0, 70) * (1.35 - clamp(eased.svc, 0, 1)) : 0;
+      const lift = phone ? -clamp((stageH - 560) * 0.25, 0, 70) * (1.35 - clamp(eased.svc, 0, 1)) : 0;
       // Roll: the names sit on a drum turning about a horizontal axis. The centred name faces the screen; the
       // others curve back and tilt away above and below it, like type printed on a rolling cylinder.
       const ROLL = 0.42, radius = step / Math.sin(ROLL);
@@ -534,9 +548,9 @@
     const html = document.documentElement;
     let mix = null;
     for (let i = 1; i < sections.length && !mix; i++) {
-      const top = sections[i].getBoundingClientRect().top;
-      if (top > 0 && top < innerHeight) {
-        const t = 1 - top / innerHeight, e = t * t * (3 - 2 * t), c0 = hexRgb((sections[i - 1] === work ? sections[i] : sections[i - 1]).dataset.bg), c1 = hexRgb(sections[i].dataset.bg);
+      const top = secRect(sections[i]).top;
+      if (top > 0 && top < stageH) {
+        const t = 1 - top / stageH, e = t * t * (3 - 2 * t), c0 = hexRgb((sections[i - 1] === work ? sections[i] : sections[i - 1]).dataset.bg), c1 = hexRgb(sections[i].dataset.bg);
         mix = `rgb(${c0.map((v, j) => Math.round(v + (c1[j] - v) * e)).join(',')})`;
       }
     }
@@ -547,13 +561,14 @@
     }
   }
 
-    // While Clients rises over the screen its content is held where it will settle and fades in as Work's pale
+    // While Clients rises over the screen its content is pinned where it will settle and fades in as Work's pale
     // scene fades out (see brandFrame), so the two cross-dissolve instead of Clients sliding up behind it.
     if (clientsInner) {
-      const cTop = clientsInner.parentElement.getBoundingClientRect().top, rising = cTop > 0 && cTop < innerHeight;
-      const cIn = smooth(seg(1 - cTop / innerHeight, 0.3, 0.85));
-      clientsInner.style.transform = rising ? `translate3d(0, ${(-cTop + 40 * (1 - cIn)).toFixed(1)}px, 0)` : '';
-      clientsInner.style.opacity = rising ? cIn.toFixed(3) : '';
+      const sec = clientsInner.parentElement, r = secRect(sec), cIn = smooth(seg(1 - r.top / stageH, 0.3, 0.85));
+      clientsInner.style.transform = cIn < 1 ? `translate3d(0, ${(40 * (1 - cIn)).toFixed(1)}px, 0)` : '';
+      clientsInner.style.opacity = cIn < 1 ? cIn.toFixed(3) : '';
+      clientsInner.style.visibility = cIn ? '' : 'hidden';
+      sec.classList.toggle('is-asleep', r.top > stageH * 0.75 || r.bottom < -stageH * 0.25);
     }
 
     // The header text is dark while a pale scene (end of Work, systems list) covers the middle of the screen
