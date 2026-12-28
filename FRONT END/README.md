@@ -1,10 +1,26 @@
-# MediaGroots replica
+# MediaGroots site
+
+The site is static HTML, CSS and JavaScript with no build step or dependencies.
+
+- `new-site/` is the source. Edit here. `index.html` holds every section; the other pages are generated from it.
+- `dist/` is what Netlify serves. It is a copy of `new-site/`, made by hand when the work is ready to go live.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Preview `new-site/` at http://127.0.0.1:4173 |
+| `npm start` | Preview `dist/`, the live version, at the same address |
+| `npm run pages` | Rebuild the other pages, SEO tags, sitemap and `?v=` versions. Run after editing `index.html`, a script or the stylesheet |
+| `npm run check` | Check `new-site/` for missing files, broken anchors, missing SEO tags and stale versions |
+
+The rest of this file is about the earlier Framer capture, which is no longer served. Its captured files are not in `dist/` any more, so `npm run check:framer` fails and `build:framer` has nothing to work on.
+
+# MediaGroots replica (earlier version)
 
 This is a captured, working copy of the supplied public Framer website, checked against the 12 October 2026 screen recording. It preserves the original markup, CSS, fonts, images, compiled React/Framer components, animation settings, and project CMS records. It is not the editable native Framer project.
 
 ## Preview locally
 
-Run `npm start` in this directory, then open `http://127.0.0.1:4173`. No dependency installation or build is needed. `npm run check` validates the captured files.
+No dependency installation or build is needed. `npm run check:framer` validates the captured files.
 
 ## Included
 

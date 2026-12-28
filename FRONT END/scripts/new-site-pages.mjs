@@ -1,22 +1,24 @@
 // Builds a page for each part of the new site from new-site/index.html, so the home page stays the single source:
 // each page is the home page's shell (head, header, menu, side index, badge, scripts) with only its own section,
 // followed by the Contact section as a closing call to action. Run after editing new-site/index.html:
-//   node scripts/new-site-pages.mjs
+//   npm run pages
+// It also sets the ?v= on each script and stylesheet from the file's contents, so run it after editing those too.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {fileVersion} from './file-version.mjs';
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../new-site');
 
 // ---------- SEO: everything here ends up in <head>, robots.txt, sitemap.xml and llms.txt (none of it is visible on the page) ----------
-// The business email is not stored in this file: run it as   MG_EMAIL=<the email> node scripts/new-site-pages.mjs
+// The business email is not stored in this file: it is read from the mailto: link in index.html (or set MG_EMAIL).
 const SITE = 'https://mgmarketing123.netlify.app';      // change to the custom domain when there is one, then re-run this script
 const BIZ = {
-  name: 'MediaGroots', phone: '+919544195766', phoneShown: '+91 95441 95766', email: process.env.MG_EMAIL,
+  name: 'MediaGroots', phone: '+919544195766', phoneShown: '+91 95441 95766', email: process.env.MG_EMAIL || fs.readFileSync(path.join(dir, 'index.html'), 'utf8').match(/href="mailto:([^"?]+)/)?.[1],
   instagram: 'https://www.instagram.com/mediagroots.marketing', linkedin: 'https://www.linkedin.com/company/mediagroots/',
   city: 'Thodupuzha', region: 'Kerala', country: 'IN',
 };
-if (!BIZ.email) throw new Error('Set MG_EMAIL to the business email, e.g.  MG_EMAIL=name@example.com node scripts/new-site-pages.mjs');
+if (!BIZ.email) throw new Error('No mailto: link in index.html: set MG_EMAIL to the business email');
 const CITIES = ['Kochi', 'Mumbai', 'Bangalore', 'Mysore', 'Delhi', 'Dubai'];
 const COUNTRIES = ['India', 'United Arab Emirates', 'United Kingdom', 'Canada'];
 const SERVICES = [
@@ -94,6 +96,7 @@ const withSeo = (html, key, homeHtml) => html.replace(/<!--seo:start-->[\s\S]*?<
 
 let home = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 home = withSeo(home, 'index', home);
+home = home.replace(/"([\w-]+\.(?:js|css))\?v=\w+"/g, (_, f) => `"${f}?v=${fileVersion(path.join(dir, f))}"`);
 fs.writeFileSync(path.join(dir, 'index.html'), home);
 
 const pages = [
