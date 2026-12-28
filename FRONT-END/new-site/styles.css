@@ -659,10 +659,12 @@ html.m-load::before { content: ""; position: fixed; inset: 0; z-index: 300; tran
   background: radial-gradient(70% 48% at 50% 46%, #0c1c34 0%, #050c18 58%, #02050b 100%); }
 html.m-load::after { content: ""; position: fixed; left: 50%; top: 50%; z-index: 301; width: min(125vw, 720px); aspect-ratio: 1240 / 760; translate: -50% -50%;
   background: url("assets/mg-glass.webp") center / contain no-repeat; pointer-events: none;
-  transition: opacity 0.5s ease, scale 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+  transition: opacity 0.3s ease 0.6s, translate 0.8s cubic-bezier(0.3, 0, 0.2, 1), scale 0.8s cubic-bezier(0.3, 0, 0.2, 1);
   animation: m-in 0.9s var(--ease) both, m-glow 2.6s ease-in-out 0.9s infinite; }
-html.m-out::before, html.m-out::after { opacity: 0; }
-html.m-out::after { scale: 1.08; }
+html.m-out::before { opacity: 0; }
+/* The mark flies to the header's MG logo (app.js sets --mx, --my and --ms from its exact place and size): it moves and
+   shrinks onto the logo first and only then fades, so the finished page's own mark is what is left. */
+html.m-out::after { translate: var(--mx, -50%) var(--my, -50%); scale: var(--ms, 1); opacity: 0; }
 @keyframes m-in { from { opacity: 0; scale: 0.94; } }
 @keyframes m-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(110, 165, 255, 0.10)); } 50% { filter: drop-shadow(0 0 26px rgba(110, 165, 255, 0.42)); } }
 html.m-load .top, html.m-load main > .sec:first-child, html.m-load .hero__line, html.m-load .hero__foot { animation-play-state: paused; }
