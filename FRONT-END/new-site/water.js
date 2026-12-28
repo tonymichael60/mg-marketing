@@ -21,6 +21,9 @@
   window.mgWater = { show(i) { early = i; }, melt() {}, brand() {} };
   const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); idle(setup); } }, { rootMargin: '100% 0px' });
   near.observe(host.closest('section') || host);
+  // The files alone are fetched, quietly, from the first scroll: on a slow connection a quick scroll reached the scene
+  // before its picture and showed a black screen.
+  addEventListener('scroll', () => idle(() => host.querySelectorAll('img').forEach(im => { const f = new Image(); f.fetchPriority = 'low'; f.src = im.src; })), { once: true, passive: true });
 
   function setup() {
   const imgs = [...host.querySelectorAll('img')];
@@ -259,6 +262,7 @@ void main() {
     resize();
     buildMask();
     ready = true;
+    dispatchEvent(new Event('scroll'));   // app.js redraws its scene now that the water can take over from the pale layer
     // Resizing clears the canvas, so draw again straight away (no blank card for a frame).
     // Resize: on a phone the address bar sliding in and out fires "resize" all through a scroll (height only). Rebuilding on
     // each one cleared the canvas (a flash) and re-uploaded the mask textures (a stall), so only real changes get through:

@@ -297,7 +297,8 @@
     // brand-blue mark with its soft shadow, which holds.
     const leave = clamp(1 - r.bottom / vh, 0, 1), fade = 1 - smooth(seg(leave, 0.05, 0.75));
     window.mgWater?.brand(smooth(seg(b, 0.125, 0.31)) * (1 - smooth(seg(leave, 0, 0.45))), smooth(seg(b, 0.44, 0.59)), smooth(seg(b, 0.56, 0.72)));
-    wbPale.style.opacity = gl ? 0 : seg(b, 0.53, 0.59);
+    // Until then (or without WebGL) the pale layer comes in as the header turns dark, so the screen is never black.
+    wbPale.style.opacity = gl ? 0 : seg(b, 0.22, 0.34);
     // Leaving the section: the pale stage stays where it is (pinned, see styles.css) and fades out while Clients
     // fades in over the same screen, so the two scenes cross-dissolve with no moving edge and no empty frames.
     workPin.style.opacity = leave > 0 ? fade.toFixed(3) : '';
