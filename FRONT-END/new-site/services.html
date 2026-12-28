@@ -22,14 +22,16 @@
   <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <!-- Opening, on every screen size and once per visit (kept for the browser tab): a loading screen covers the complete page
-       with the glass MG mark in the middle until the fonts, the mark and a short minimum have all passed (not every picture),
-       then a circle opens from the mark out to every corner while the page's own entrance plays under it. See html.m-load
-       in styles.css. Always cleared after 5s, so the page can never stay hidden. -->
-  <script>(function () { var h = document.documentElement; if (/\/(index\.html)?$/.test(location.pathname)) h.classList.add('is-home');
-    var seen = false;
+  <!-- Opening, once per visit (kept for the browser tab). Desktop, home page: the header bubble forms and spreads and bursts
+       out of the header bar over the complete page (html.nav-intro, app.js); other desktop pages just fade in. Phones and
+       tablets have no header bar: a loading screen with the glass MG mark covers the page until the fonts, the mark and a
+       short minimum have passed, then a circle opens from it (html.m-load). Timeouts keep the page from ever staying hidden. -->
+  <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
+    var seen = false, wide = innerWidth > 1180;
+    if (wide && !home) return;
     try { seen = sessionStorage.getItem('mg-opened') === '1'; sessionStorage.setItem('mg-opened', '1'); } catch (e) {}
     if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (wide) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); return; }
     h.classList.add('m-load'); var t0 = Date.now(), over = false;
     var done = function () { if (over) return; over = true; h.classList.add('m-out', 'm-opened'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 1300); };
     var ready = function () { setTimeout(done, Math.max(0, 1300 - (Date.now() - t0))); };
@@ -37,7 +39,7 @@
     addEventListener('DOMContentLoaded', function () { Promise.all([document.fonts.load('700 1em Urbanist'), document.fonts.load('400 1em Manrope'), logo.decode()]).then(ready, ready); });
     setTimeout(done, 5000);
   })();</script>
-  <link rel="stylesheet" href="styles.css?v=5bb083f5e8">
+  <link rel="stylesheet" href="styles.css?v=91f2b85bf7">
 </head>
 <body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
@@ -196,7 +198,7 @@
 
 
   <script src="water.js?v=9d555173ff" defer></script>
-  <script src="app.js?v=4d271c317b" defer></script>
+  <script src="app.js?v=0aa5d4ac0c" defer></script>
   <script src="crew.js?v=4cba92b375" defer></script>
 </body>
 </html>

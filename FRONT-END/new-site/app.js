@@ -66,8 +66,97 @@
     };
     links.forEach((a, i) => { a.addEventListener('pointerenter', () => split(i)); a.addEventListener('focus', () => split(i)); });
     nav.addEventListener('pointerleave', rest); nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) rest(); });
-    rest();
-    addEventListener('resize', rest); document.fonts?.ready.then(rest);
+    // On load: first a single Work-sized glass bubble pops up with the Work label inside (the other buttons hidden), then
+    // that bubble spreads out both ways into the whole panel on a long, soft ease-out, and the other buttons fade
+    // in as the glass reaches them. The intro timing is dropped once it ends, so hover keeps its springy curve.
+    // The burst: a glass bubble and a bright ring explode out of the Work bubble at the very instant the bar starts
+    // spreading, so the spread and the blast run together. The hero is revealed by the same shape (a clip-path moved
+    // with the same size, place, curve and duration as the bubble), so it is uncovered exactly as the bubble's edge
+    // passes, and its lines start rising at that same instant.
+    function burst(r) {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      // 1.5 times the distance to the furthest edges: an oval needs at least 1.42 (the square root of 2) to pass the page's
+      // corners, so the burst covers the complete page.
+      const tw = Math.max(cx, innerWidth - cx) * 2 * 1.5, th = Math.max(cy, innerHeight - cy) * 2 * 1.5;
+      const homeSec = $('main .sec'), hr = homeSec ? homeSec.getBoundingClientRect() : null;
+      const inset = (x, y, w, h, rad) => hr ? `inset(${y - hr.top}px ${hr.right - (x + w)}px ${hr.bottom - (y + h)}px ${x - hr.left}px round ${rad})` : '';
+      const mk = cls => {
+        const el = document.createElement('div');
+        el.className = `nav-pop ${cls}`;
+        Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: `${r.height / 2}px` });
+        body.appendChild(el); el.offsetWidth; return el;
+      };
+      const blob = mk(''), ring = mk('nav-pop--ring');
+      if (homeSec) { homeSec.style.transition = 'none'; homeSec.style.clipPath = inset(r.left, r.top, r.width, r.height, `${r.height / 2}px`); }
+      document.documentElement.classList.add('nav-burst');
+      document.documentElement.classList.remove('nav-intro');
+      if (homeSec) homeSec.offsetWidth;
+      for (const el of [blob, ring]) {
+        el.classList.add('is-on');
+        Object.assign(el.style, { left: `${cx - tw / 2}px`, top: `${cy - th / 2}px`, width: `${tw}px`, height: `${th}px`, borderRadius: '50%' });
+      }
+      if (homeSec) { homeSec.style.transition = 'clip-path 1.15s cubic-bezier(0.1, 0.8, 0.2, 1)'; homeSec.style.clipPath = inset(cx - tw / 2, cy - th / 2, tw, th, '50%'); }
+      setTimeout(() => { blob.classList.add('is-gone'); ring.classList.add('is-gone'); }, 750);
+      setTimeout(() => {
+        blob.remove(); ring.remove();
+        if (homeSec) { homeSec.style.transition = ''; homeSec.style.clipPath = ''; }
+        document.documentElement.classList.remove('nav-burst');
+      }, 1400);
+    }
+    let intro = false;
+    const workLink = links.find(a => a.getAttribute('href')?.includes('work')) || links[links.length >> 1];
+    // The opening sequence is for the home page only (html.nav-intro, set in the page head); other pages just show the bar.
+    if (document.documentElement.classList.contains('nav-intro') && nav.clientWidth && !reduce) {
+      intro = true;
+      const pad = 20, soft = 'cubic-bezier(0.25, 1, 0.3, 1)', pop = 'cubic-bezier(0.34, 1.4, 0.5, 1)';
+      links.forEach(a => { a.style.transition = 'none'; a.style.opacity = '0'; });
+      left.style.opacity = '0';
+      // The bubble is measured once the web font has loaded (the fallback font is wider, which pushed the bubble
+      // off-centre), with a cap so a slow font never holds the intro back for long.
+      const fontsIn = Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 1200))]);
+      fontsIn.then(() => {
+        const mid = workLink.offsetLeft + workLink.offsetWidth / 2;
+        // The "MG marketing." lockup (the MG mark and the word) sits inside the first bubble; the bubble is sized to it.
+        const lock = document.createElement('span');
+        lock.className = 'top__mark top__mark--word'; lock.setAttribute('aria-hidden', 'true'); lock.style.left = `${mid}px`;
+        lock.innerHTML = '<svg viewBox="172 333 1589 806"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg><b>marketing.</b>';
+        nav.appendChild(lock);
+        const bw = lock.offsetWidth + pad * 2;
+        // The bubble is already full size from the start (never a thin line), hidden and a little small at first.
+        left.style.transition = 'none'; place(left, mid - bw / 2, bw);
+        left.style.scale = '0.7'; left.offsetWidth;
+        // The two hover pieces wait, hidden, at their resting spots (placed without a transition, so they never slide).
+        for (const [el, x] of [[on, mid], [right, nav.clientWidth]]) { el.style.transition = 'none'; place(el, x, 0); el.offsetWidth; el.style.transition = ''; }
+        // The hero needs only its glass logo (the fonts are in by now), not every picture on the page.
+        const loaded = $('.hero__glass img')?.decode().catch(() => {}) ?? Promise.resolve();
+        const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        // 1. The bubble pops up with the lockup inside. The hold is counted from the first painted frames: a busy page
+        //    (the water canvas starting up) can stall frames, and the lockup must still be seen for its full time.
+        setTimeout(() => {
+          left.style.transition = `scale 0.7s ${pop}, opacity 0.45s ease`;
+          left.style.opacity = ''; left.style.scale = '';
+          lock.classList.add('is-on');
+          frames().then(() => setTimeout(() => Promise.race([loaded, new Promise(r => setTimeout(r, 2400))]).then(spread), 1500));
+        }, 250);
+        // 2. Once the hero's logo is ready, the lockup fades and the bubble spreads into the whole panel while the hero bursts
+        //    open; every button fades in as the glass reaches it.
+        function spread() {
+          lock.classList.remove('is-on');
+          setTimeout(() => lock.remove(), 700);
+          setTimeout(() => {
+            burst(left.getBoundingClientRect());
+            left.style.transition = `translate 1.5s ${soft}, width 1.5s ${soft}`;
+            intro = false; rest();
+            links.forEach(a => {
+              const far = Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) / (nav.clientWidth / 2);
+              a.style.transition = `opacity 0.7s ease ${(0.15 + far * 0.45).toFixed(2)}s`; a.style.opacity = '';
+            });
+            setTimeout(() => { left.style.transition = ''; links.forEach(a => { a.style.transition = ''; }); }, 1700);
+          }, 150);
+        }
+      });
+    } else { rest(); document.documentElement.classList.remove('nav-intro'); }
+    addEventListener('resize', () => { if (!intro) rest(); }); document.fonts?.ready.then(() => { if (!intro) rest(); });
     // Scrolling: once the page starts to scroll the bar folds into one small glass bubble with the MG mark; back at the top it
     // opens again. Pointing at the bubble (or focusing it, or pressing it) opens the bar while the pointer stays over it.
     const mini = document.createElement('button');
@@ -77,6 +166,7 @@
     let folded = false, peek = false, peekTimer = 0;
     const apply = () => nav.classList.toggle('is-mini', folded && !peek);
     const onScroll = () => {
+      if (intro || document.documentElement.classList.contains('nav-intro')) return;
       const f = scrollY > (folded ? 30 : 70);
       if (f !== folded) { folded = f; if (!f) peek = false; apply(); }
     };
