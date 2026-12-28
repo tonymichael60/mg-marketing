@@ -324,7 +324,8 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 .svc-desc p { margin: 12px 0 0; max-width: 52ch; font-family: "Manrope", var(--sans); font-size: 15px; line-height: 1.6; letter-spacing: -0.01em; color: var(--muted); }
 .svc-desc ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
 .svc-desc li { padding: 5px 12px; border: 1px solid rgba(127, 178, 234, 0.3); border-radius: 999px; background: rgba(46, 139, 255, 0.08); font-family: var(--sans); font-size: 12px; color: #a9d0ff; }
-.services__note { position: absolute; right: var(--pad); bottom: 40px; font-size: 14px; color: var(--muted); }
+/* An <h1> on the Services page (see new-site-pages.mjs), a <p> on the home page: font set here so both look the same. */
+.services__note { position: absolute; right: var(--pad); bottom: 40px; font-family: "Manrope", var(--sans); font-weight: 400; font-size: 14px; color: var(--muted); }
 
 /* 4. Work */
 .work { height: 255vh; padding: 0; }

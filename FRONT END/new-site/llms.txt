@@ -1,0 +1,28 @@
+# MediaGroots
+
+> Digital marketing and growth studio based in Thodupuzha, Kerala, India. We serve brands in Kochi, Mumbai, Bangalore, Mysore, Delhi, Dubai and the UAE, the UK, Canada and across India.
+
+## Services
+- Google Ads: Google Search, YouTube and remarketing campaigns managed for cost per lead and return on ad spend.
+- Meta Ads: Facebook and Instagram advertising built around cost per customer, with constant creative testing.
+- SEO and AEO: Technical, local and content SEO plus answer-engine optimisation so ChatGPT, Perplexity and Google AI Overviews cite you.
+- Conversion API and tracking: Meta Conversion API, Google enhanced conversions, GA4 and Tag Manager set up server-side for accurate reporting.
+- AI automation: AI workflows, CRM, WhatsApp and email automation that capture leads, follow up and report.
+- Website development: Fast, conversion-focused business websites, landing pages and e-commerce built to rank.
+- App development: iOS, Android and web apps for booking, ordering, dashboards and customer portals.
+- AI video and content: AI-assisted ads, reels, explainers and brand films, plus conversion copywriting and brand identity.
+
+## Pages
+- [Home](https://mgmarketing123.netlify.app/): Digital marketing agency in Kerala for brands in India, UAE, UK and Canada: SEO, Google Ads, Meta Ads, AI automation, website and app development.
+- [About](https://mgmarketing123.netlify.app/about.html): MediaGroots plants strategy, grows content and scales campaigns. A digital marketing and growth studio in Thodupuzha, Kerala, working across India and abroad.
+- [Services](https://mgmarketing123.netlify.app/services.html): SEO, Google Ads, Meta Ads, Conversion API tracking, AI automation, website development and app development from one team in Kerala.
+- [Work](https://mgmarketing123.netlify.app/work.html): Recent websites, landing pages and web apps built by MediaGroots, including Mindly, Railroad.ai, Hydraoo, Grand Regatta, Jesko Jets and PACE.
+- [Clients](https://mgmarketing123.netlify.app/clients.html): From family businesses to fast-growing academies, 100+ brands trust MediaGroots with their digital marketing, websites and automation.
+- [FAQ](https://mgmarketing123.netlify.app/faq.html): Answers on Google Ads and Meta Ads costs, Conversion API, SEO timelines, websites, apps and where MediaGroots works: Kochi, Dubai, the UK and Canada.
+- [Contact](https://mgmarketing123.netlify.app/contact.html): Start a project with MediaGroots. Call +91 95441 95766 or send an email. Thodupuzha, Kerala; serving India, UAE, UK and Canada.
+
+## Contact
+- Email: mediagroots@gmail.com
+- Phone: +91 95441 95766
+- Instagram: https://www.instagram.com/mediagroots.marketing
+- LinkedIn: https://www.linkedin.com/company/mediagroots/
