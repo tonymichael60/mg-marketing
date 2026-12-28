@@ -13,6 +13,16 @@
 (() => {
   const host = document.querySelector('.work__media');
   if (!host) return;
+  // Nothing is set up until Work is within two screens: the pictures and the shader cost about 700KB and a long task,
+  // which the home page used to pay on load for a scene far below the fold. A card picked before then is remembered.
+  let early = null;
+  // Safari has no requestIdleCallback.
+  const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1000 }) : setTimeout(f, 200));
+  window.mgWater = { show(i) { early = i; }, melt() {}, brand() {} };
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); idle(setup); } }, { rootMargin: '200% 0px' });
+  near.observe(host.closest('section') || host);
+
+  function setup() {
   const imgs = [...host.querySelectorAll('img')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.createElement('canvas');
@@ -21,7 +31,11 @@
   if (!gl) return;
 
   const vert = `attribute vec2 p; varying vec2 vUv; void main() { vUv = p * 0.5 + 0.5; vUv.y = 1.0 - vUv.y; gl_Position = vec4(p, 0.0, 1.0); }`;
-  const frag = `precision mediump float;
+  const frag = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 vUv;
 uniform sampler2D uA, uB, uMask, uMaskB;
 uniform vec2 uResA, uResB, uCanvas, uMouse, uScreen;
@@ -124,14 +138,14 @@ void main() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
   function buildMask() {
-    const vw = innerWidth, vh = innerHeight, f = Math.min(2, 1800 / vw);
+    const vw = innerWidth, vh = innerHeight, f = Math.min(vw < 760 ? 1.25 : 2, 1800 / vw);
     const c = document.createElement('canvas'); c.width = Math.round(vw * f); c.height = Math.round(vh * f);
     const x = c.getContext('2d');
     x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
     if (markSvg) {
       // Centred, at most 64% of the screen width and 52% of its height.
       const [bx, by, bw, bh] = markSvg.getAttribute('viewBox').split(/\s+/).map(Number);
-      const k = Math.min(vw * 0.64 / bw, vh * 0.52 / bh);
+      const k = Math.min(vw * (vw < 760 ? 0.8 : 0.64) / bw, vh * 0.52 / bh);   // a bigger share of a narrow phone screen
       const paths = [...markSvg.querySelectorAll('path')].map(pth => new Path2D(pth.getAttribute('d')));
       x.scale(f, f); x.translate(vw / 2 - bw * k / 2, vh / 2 - bh * k / 2); x.scale(k, k); x.translate(-bx, -by);
       x.globalCompositeOperation = 'lighter';
@@ -176,20 +190,25 @@ void main() {
 
   let from = 0, to = 0, mix = 1, wave = 0, stir = 0, melt = 0, liquid = 0, logo = 0, done = 0, flat = 0, mouse = [0.5, 0.5], running = false, transStart = 0;
   const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // Pixels the water canvas may have. Phones get about a third of the desktop budget: the shader runs per pixel, and a
+  // full-size canvas on a phone GPU is what made the reveal stutter.
+  const BUDGET = (matchMedia('(pointer: coarse)').matches || innerWidth < 760) ? 0.55e6 : 1.6e6;
   function resize() {
     // Layout size, not the on-screen one: the box is scaled up to fill the screen at the end of Work, so the canvas
     // is sized once for that zoom (within a pixel budget) and never resized while zooming: resizing mid-zoom
     // stalled for 100-200ms and cleared the canvas.
     const w = Math.max(1, host.offsetWidth), h = Math.max(1, host.offsetHeight);
     const fill = Math.max(innerWidth / w, innerHeight / h) * 1.04;
-    const dpr = Math.min(Math.max(Math.min(2, devicePixelRatio || 1), fill), Math.sqrt(1.6e6 / (w * h)));
+    const dpr = Math.min(Math.max(Math.min(2, devicePixelRatio || 1), fill), Math.sqrt(BUDGET / (w * h)));
     canvas.width = Math.max(1, Math.round(host.offsetWidth * dpr)); canvas.height = Math.max(1, Math.round(host.offsetHeight * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  let lastNow = 0;
+  let lastNow = 0, ready = false;
+  // The card is hidden until the zoom scene starts (app.js), so there is nothing to draw before that.
+  const active = () => liquid > 0 || melt > 0 || logo > 0;
   function draw(now) {
     if (!running) return;
-    render(now);
+    if (active()) render(now);
     requestAnimationFrame(draw);
   }
   function render(now) {
@@ -230,9 +249,20 @@ void main() {
     host.classList.add('has-gl');
     resize();
     buildMask();
+    ready = true;
     // Resizing clears the canvas, so draw again straight away (no blank card for a frame).
-    addEventListener('resize', () => { resize(); buildMask(); if (running) render(lastNow); });
-    imgs.forEach((_, i) => load(i));
+    // Resize: on a phone the address bar sliding in and out fires "resize" all through a scroll (height only). Rebuilding on
+    // each one cleared the canvas (a flash) and re-uploaded the mask textures (a stall), so only real changes get through:
+    // a new width, or a height change of more than the address bar, and then once the changes have stopped.
+    let rw = innerWidth, rh = innerHeight, rt = 0;
+    addEventListener('resize', () => {
+      if (innerWidth === rw && Math.abs(innerHeight - rh) < 140) return;
+      clearTimeout(rt);
+      rt = setTimeout(() => { rw = innerWidth; rh = innerHeight; resize(); buildMask(); if (running) render(lastNow); }, 200);
+    });
+    // One picture at a time, in idle moments: all six at once held the page for about 200ms on a phone.
+    const next = i => { if (i < imgs.length) load(i).then(() => idle(() => next(i + 1))); };
+    next(1);
     // Draw only while the work section is on screen.
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !running) { running = true; requestAnimationFrame(draw); }
@@ -254,11 +284,17 @@ void main() {
 
   window.mgWater = {
     show(i, instant) {
-      if (instant) { load(i).then(() => { from = to = i; mix = 1; wave = 0; }); return; }
+      if (instant) {
+        // Drawn at once, before the card is first painted: the loop has been idle, so the canvas is empty or old.
+        load(i).then(() => { from = to = i; mix = 1; wave = 0; if (ready) render(performance.now()); });
+        return;
+      }
       if (i === to) return;
       load(i).then(() => { if (mix < 1) from = to; to = i; mix = 0; transStart = performance.now(); });
     },
     melt(k, l) { melt = k; liquid = l; },
     brand(k, d = 0, f = 0) { logo = k; done = d; flat = f; },
   };
+  if (early !== null) window.mgWater.show(early, true);
+  }
 })();

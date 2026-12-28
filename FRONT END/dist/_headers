@@ -1,0 +1,20 @@
+# Response headers. Netlify and Cloudflare Pages both read this file.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Scripts and styles are linked with ?v=<hash of the file> (npm run pages), so browsers can keep them for a year.
+/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+/app.js
+  Cache-Control: public, max-age=31536000, immutable
+/water.js
+  Cache-Control: public, max-age=31536000, immutable
+/crew.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pictures and fonts keep their names when replaced: kept for a day, then refreshed in the background for a week.
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
