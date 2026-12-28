@@ -250,7 +250,8 @@ void main() {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  load(0).then(() => {
+  // First picture, mask and the other pictures each get their own idle moment: together they held a phone for about 150ms.
+  load(0).then(() => idle(() => {
     host.appendChild(canvas);
     host.classList.add('has-gl');
     resize();
@@ -268,13 +269,13 @@ void main() {
     });
     // One picture at a time, in idle moments: all six at once held the page for about 200ms on a phone.
     const next = i => { if (i < imgs.length) load(i).then(() => idle(() => next(i + 1))); };
-    next(1);
+    idle(() => next(1));
     // Draw only while the work section is on screen.
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !running) { running = true; requestAnimationFrame(draw); }
       else if (!e.isIntersecting) running = false;
     }).observe(host);
-  });
+  }));
   // Hover is decided every frame from the last known pointer position, not from enter/leave events: those do
   // not fire when the page scrolls the image under a resting cursor (Safari), which left the image grey.
   let pointer = null;
