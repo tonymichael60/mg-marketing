@@ -482,7 +482,7 @@
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     smoothTo((smoothTarget ?? scrollY) + dy);
   }, { passive: false });
-  let svcSeen, svcHalf = null, svcRooms = [], svcRoomMax = 0, svcTail = 0;
+  let svcSeen, svcHalf = null, svcRooms = [], svcRoomMax = 0, svcTail = 0, svcFit = { mid: 0, radius: 0, seen: 2 };
   let sizedW = innerWidth;
   addEventListener('resize', () => {
     const h = stage?.offsetHeight || innerHeight;
@@ -528,7 +528,7 @@
       if (svcNote) svcNote.style.opacity = String(clamp((1 - svcP) * 8, 0, 1));
       // As Latest work rises over it, the Services stage fades and lifts away, so its heading never shows through
       // behind the cards (Work overlaps the end of Services).
-      const wIn = work ? smooth(seg(1 - box(work).top / stageH, tall ? 0.35 : 0.1, tall ? 0.8 : 0.55)) : 0;
+      const rise = work ? 1 - box(work).top / stageH : 0, wIn = smooth(seg(rise, tall ? 0.35 : 0.1, tall ? 0.8 : 0.55));
       svcPin.style.opacity = wIn ? (1 - wIn).toFixed(3) : '';
       svcPin.style.translate = wIn ? `0 ${(-60 * wIn).toFixed(1)}px` : '';
       // Item heights are measured once (and again after a resize), never while the items are being moved.
@@ -539,18 +539,26 @@
         // Centre the list across the stage: the widest name sits in the middle, the others share its left edge.
         const stage = svcItems[0].parentElement.parentElement;
         stage.style.setProperty('--svc-x', `${Math.max(0, (stage.clientWidth - Math.max(...svcItems.map(li => li.offsetWidth))) / 2).toFixed(0)}px`);
+        // Phones: the drum fills the screen between the counter and the closing note, whatever the phone's height.
+        // mid: how far the middle of that space is from where the list hangs; radius: the drum's size.
+        const pinTop = svcPin.getBoundingClientRect().top, top = svcCount.getBoundingClientRect().bottom - pinTop, bottom = svcNote.getBoundingClientRect().top - pinTop;
+        const room = (bottom - top - svcRoomMax) / 2 - 12;
+        svcFit = { mid: (top + bottom) / 2 - (stage.getBoundingClientRect().top - pinTop + stage.offsetHeight / 2), radius: clamp(room, 120, 260), seen: room > 150 ? 3 : room > 80 ? 2 : 1 };
       }
-      const step = sizedW < 760 ? 52 : Math.min(120, sizedW * 0.075);
       let svcActive = 0;
       const lo = Math.floor(eased.svc), hi = Math.min(lo + 1, svcItems.length - 1);
       const svcRoom = phone ? svcRooms[lo] + (svcRooms[hi] - svcRooms[lo]) * (eased.svc - lo) : svcRoomMax;
-      // Phones: with no names above it yet, the first service sits higher, under the counter.
-      const lift = phone ? -clamp((stageH - 560) * 0.25, 0, 70) * (1.35 - clamp(eased.svc, 0, 1)) : 0;
+      const lift = phone ? svcFit.mid : 0;
       // Roll: the names sit on a drum turning about a horizontal axis. The centred name faces the screen; the
       // others curve back and tilt away above and below it, like type printed on a rolling cylinder.
-      const ROLL = 0.42, radius = step / Math.sin(ROLL);
+      // Phones: the drum is as tall as the screen allows, and it goes round: the last names show above the first one and
+      // the first ones below the last, so neither end of the list leaves half the screen empty.
+      const ROLL = phone ? 0.38 : 0.42, radius = phone ? svcFit.radius : Math.min(120, sizedW * 0.075) / Math.sin(ROLL);
+      const n = svcItems.length, seen = phone ? svcFit.seen : 2;
+      // Phones: the names under the last service clear the way first as Latest work rises into their place.
+      const under = phone ? 1 - smooth(seg(rise, 0.02, 0.22)) : 1;
       svcItems.forEach((li, i) => {
-        const d = i - eased.svc, a = Math.abs(d), th = clamp(d * ROLL, -1.45, 1.45);
+        const d = phone ? ((i - eased.svc + n * 1.5) % n) - n / 2 : i - eased.svc, a = Math.abs(d), th = clamp(d * ROLL, -1.45, 1.45);
         // Names below the centre move down by up to svcRoom (the description's space); the whole group rises by
         // half of it to stay centred.
         const y = radius * Math.sin(th) + svcRoom * clamp(d, 0, 1) - svcRoom / 2 + lift, z = radius * (Math.cos(th) - 1);
@@ -560,8 +568,8 @@
           desc.style.transform = `translate3d(0, ${(y + svcHalf[i] + 18).toFixed(1)}px, 0)`;
           desc.style.opacity = String(clamp(1 - a * 2.5, 0, 1));
         }
-        // Names more than two places away fade out before they reach the stage's edge.
-        li.style.opacity = String((Math.pow(clamp(Math.cos(th), 0, 1), 1.6) * (1 - Math.min(a, 1) * 0.4) * (1 - smooth(seg(a, 2, 2.9)))).toFixed(3));
+        // Names more than two places away (three on a tall phone, one on a very short one) fade out before they reach the stage's edge.
+        li.style.opacity = String((Math.pow(clamp(Math.cos(th), 0, 1), 1.6) * (1 - Math.min(a, 1) * 0.4) * (1 - smooth(seg(a, seen, seen + 0.9))) * (d > 0.5 ? under : 1)).toFixed(3));
         if (a < 0.5) svcActive = i;
       });
       svcLinks.forEach((l, i) => l.classList.toggle('is-on', i === svcActive));

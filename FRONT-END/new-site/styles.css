@@ -616,8 +616,11 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
   .clients + .faq { margin-top: -170px; }
   .faq { padding-bottom: 32px; }
   .faq + .contact { padding-top: 96px; }
-  .services__list li { font-size: 34px; }
+  /* The longest name (Conversion API & Tracking) just fits the narrowest phones. */
+  .services__list li { font-size: min(36px, 8.3vw); }
   .svc-desc p { font-size: 14px; }
+  .svc-index { max-width: none; }
+  @media (min-height: 720px) { .svc-desc h2 { font-size: 22px; } .svc-desc p { font-size: 16px; } .svc-desc li { font-size: 13px; } }
   .work__all { font-size: 15px; }
   .faq, .contact { grid-template-columns: 1fr; }
   .faq__head { position: static; }
