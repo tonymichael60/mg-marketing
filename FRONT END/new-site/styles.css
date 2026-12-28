@@ -330,8 +330,8 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 /* Description of the centred service: sits under its name (app.js places it and fades it in), Manrope body like the hero. */
 .services__stage { position: relative; min-width: 0; }
 .svc-desc { position: absolute; left: var(--svc-x, 0px); top: var(--svc-at, 50%); max-width: 560px; opacity: 0; pointer-events: none; will-change: transform, opacity; }
-.svc-desc h3 { margin: 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg); }
-.svc-desc h3 em { color: #7fb2ea; }
+.svc-desc h2 { margin: 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg); }
+.svc-desc h2 em { color: #7fb2ea; }
 .svc-desc p { margin: 12px 0 0; max-width: 52ch; font-family: "Manrope", var(--sans); font-size: 15px; line-height: 1.6; letter-spacing: -0.01em; color: var(--muted); }
 .svc-desc ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
 .svc-desc li { padding: 5px 12px; border: 1px solid rgba(127, 178, 234, 0.3); border-radius: 999px; background: rgba(46, 139, 255, 0.08); font-family: var(--sans); font-size: 12px; color: #a9d0ff; }
@@ -612,9 +612,10 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .top__menu, .top__chat, .top__logo { min-height: 44px; }
   .top__chat { display: inline-flex; align-items: center; }
   .top__menu, .top__chat, .work__all, .contact__details a, .contact__social a, .index__top { position: relative; }
-  .top__menu::after, .top__chat::after, .work__all::after, .contact__details a::after, .contact__social a::after { content: ""; position: absolute; inset: -12px -8px; }
+  .top__menu::after, .top__chat::after, .work__all::after, .contact__details a::after, .contact__social a::after { content: ""; position: absolute; inset: -14px -8px; }
   .faq summary { padding: 14px 0; margin: -14px 0; }
-  .svc-index a { padding: 10px 0; }
+  .svc-index a { position: relative; padding: 10px 0; }
+  .svc-index a::after { content: ""; position: absolute; inset: -2px 0; }
   .btn { min-height: 48px; }
   .logo-track li:hover, .logo-track li:hover img { transform: none; }
 }
