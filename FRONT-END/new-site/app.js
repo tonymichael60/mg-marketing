@@ -379,22 +379,30 @@
   // in or out, which made the scenes jump mid-scroll.
   const stage = workPin || svcPin;
   let stageH = stage?.offsetHeight || innerHeight;
+  // hold: how much scrolling Work and the next section share (styles.css). secRect stretches it to a full screen, so the
+  // hand-over plays the same whatever its length.
+  const clientsSec = clientsInner?.closest('.sec');
+  const readHold = () => (clientsSec && -parseFloat(getComputedStyle(clientsSec).scrollMarginTop)) || stageH;
+  let hold = readHold();
   // Where a section starts and ends as seen by the reader. Work and Clients overlap by a pinned screen (styles.css).
   // frame() measures all sections once, before it changes anything, and works from that.
   let boxes = null;
   const box = sec => boxes?.get(sec) || sec.getBoundingClientRect();
   const secRect = sec => {
     const r = box(sec);
-    return { top: r.top + (clientsInner && sec.contains(clientsInner) ? stageH : 0), bottom: r.bottom - (sec === work ? stageH : 0) };
+    let { top, bottom } = r;
+    if (sec === clientsSec) { top += hold; if (top > 0) top *= stageH / hold; }
+    if (sec === work) { bottom -= hold; if (bottom < stageH) bottom = stageH - (stageH - bottom) * stageH / hold; }
+    return { top, bottom };
   };
-  const secTop = sec => secRect(sec).top + scrollY;
+  const secTop = sec => sec.getBoundingClientRect().top + scrollY + (sec === clientsSec ? hold : 0);
   let gliding = null;
   // Sine in-out: starts moving at once and lands softly (cubic waited too long before moving).
   const easeInOut = t => (1 - Math.cos(Math.PI * t)) / 2;
   function glide(target, duration) {
     stopSmooth();
     const from = scrollY, start = performance.now();
-    const dest = sections.findIndex(s => { const r = secRect(s), at = target - scrollY + innerHeight / 2; return at >= r.top && at < r.bottom; });
+    const dest = sections.reduce((d, s, i) => (target + innerHeight / 2 >= secTop(s) ? i : d), 0);
     const html = document.documentElement, fromSec = sections[activeSection] || sections[0], toSec = sections[dest] || fromSec;
     const c0 = hexRgb(fromSec.dataset.bg), c1 = hexRgb(toSec.dataset.bg);
     html.style.transition = 'none';
@@ -472,7 +480,7 @@
   addEventListener('resize', () => {
     const h = stage?.offsetHeight || innerHeight;
     if (h !== stageH || innerWidth !== sizedW) svcHalf = null;
-    stageH = h; sizedW = innerWidth;
+    stageH = h; sizedW = innerWidth; hold = readHold();
   });
   const eased = { svc: 0 };
   const ease = (key, target, k = 0.14) => { eased[key] = reduce ? target : eased[key] + (target - eased[key]) * k; if (Math.abs(target - eased[key]) < 0.001) eased[key] = target; return eased[key] !== target; };
@@ -578,7 +586,9 @@
     // While Clients rises over the screen its content is pinned where it will settle and fades in as Work's pale
     // scene fades out (see brandFrame), so the two cross-dissolve instead of Clients sliding up behind it.
     if (clientsInner) {
-      const sec = clientsInner.parentElement, r = secRect(sec), cIn = smooth(seg(1 - r.top / stageH, 0.3, 0.85));
+      const sec = clientsSec, r = secRect(sec), early = sizedW <= 760;
+      // Phones: it starts earlier, so there is no empty moment between the mark fading and Clients showing.
+      const cIn = smooth(seg(1 - r.top / stageH, early ? 0.16 : 0.3, early ? 0.7 : 0.85));
       clientsInner.style.transform = cIn < 1 ? `translate3d(0, ${(40 * (1 - cIn)).toFixed(1)}px, 0)` : '';
       clientsInner.style.opacity = cIn < 1 ? cIn.toFixed(3) : '';
       clientsInner.style.visibility = cIn ? '' : 'hidden';
