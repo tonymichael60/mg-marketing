@@ -22,30 +22,22 @@
   <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <!-- Opening sequence (desktop, home page only): the header bubble forms and spreads and the hero bursts out with it
-       (see .nav-intro in styles.css). Every other page gets a plain fade-in instead (html:not(.is-home)). The timeout
-       is a safety net so the page can never stay hidden. Either opening plays once per visit (seen, kept for the browser tab). -->
-  <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
-    var seen = false, mark = function () { try { sessionStorage.setItem('mg-opened', '1'); } catch (e) {} };
-    try { seen = sessionStorage.getItem('mg-opened') === '1'; } catch (e) {}
-    if (!seen && home && innerWidth > 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { mark(); h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); }
-    /* Loading screen for phones and tablets (not desktop, which has the header bubble opening instead): the glass MG mark
-       on a dark screen until the fonts, the mark itself and a short minimum have all passed (not every picture), then it fades away and the page's own
-       entrance plays. See html.m-load in styles.css. Always cleared after 5s. */
-    if (!seen && innerWidth <= 1180 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      mark(); h.classList.add('m-load'); var t0 = Date.now(), over = false;
-      var done = function () { if (over) return; over = true;
-        /* Aim the mark at the header's MG logo, the mark the finished page shows, so it lands exactly on it (styles.css, html.m-out). */
-        var lg = document.querySelector('.top__logo svg'), b = lg && lg.getBoundingClientRect(), W = Math.min(innerWidth * 1.25, 720);
-        if (b && b.width) { h.style.setProperty('--mx', 'calc(-50% + ' + (b.left + b.width / 2 - innerWidth / 2) + 'px)'); h.style.setProperty('--my', 'calc(-50% + ' + (b.top + b.height / 2 - innerHeight / 2) + 'px)'); h.style.setProperty('--ms', String(b.width / (W * 0.609))); }
-        h.classList.add('m-out'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 900); };
-      var ready = function () { setTimeout(done, Math.max(0, 1000 - (Date.now() - t0))); };
-      var logo = new Image(); logo.src = 'assets/mg-glass.webp';
-      var go = function () { Promise.all([document.fonts.load('700 1em Urbanist'), document.fonts.load('400 1em Manrope'), logo.decode()]).then(ready, ready); };
-      addEventListener('DOMContentLoaded', go);
-      setTimeout(done, 5000);
-    } })();</script>
-  <link rel="stylesheet" href="styles.css?v=cde8a468d7">
+  <!-- Opening, on every screen size and once per visit (kept for the browser tab): a loading screen covers the complete page
+       with the glass MG mark in the middle until the fonts, the mark and a short minimum have all passed (not every picture),
+       then a circle opens from the mark out to every corner while the page's own entrance plays under it. See html.m-load
+       in styles.css. Always cleared after 5s, so the page can never stay hidden. -->
+  <script>(function () { var h = document.documentElement; if (/\/(index\.html)?$/.test(location.pathname)) h.classList.add('is-home');
+    var seen = false;
+    try { seen = sessionStorage.getItem('mg-opened') === '1'; sessionStorage.setItem('mg-opened', '1'); } catch (e) {}
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    h.classList.add('m-load'); var t0 = Date.now(), over = false;
+    var done = function () { if (over) return; over = true; h.classList.add('m-out', 'm-opened'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 1300); };
+    var ready = function () { setTimeout(done, Math.max(0, 1300 - (Date.now() - t0))); };
+    var logo = new Image(); logo.src = 'assets/mg-glass.webp';
+    addEventListener('DOMContentLoaded', function () { Promise.all([document.fonts.load('700 1em Urbanist'), document.fonts.load('400 1em Manrope'), logo.decode()]).then(ready, ready); });
+    setTimeout(done, 5000);
+  })();</script>
+  <link rel="stylesheet" href="styles.css?v=5bb083f5e8">
 </head>
 <body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
@@ -157,7 +149,7 @@
 
 
   <script src="water.js?v=9d555173ff" defer></script>
-  <script src="app.js?v=1c19dfbc92" defer></script>
+  <script src="app.js?v=4d271c317b" defer></script>
   <script src="crew.js?v=4cba92b375" defer></script>
 </body>
 </html>

@@ -227,12 +227,6 @@ body[data-section="contact"] .index__top { opacity: 1; translate: 0 0; pointer-e
   will-change: transform, opacity; }
 .hero__line--in1 .hero__accent::after { background: linear-gradient(100deg, #a9d0ff, #2e8bff 45%, #0a5bd8); }
 @keyframes line-in { from { opacity: 0; transform: translateY(60%) scale(0.94); filter: blur(10px); } }
-/* Opening sequence: while the header bubble forms, the hero waits unseen; removing .nav-intro lets its lines and
-   foot pop in (line-in) and the decoration fade up. */
-html.nav-intro .hero__line, html.nav-intro .hero__foot { animation-play-state: paused; }
-/* The whole hero stays hidden until the burst; app.js then reveals it with a clip-path that moves exactly with the
-   bubble (and .nav-burst makes its lines rise at once, with no staggered wait). */
-html.nav-intro main > .sec:first-child { visibility: hidden; }
 /* Every other page opens plainly: the header drops in softly and the page's first section fades up. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.is-home) .top { animation: top-in 0.7s var(--ease) both; }
@@ -240,18 +234,10 @@ html.nav-intro main > .sec:first-child { visibility: hidden; }
 }
 @keyframes top-in { from { opacity: 0; transform: translateY(-14px); } }
 @keyframes page-fade { from { opacity: 0; } }
-html.nav-burst .hero__line { animation-duration: 0.9s; animation-delay: 0s; }
-html.nav-burst .hero__line:nth-child(2) { animation-delay: 0.05s; } html.nav-burst .hero__line:nth-child(3) { animation-delay: 0.1s; } html.nav-burst .hero__line:nth-child(4) { animation-delay: 0.15s; }
-html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
-/* The burst of the opening: a glass bubble and a bright shock ring explode out of the Work bubble as the bar starts
-   spreading, growing past the screen's edges, below the header, over the hero. */
-.nav-pop { position: fixed; z-index: 39; pointer-events: none; opacity: 0.95; will-change: left, top, width, height, opacity;
-  background: radial-gradient(closest-side, rgba(150, 205, 255, 0.1) 50%, rgba(120, 190, 255, 0.24) 86%, rgba(190, 225, 255, 0.42) 100%);
-  border: 1px solid rgba(190, 225, 255, 0.5); box-shadow: inset 0 0 40px rgba(170, 210, 255, 0.22), 0 0 30px rgba(80, 160, 255, 0.4); }
-.nav-pop--ring { background: none; box-shadow: none; border: 4px solid rgba(215, 238, 255, 0.85); filter: drop-shadow(0 0 16px rgba(90, 175, 255, 0.9)); }
-.nav-pop.is-on { transition: left 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), top 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), width 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), height 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), border-radius 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.6s ease; }
-.nav-pop--ring.is-on { transition-duration: 0.95s, 0.95s, 0.95s, 0.95s, 0.95s, 0.5s; }
-.nav-pop.is-gone { opacity: 0; }
+/* After the loading screen the headline rises at once, with the opening circle, instead of in slow steps. */
+html.m-opened .hero__line { animation-duration: 0.9s; animation-delay: 0.1s; }
+html.m-opened .hero__line:nth-child(2) { animation-delay: 0.15s; } html.m-opened .hero__line:nth-child(3) { animation-delay: 0.2s; } html.m-opened .hero__line:nth-child(4) { animation-delay: 0.25s; }
+html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 .hero__pill { display: inline-grid; place-items: center; width: 1.9em; height: 0.78em; margin-left: 0.15em; border-radius: 999px; vertical-align: 0.02em; background: linear-gradient(120deg, #00264D, #0052A2 60%, #7fb2ea); box-shadow: 0 0 16px rgba(0, 82, 162, 0.6); }
 /* Pill icon: a rising line with an arrow tip, drawn on after the headline lands, then redrawn every few seconds. */
 .hero__pill svg { width: 52%; overflow: visible; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -652,22 +638,25 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .contact__social { gap: 20px; }
 }
 
-/* Loading screen, phones and tablets (set up by the script in <head>): the glass MG mark on dark, breathing softly, until the
-   page is ready; the page's own entrance animations wait underneath and play as it fades. */
-html.m-load, html.m-load body { overflow: hidden; }
-html.m-load::before { content: ""; position: fixed; inset: 0; z-index: 300; transition: opacity 0.6s ease;
-  background: radial-gradient(70% 48% at 50% 46%, #0c1c34 0%, #050c18 58%, #02050b 100%); }
-html.m-load::after { content: ""; position: fixed; left: 50%; top: 50%; z-index: 301; width: min(125vw, 720px); aspect-ratio: 1240 / 760; translate: -50% -50%;
+/* Loading screen, every size (set up by the script in <head>): covers the complete page with the glass MG mark in the middle,
+   breathing softly, until the page is ready. Then (.m-out) a circle with a bright rim opens from the mark out past every
+   corner (75vmax is more than half of any screen's diagonal) and the page's own entrance plays under it. It reaches 120px
+   beyond the top and bottom so a phone's moving address bar never uncovers a strip. */
+@property --open { syntax: "<length>"; inherits: false; initial-value: 0px; }
+html.m-load:not(.m-out), html.m-load:not(.m-out) body { overflow: hidden; }
+html.m-load::before { content: ""; position: fixed; inset: -120px 0; z-index: 300; --open: 0px;
+  background: radial-gradient(70% 48% at 50% 50%, #0c1c34 0%, #050c18 58%, #02050b 100%); }
+html.m-load::after { content: ""; position: fixed; left: 50%; top: 50%; z-index: 301; width: min(125vw, 150vh, 1240px); aspect-ratio: 1240 / 760; translate: -50% -50%;
   background: url("assets/mg-glass.webp") center / contain no-repeat; pointer-events: none;
-  transition: opacity 0.3s ease 0.6s, translate 0.8s cubic-bezier(0.3, 0, 0.2, 1), scale 0.8s cubic-bezier(0.3, 0, 0.2, 1);
-  animation: m-in 0.9s var(--ease) both, m-glow 2.6s ease-in-out 0.9s infinite; }
-html.m-out::before { opacity: 0; }
-/* The mark flies to the header's MG logo (app.js sets --mx, --my and --ms from its exact place and size): it moves and
-   shrinks onto the logo first and only then fades, so the finished page's own mark is what is left. */
-html.m-out::after { translate: var(--mx, -50%) var(--my, -50%); scale: var(--ms, 1); opacity: 0; }
+  transition: opacity 0.45s ease, scale 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+  animation: m-in 0.9s var(--ease) backwards, m-glow 2.6s ease-in-out 0.9s infinite; }
+html.m-out::before { --open: calc(75vmax + 60px); pointer-events: none; transition: --open 1.2s cubic-bezier(0.5, 0, 0.2, 1);
+  background: radial-gradient(circle at 50% 50%, rgba(200, 228, 255, 0.9) var(--open), rgba(70, 150, 255, 0.45) calc(var(--open) + 5px), transparent calc(var(--open) + 110px)), radial-gradient(70% 48% at 50% 50%, #0c1c34 0%, #050c18 58%, #02050b 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--open), #000 calc(var(--open) + 1.5px)); mask-image: radial-gradient(circle at 50% 50%, transparent var(--open), #000 calc(var(--open) + 1.5px)); }
+html.m-out::after { opacity: 0; scale: 1.3; }
 @keyframes m-in { from { opacity: 0; scale: 0.94; } }
 @keyframes m-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(110, 165, 255, 0.10)); } 50% { filter: drop-shadow(0 0 26px rgba(110, 165, 255, 0.42)); } }
-html.m-load .top, html.m-load main > .sec:first-child, html.m-load .hero__line, html.m-load .hero__foot { animation-play-state: paused; }
+html.m-load:not(.m-out) .top, html.m-load:not(.m-out) main > .sec:first-child, html.m-load:not(.m-out) .hero__line, html.m-load:not(.m-out) .hero__foot { animation-play-state: paused; }
 
 /* Phones and iPads (1180px and under): portrait 3:4 Work cards. Width follows the screen on its own: a share of the width on
    narrow screens, of the height on wider ones, never under 230px or over 380px. Desktop keeps its landscape cards. */
@@ -677,15 +666,6 @@ html.m-load .top, html.m-load main > .sec:first-child, html.m-load .hero__line, 
   /* Phones: bigger cards, so the screen around them is not empty. */
   @media (max-width: 760px) { .work__card, .work__media { width: clamp(220px, min(84vw, 41vh), 380px); } }
 }
-
-/* Opening sequence only: the MG mark shown inside the first nav bubble before it turns into the Work label. */
-.top__mark { position: absolute; top: 50%; z-index: 2; translate: -50% -50%; scale: 0.6; opacity: 0; pointer-events: none; display: grid; place-items: center;
-  transition: opacity 0.45s ease, scale 0.55s cubic-bezier(0.3, 0, 0.2, 1); }
-.top__mark svg { width: 26px; height: auto; fill: currentColor; display: block; }
-.top__mark.is-on { opacity: 1; scale: 1; transition: opacity 0.5s ease 0.1s, scale 0.7s cubic-bezier(0.34, 1.4, 0.5, 1) 0.1s; }
-.top__mark--word { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.top__mark--word svg { width: 22px; flex: none; }
-.top__mark--word b { font-family: 'Urbanist', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
 
 /* Scrolled: the bar folds into one small glass bubble with the MG mark (class set in app.js). Desktop bar only. */
 .top__mini { top: 0; bottom: 0; left: 50%; width: 84px; translate: -50% 0; display: grid; place-items: center; padding: 0; margin: 0; color: inherit; font: inherit;
