@@ -327,6 +327,11 @@
     });
   }
 
+  /* Looping animations (logo rows, tickers, the crew) run only in sections on or near the screen: a browser keeps
+     working on the ones out of view, which kept a phone busy even while the page was just sitting there. */
+  const awake = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-asleep', !e.isIntersecting)), { rootMargin: '25% 0px' });
+  sections.forEach(s => awake.observe(s));
+
   /* Rotating words */
   for (const r of $$('.rotator')) {
     const words = r.dataset.words.split('|');

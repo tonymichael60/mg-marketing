@@ -159,6 +159,9 @@ body[data-section="contact"] .index__top { opacity: 1; translate: 0 0; pointer-e
 [data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity 0.9s var(--ease), transform 1s var(--ease); }
 [data-reveal].is-in { opacity: 1; transform: none; }
 
+/* Out of view (set in app.js): looping animations hold where they are and carry on from there. */
+.sec.is-asleep *, .sec.is-asleep *::before, .sec.is-asleep *::after { animation-play-state: paused !important; }
+
 /* 1. Hero */
 /* Type and spacing run on one golden-ratio scale (1 : 1.618) taken from the headline size --h:
    headline 100, changing word 95, then --g1 61.8, --g2 38.2, --g3 23.6 (paragraph), --g4 14.6 (small caps).
