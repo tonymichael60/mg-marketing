@@ -23,10 +23,17 @@
   <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Slow or dropped connection: a plain dark screen, never the bare unstyled page, until styles.css is in (it makes the
+       body visible again). A failed stylesheet is asked for once more; after 10s the text is shown whatever happened. -->
+  <style id="wait">html { background: #000B18; } body { visibility: hidden; }</style>
+  <script>setTimeout(function () { var w = document.getElementById('wait'); if (w) w.remove(); }, 10000);</script>
+  <link rel="stylesheet" href="styles.css?v=0435afed2d" onerror="this.onerror=null;this.href+='&retry'">
   <!-- Opening, once per visit (kept for the browser tab). Desktop, home page: the header bubble forms and spreads and bursts
        out of the header bar over the complete page (html.nav-intro, app.js); other desktop pages just fade in. Phones and
        tablets have no header bar: a loading screen with the glass MG mark covers the page until the fonts, the mark and a
-       short minimum have passed, then a circle opens from it (html.m-load). Timeouts keep the page from ever staying hidden. -->
+       short minimum have passed, then it fades away (html.m-load). Timeouts keep the page from ever staying hidden.
+       Kept after the stylesheet on purpose: it measures the screen, which before the styles are in can make a browser
+       draw the bare page. -->
   <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
     var seen = false, wide = innerWidth > 1180;
     if (wide && !home) return;
@@ -34,13 +41,12 @@
     if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (wide) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); return; }
     h.classList.add('m-load'); var t0 = Date.now(), over = false;
-    var done = function () { if (over) return; over = true; h.classList.add('m-out', 'm-opened'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 1300); };
-    var ready = function () { setTimeout(done, Math.max(0, 1300 - (Date.now() - t0))); };
+    var done = function () { if (over) return; over = true; h.classList.add('m-out', 'm-opened'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 700); };
+    var ready = function () { setTimeout(done, Math.max(0, 1200 - (Date.now() - t0))); };
     var logo = new Image(); logo.src = 'assets/mg-glass.webp';
     addEventListener('DOMContentLoaded', function () { Promise.all([document.fonts.load('700 1em Urbanist'), document.fonts.load('400 1em Manrope'), logo.decode()]).then(ready, ready); });
     setTimeout(done, 5000);
   })();</script>
-  <link rel="stylesheet" href="styles.css?v=91f2b85bf7">
 </head>
 <body>
   <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->

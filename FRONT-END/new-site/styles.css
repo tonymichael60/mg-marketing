@@ -36,6 +36,8 @@ body[data-fg="dark"] :is(.top, .index) {
 /* No CSS smooth scrolling: app.js runs its own eased glides between stops. */
 /* Page background: app.js sets <html> to the active section's colour and it fades over 1s, so colour flows
    section to section (#000B18 > #00172D > #00264D > #02386E > #00498D > #0052A2). */
+/* The page head hides the body until this file is in (style#wait in index.html). */
+body { visibility: visible; }
 html { background-color: #000B18; transition: background-color 1s cubic-bezier(0.22, 1, 0.36, 1); }
 body {
   margin: 0;
@@ -252,7 +254,7 @@ html.nav-burst .hero__foot { animation-duration: 0.9s; animation-delay: 0.1s; }
 .nav-pop.is-on { transition: left 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), top 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), width 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), height 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), border-radius 1.15s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.6s ease; }
 .nav-pop--ring.is-on { transition-duration: 0.95s, 0.95s, 0.95s, 0.95s, 0.95s, 0.5s; }
 .nav-pop.is-gone { opacity: 0; }
-/* After the loading screen the headline rises at once, with the opening circle, instead of in slow steps. */
+/* After the loading screen the headline rises at once, as the mark fades, instead of in slow steps. */
 html.m-opened .hero__line { animation-duration: 0.9s; animation-delay: 0.1s; }
 html.m-opened .hero__line:nth-child(2) { animation-delay: 0.15s; } html.m-opened .hero__line:nth-child(3) { animation-delay: 0.2s; } html.m-opened .hero__line:nth-child(4) { animation-delay: 0.25s; }
 html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
@@ -656,22 +658,19 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .contact__social { gap: 20px; }
 }
 
-/* Loading screen, phones and tablets (set up by the script in <head>): covers the complete page with the glass MG mark in the middle,
-   breathing softly, until the page is ready. Then (.m-out) a circle with a bright rim opens from the mark out past every
-   corner (75vmax is more than half of any screen's diagonal) and the page's own entrance plays under it. It reaches 120px
-   beyond the top and bottom so a phone's moving address bar never uncovers a strip. */
-@property --open { syntax: "<length>"; inherits: false; initial-value: 0px; }
-html.m-load:not(.m-out), html.m-load:not(.m-out) body { overflow: hidden; }
-html.m-load::before { content: ""; position: fixed; inset: -120px 0; z-index: 300; --open: 0px;
-  background: radial-gradient(70% 48% at 50% 50%, #0c1c34 0%, #050c18 58%, #02050b 100%); }
-html.m-load::after { content: ""; position: fixed; left: 50%; top: 50%; z-index: 301; width: min(125vw, 150vh, 1240px); aspect-ratio: 1240 / 760; translate: -50% -50%;
+/* Loading screen, phones and tablets (set up by the script in <head>): the glass MG mark on dark, breathing softly, until the
+   page is ready; then (.m-out) it fades away while the page's own entrance plays underneath. It reaches 120px beyond the top
+   and bottom so a phone's moving address bar never uncovers a strip. */
+html.m-load, html.m-load body { overflow: hidden; }
+html.m-load::before { content: ""; position: fixed; inset: -120px 0; z-index: 300; transition: opacity 0.6s ease;
+  background: radial-gradient(70% 48% at 50% 48%, #0c1c34 0%, #050c18 58%, #02050b 100%); }
+html.m-load::after { content: ""; position: fixed; left: 50%; top: 50%; z-index: 301; width: min(125vw, 720px); aspect-ratio: 1240 / 760; translate: -50% -50%;
   background: url("assets/mg-glass.webp") center / contain no-repeat; pointer-events: none;
-  transition: opacity 0.45s ease, scale 0.7s cubic-bezier(0.3, 0, 0.2, 1);
-  animation: m-in 0.9s var(--ease) backwards, m-glow 2.6s ease-in-out 0.9s infinite; }
-html.m-out::before { --open: calc(75vmax + 60px); pointer-events: none; transition: --open 1.2s cubic-bezier(0.5, 0, 0.2, 1);
-  background: radial-gradient(circle at 50% 50%, rgba(200, 228, 255, 0.9) var(--open), rgba(70, 150, 255, 0.45) calc(var(--open) + 5px), transparent calc(var(--open) + 110px)), radial-gradient(70% 48% at 50% 50%, #0c1c34 0%, #050c18 58%, #02050b 100%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--open), #000 calc(var(--open) + 1.5px)); mask-image: radial-gradient(circle at 50% 50%, transparent var(--open), #000 calc(var(--open) + 1.5px)); }
-html.m-out::after { opacity: 0; scale: 1.3; }
+  animation: m-in 0.9s var(--ease) both, m-glow 2.6s ease-in-out 0.9s infinite; }
+html.m-out::before { opacity: 0; }
+/* An animation, not a transition: m-in may still be running, and would swallow a transition of the same properties. */
+html.m-out::after { animation: m-away 0.6s ease both; }
+@keyframes m-away { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.08; } }
 @keyframes m-in { from { opacity: 0; scale: 0.94; } }
 @keyframes m-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(110, 165, 255, 0.10)); } 50% { filter: drop-shadow(0 0 26px rgba(110, 165, 255, 0.42)); } }
 html.m-load:not(.m-out) .top, html.m-load:not(.m-out) main > .sec:first-child, html.m-load:not(.m-out) .hero__line, html.m-load:not(.m-out) .hero__foot { animation-play-state: paused; }
