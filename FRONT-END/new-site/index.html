@@ -40,8 +40,8 @@
 <body>
   <div id="wait" role="status" aria-label="Loading"><svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg><p>Slow connection, still loading…</p></div>
   <!-- In the body on purpose: a stylesheet in the head keeps the browser from drawing anything, the logo above included. -->
-  <link rel="stylesheet" href="styles.css?v=6c93763184">
-  <!-- Opening, once per visit (kept for the browser tab). Desktop, home page: the header bubble forms and spreads and bursts
+  <link rel="stylesheet" href="styles.css?v=e6b69890ae">
+  <!-- Opening, once per visit (kept for the browser tab), and again on a computer refresh. Desktop, home page: the header bubble forms and spreads and bursts
        out of the header bar over the complete page (html.nav-intro, app.js); other desktop pages just fade in. Phones and
        tablets have no header bar: a loading screen with the glass MG mark covers the page until the fonts, the mark and a
        short minimum have passed, then it fades away (html.m-load). Timeouts keep the page from ever staying hidden.
@@ -59,6 +59,9 @@
     var seen = false, wide = innerWidth > 1180;
     if (wide && !home) return;
     try { seen = sessionStorage.getItem('mg-opened') === '1'; sessionStorage.setItem('mg-opened', '1'); } catch (e) {}
+    /* On a computer a refresh plays it again: the header shows "MG marketing." first, then the buttons. */
+    var nav = performance.getEntriesByType('navigation')[0];
+    if (wide && nav && nav.type === 'reload') seen = false;
     if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (wide) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); return; }
     h.classList.add('m-load'); var t0 = Date.now(), over = false;
@@ -74,16 +77,15 @@
 
   <header class="top">
     <a class="top__logo" href="#home" aria-label="MediaGroots home">
-      <svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg>
-      <span>media<em>groots</em></span>
+      <img src="/assets/mg-logo.png" alt="" width="1208" height="160">
     </a>
     <!-- The menu as a header bar on wide screens; below 1180px it folds back into the Menu button and overlay. -->
     <nav class="top__nav" aria-label="Sections">
-      <a href="/about">About</a>
-      <a href="/services">Services</a>
-      <a href="/work">Work</a>
-      <a href="/clients">Clients</a>
-      <a href="/faq">FAQ</a>
+      <a href="#home">About</a>
+      <a href="#services">Services</a>
+      <a href="#work">Work</a>
+      <a href="#clients">Clients</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="top__end">
       <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
@@ -95,12 +97,12 @@
     <!-- Each part of the site also has its own page (generated from this file by scripts/new-site-pages.mjs). -->
     <ol>
       <li><a href="/" aria-current="page">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/services">Services</a></li>
-      <li><a href="/work">Work</a></li>
-      <li><a href="/clients">Clients</a></li>
-      <li><a href="/faq">FAQ</a></li>
-      <li><a href="/contact">Contact</a></li>
+      <li><a href="#home">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#clients">Clients</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ol>
   </nav>
 

@@ -129,9 +129,12 @@ for (const page of pages) {
   else if (page.key !== 'about') html = html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/, '<h1$1>$2</h1>');
   html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="/"');
   html = replaceOnce(html, '<a href="/" aria-current="page">Home</a>', '<a href="/">Home</a>');
-  html = replaceOnce(html, `<a href="/${page.key}">`, `<a href="/${page.key}">`) // must exist
-    .replaceAll(`<a href="/${page.key}">`, `<a href="/${page.key}" aria-current="page">`); // menu and header bar
-  if (!page.ids.includes('work')) html = html.replaceAll('href="#work"', 'href="/work"');
+  // Header and menu links lead to the sections of the home page, so scrolling carries on from there to the rest.
+  html = html.replace(/<a href="#(home|services|work|clients|faq|contact)">/g, '<a href="/#$1">');
+  const own = `<a href="/#${page.key === 'about' ? 'home' : page.key}">`;
+  html = replaceOnce(html, own, own) // must exist
+    .replaceAll(own, own.replace('>', ' aria-current="page">')); // menu and header bar
+  if (!page.ids.includes('work')) html = html.replaceAll('href="#work"', 'href="/#work"');
   html = replaceOnce(html, '<html lang="en">', '<html lang="en">\n<!-- Generated from index.html by scripts/new-site-pages.mjs: edit index.html and re-run it, not this file. -->');
   fs.writeFileSync(path.join(dir, page.file), html);
 }
@@ -150,6 +153,7 @@ for (const page of pages) {
     .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, '<title>Page not found | MediaGroots</title>\n  <meta name="robots" content="noindex">');
   html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="/"');
   html = replaceOnce(html, '<a href="/" aria-current="page">Home</a>', '<a href="/">Home</a>')
+    .replace(/<a href="#(home|services|work|clients|faq|contact)">/g, '<a href="/#$1">')
     .replace(/((?:href|src)="|logo\.src = ')(?=assets\/|[\w-]+\.(?:js|css)\?)/g, '$1/');
   html = replaceOnce(html, '<html lang="en">', '<html lang="en">\n<!-- Generated from index.html by scripts/new-site-pages.mjs: edit that script, not this file. -->');
   fs.writeFileSync(path.join(dir, '404.html'), html);
