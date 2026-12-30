@@ -14,7 +14,7 @@ async function call(method, path, body) {
     // Access answers an expired sign-in with a redirect to its login page, which must not be followed here.
     res = await fetch(`/up/api/${path}`, { method, redirect: 'manual', body: picture || body === undefined ? body : JSON.stringify(body), headers: body === undefined ? {} : { 'Content-Type': picture ? body.type : 'application/json' } });
   } catch { throw new Error('No connection. Check your internet and try again.'); }
-  if (res.type === 'opaqueredirect' || res.status === 403) throw new Error('You have been signed out. Reload the page to sign in again.');
+  if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) throw new Error('You have been signed out. Reload the page to sign in again.');
   const out = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
   return out;
@@ -155,24 +155,35 @@ async function toLogo({ c, x, px, corners }, cut) {
 /* The two forms */
 function setUpForm(dialog, save) {
   const form = $('form', dialog), error = $('.error', dialog), buttons = [...dialog.querySelectorAll('.foot button')], go = $('[value="save"]', dialog);
-  let busy = false;
+  let busy = false, changed = false;
+  const fields = [...form.children].filter(e => !e.matches('.foot, .error'));
+  const leave = () => !busy && (!changed || confirm('Close without saving? Your changes will be lost.'));
   const work = async (text, action) => {
     if (busy) return;
-    busy = true; error.textContent = ''; go.textContent = text; buttons.forEach(b => { b.disabled = true; });
-    try { return await action(t => { go.textContent = t; }); } catch (e) { error.textContent = e.message; error.scrollIntoView({ block: 'nearest' }); } finally { busy = false; go.textContent = 'Save'; buttons.forEach(b => { b.disabled = false; }); }
+    // Nothing can be edited meanwhile: a picture moved or removed during the upload would end up in the wrong place.
+    busy = true; fields.forEach(f => { f.inert = true; }); error.textContent = ''; go.textContent = text; buttons.forEach(b => { b.disabled = true; });
+    try { return await action(t => { go.textContent = t; }); } catch (e) { error.textContent = e.message; error.scrollIntoView({ block: 'nearest' }); } finally { busy = false; fields.forEach(f => { f.inert = false; }); go.textContent = 'Save'; buttons.forEach(b => { b.disabled = false; }); }
   };
-  form.addEventListener('submit', e => { e.preventDefault(); work('Saving…', save); });
-  $('.cancel', dialog).addEventListener('click', () => dialog.close());
-  dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
-  return { form, work, open(title, values) { form.reset(); error.textContent = ''; $('h2', dialog).textContent = title; for (const [k, v] of Object.entries(values)) { const f = form.elements[k]; if (f.type === 'checkbox') f.checked = v; else f.value = v; } dialog.showModal(); dialog.scrollTop = 0; } };
+  form.addEventListener('submit', e => { e.preventDefault(); work('Saving…', async tell => { await save(tell); changed = false; busy = false; dialog.close(); }); });
+  $('.cancel', dialog).addEventListener('click', () => { if (leave()) { changed = false; dialog.close(); } });
+  dialog.addEventListener('cancel', e => { if (leave()) changed = false; else e.preventDefault(); });
+  // A browser lets a second Esc through whatever "cancel" says: put the form back.
+  dialog.addEventListener('close', () => { if (busy || changed) dialog.showModal(); });
+  form.addEventListener('input', () => { changed = true; });
+  dialog.addEventListener('click', e => { if (e.target.closest('.pages button')) changed = true; });
+  addEventListener('beforeunload', e => { if (busy || changed) e.preventDefault(); });
+  return { form, work, open(title, values) { form.reset(); changed = false; error.textContent = ''; $('h2', dialog).textContent = title; for (const [k, v] of Object.entries(values)) { const f = form.elements[k]; if (f.type === 'checkbox') f.checked = v; else f.value = v; } dialog.showModal(); dialog.scrollTop = 0; } };
 }
 const onFile = (id, action) => $(id).addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) action(files); });
-const send = (kind, id, body) => call(id ? 'PUT' : 'POST', id ? `${kind}/${id}` : kind, body);
+// was: the entry as it was when the form was opened, so that a change made meanwhile by another admin is not overwritten.
+const send = (kind, row, body) => (row ? call('PUT', `${kind}/${row.id}`, { ...body, was: row }) : call('POST', kind, body));
 
+const MAX_PAGES = 60;   // as in worker/admin.mjs
 let editing = null, cover = null, pages = [];
 const project = setUpForm($('#project'), async tell => {
   const f = project.form.elements;
   if (!cover) throw new Error('Choose a main picture.');
+  if (pages.length > MAX_PAGES) throw new Error(`A case study can have ${MAX_PAGES} pictures at most; this one has ${pages.length}. Remove some first.`);
   const total = [cover, ...pages].filter(p => p.blob).length;
   let done = 0;
   // Each uploaded picture is remembered at once: after a failure, Save carries on from there.
@@ -180,8 +191,8 @@ const project = setUpForm($('#project'), async tell => {
   cover = await put(cover);
   for (let i = 0; i < pages.length; i++) pages[i] = await put(pages[i]);
   tell('Saving…');
-  data = await send('projects', editing?.id, { title: f.title.value, summary: f.summary.value, visible: f.visible.checked, cover: cover.src, pages: pages.map(({ src, w, h }) => ({ src, w, h })) });
-  $('#project').close(); draw(); say(`“${f.title.value.trim()}” is saved${f.visible.checked ? ' and live' : ''}.`);
+  data = await send('projects', editing, { title: f.title.value, summary: f.summary.value, visible: f.visible.checked, cover: cover.src, pages: pages.map(({ src, w, h }) => ({ src, w, h })) });
+  draw(); say(`“${f.title.value.trim()}” is saved${f.visible.checked ? ' and live' : ''}.`);
 });
 function drawCover() { $('#cover').replaceChildren(...(cover ? [el('img', { src: cover.src, alt: 'Main picture' })] : [])); }
 function drawPages() {
@@ -202,7 +213,7 @@ onFile('#pages-file', files => project.work('Reading…', async () => {
   // page-2 before page-10.
   files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   for (const file of files) { pages.push(...await toPages(file)); drawPages(); }
-  if (pages.length > 60) throw new Error(`That makes ${pages.length} pictures; a case study can have 60 at most. Remove some before saving.`);
+  if (pages.length > MAX_PAGES) throw new Error(`That makes ${pages.length} pictures; a case study can have ${MAX_PAGES} at most. Remove some before saving.`);
 }));
 
 let logo = null, source = null;
@@ -212,8 +223,8 @@ const client = setUpForm($('#client'), async tell => {
   tell('Uploading…');
   logo = await upload(logo);
   const name = client.form.elements.name.value;
-  data = await send('clients', editing?.id, { name, logo: logo.src, w: logo.w, h: logo.h });
-  $('#client').close(); draw(); say(`“${name.trim()}” is saved and live.`);
+  data = await send('clients', editing, { name, logo: logo.src, w: logo.w, h: logo.h });
+  draw(); say(`“${name.trim()}” is saved and live.`);
 });
 function drawLogo() { $('#logo').replaceChildren(...(logo ? [el('img', { src: logo.src, alt: 'Logo as shown on the site' })] : [])); }
 function editClient(c) {

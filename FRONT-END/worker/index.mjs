@@ -41,7 +41,7 @@ async function media(request, env, ctx, path) {
   const cache = caches.default, key = new Request(new URL(path, request.url));
   const hit = await cache.match(key);
   if (hit) return hit;
-  const { value, metadata } = await env.MEDIA.getWithMetadata(name, 'stream');
+  const { value, metadata } = env.MEDIA ? await env.MEDIA.getWithMetadata(name, 'stream') : {};   // none in test versions
   if (!value) return new Response('Not found', { status: 404 });
   // A replaced picture gets a new name, so a name's content never changes.
   const res = new Response(value, { headers: { 'Content-Type': metadata?.type || 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
@@ -62,6 +62,7 @@ async function portal(request, env, path) {
     for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
     return res;
   }
+  if (path === '/up/') return new Response(null, { status: 302, headers: { ...headers, Location: '/up' } });
   if (path !== '/up') return say(404, 'Not found');
   const page = await plain(env, new URL(request.url), '/up');
   const res = new Response(page.body, page);

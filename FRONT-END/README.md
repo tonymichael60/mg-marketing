@@ -19,8 +19,10 @@ Signed-in admins add, edit, reorder, hide and delete projects and client logos t
 
 Until this is done the site works as before: `/up` says it is not set up, and "Send by email" opens the visitor's email app.
 
+Do all of it in the Cloudflare account that has the domain `mediagroots.com`. Two accounts build this repository, each with its own `mg-marketing` Worker and its own production branch (Settings > Build > Branch control); the site goes live from that account's branch.
+
 1. **Sign-in.** Zero Trust > Access controls > Applications > Create new application > Self-hosted and private > Add public hostname: domain `mediagroots.com`, path `up`. Add a policy with the action **Allow** and the rule **Emails**, listing each admin's address. Never use "Everyone" here: whoever passes this policy can edit the site. To sign in with a code sent by email, first add **One-time PIN** under Zero Trust > Integrations > Identity providers.
-2. **Email.** Compute > Email Service > Email Routing > Destination addresses: add `mediagroots@gmail.com` and press the link in the email Cloudflare sends. (A different inbox: change `ENQUIRY_TO` in `wrangler.jsonc`.)
+2. **Email.** Compute > Email Service > Email Routing > Destination addresses: add `mediagroots@gmail.com` and press the link in the email Cloudflare sends. (A different inbox: change `ENQUIRY_TO` in `wrangler.jsonc`.) The domain already uses Email Routing, which is enough for this. If the Worker's log still says the sender domain is not available, add the domain under Email Sending as well.
 3. **Bots.** Turnstile > Add widget, hostname `mediagroots.com`. It gives a site key and a secret key.
 4. **Settings.** Workers & Pages > mg-marketing > Settings > Variables and Secrets. Add these, then deploy:
 

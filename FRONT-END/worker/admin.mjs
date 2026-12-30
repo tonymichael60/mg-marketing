@@ -39,7 +39,10 @@ export async function admin(request, env, path) {
       keepOne(before, table, row, false);
       await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(row.id).run();
     } else if (method === 'POST' || method === 'PUT') {
-      await (table === 'projects' ? saveProject : saveClient)(db, await request.json(), row, before);
+      const d = await request.json();
+      need(d && typeof d === 'object', 'That could not be read.');
+      need(!row || same(row, d.was), 'Someone else changed this meanwhile. Copy what you need, reload the page and try again.');
+      await (table === 'projects' ? saveProject : saveClient)(db, d, row, before);
     } else return reply({ error: 'Not found.' }, 404);
     const after = await readAll(env);
     await tidy(env, before, after);
@@ -51,6 +54,9 @@ export async function admin(request, env, path) {
   }
 }
 
+// Everything but the place in the list, which moving other entries changes too.
+const same = (a, b) => { const rest = ({ position, ...r }) => JSON.stringify(r); return !!b && typeof b === 'object' && rest(a) === rest(b); };
+
 // The Work and Clients sections are built around having something to show.
 function keepOne(before, table, row, staysVisible) {
   const others = before[table].filter(r => r.id !== row.id && (table === 'clients' || r.visible));
@@ -58,7 +64,6 @@ function keepOne(before, table, row, staysVisible) {
 }
 
 async function saveProject(db, d, row, before) {
-  need(d && typeof d === 'object', 'That could not be read.');
   const title = text(d.title, 90, 'The project name'), cover = picture(d.cover, 'The main picture'), visible = d.visible !== false;
   const summary = typeof d.summary === 'string' ? d.summary.trim() : '';
   need(summary.length <= 5000, 'The text is too long (5000 characters at most).');
@@ -79,7 +84,6 @@ async function saveProject(db, d, row, before) {
 }
 
 async function saveClient(db, d, row, before) {
-  need(d && typeof d === 'object', 'That could not be read.');
   const values = [text(d.name, 80, 'The client name'), picture(d.logo, 'The logo'), size(d.w), size(d.h)];
   if (row) await db.prepare('UPDATE clients SET name = ?, logo = ?, w = ?, h = ? WHERE id = ?').bind(...values, row.id).run();
   else await db.prepare('INSERT INTO clients (name, logo, w, h, position) VALUES (?, ?, ?, ?, ?)').bind(...values, Math.max(0, ...before.clients.map(c => c.position)) + 1).run();

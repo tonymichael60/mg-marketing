@@ -20,5 +20,7 @@
     "ENQUIRY_FROM": "website@mediagroots.com"
   },
   // ACCESS_TEAM, ACCESS_AUD, TURNSTILE_SITEKEY and TURNSTILE_SECRET are set in the Cloudflare dashboard; this keeps them.
-  "keep_vars": true
+  "keep_vars": true,
+  // Test versions of other branches get no database, pictures or email, so they show the static site and cannot change the live one.
+  "previews": {}
 }
