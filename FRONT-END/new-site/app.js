@@ -228,10 +228,10 @@
   const veil = document.createElement('div');
   veil.className = 'jump-veil';
   body.appendChild(veil);
-  $$('.top a[href^="#"], #menu a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const target = document.querySelector(a.getAttribute('href'));
-    if (!target) return;
-    e.preventDefault();
+  /* Every part has its own address (/about, /work ...) and each of them serves the whole page: a link jumps to its
+     section and puts the address in the bar, so scrolling carries on from there. About is the hero. */
+  const PARTS = { '/': 'home', '/about': 'home', '/services': 'services', '/work': 'work', '/clients': 'clients', '/faq': 'faq', '/contact': 'contact' };
+  const jump = target => {
     const y = secTop(target);
     if (reduce) { scrollTo({ top: y, behavior: 'instant' }); return; }
     veil.style.background = (target.closest('.sec') || target).dataset.bg || '#000B18';
@@ -242,7 +242,21 @@
       frame();
       requestAnimationFrame(() => veil.classList.remove('is-on'));
     }, 260);
+  };
+  const markCurrent = () => $$('.top__nav a, #menu a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === location.pathname));
+  $$('.top a, #menu a').forEach(a => a.addEventListener('click', e => {
+    const href = a.getAttribute('href');
+    const id = href.startsWith('#') ? href.slice(1) : PARTS[href];
+    const target = id && document.getElementById(id);
+    // A new tab or window, or a section this page does not have (404): the browser follows the link.
+    if (!target || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const path = href.startsWith('/') ? href : id === 'home' ? '/' : `/${id}`;
+    if (location.pathname !== path) history.pushState(null, '', path);
+    markCurrent();
+    jump(target);
   }));
+  addEventListener('popstate', () => { const target = document.getElementById(PARTS[location.pathname]); if (target) { markCurrent(); jump(target); } });
   $$('.index__top').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     if (reduce) scrollTo({ top: 0, behavior: 'instant' }); else glide(0, Math.min(1600, 700 + scrollY * 0.04));
@@ -664,4 +678,13 @@
   rest();
   addEventListener('resize', request);
   frame();
+
+  // Opened at a part's own address: start at that section. A refresh or Back keeps the browser's own position.
+  const first = !location.hash && PARTS[location.pathname] !== 'home' && document.getElementById(PARTS[location.pathname]);
+  if (first && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const go = () => { scrollTo({ top: secTop(first), behavior: 'instant' }); frame(); return scrollY; };
+    const at = go();
+    // Sizes can still settle while pictures and fonts arrive: line up again, unless the reader has moved.
+    if (document.readyState !== 'complete') addEventListener('load', () => { if (Math.abs(scrollY - at) < 2) go(); }, { once: true });
+  }
 })();

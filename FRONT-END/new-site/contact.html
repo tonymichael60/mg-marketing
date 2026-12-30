@@ -77,16 +77,16 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="top">
-    <a class="top__logo" href="/" aria-label="MediaGroots home">
+    <a class="top__logo" href="#home" aria-label="MediaGroots home">
       <img src="/assets/mg-logo.png" alt="" width="1208" height="160">
     </a>
     <!-- The menu as a header bar on wide screens; below 1180px it folds back into the Menu button and overlay. -->
     <nav class="top__nav" aria-label="Sections">
-      <a href="/#home">About</a>
-      <a href="/#services">Services</a>
-      <a href="/#work">Work</a>
-      <a href="/#clients">Clients</a>
-      <a href="/#faq">FAQ</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/work">Work</a>
+      <a href="/clients">Clients</a>
+      <a href="/faq">FAQ</a>
     </nav>
     <div class="top__end">
       <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
@@ -98,12 +98,12 @@
     <!-- Each part of the site also has its own page (generated from this file by scripts/new-site-pages.mjs). -->
     <ol>
       <li><a href="/">Home</a></li>
-      <li><a href="/#home">About</a></li>
-      <li><a href="/#services">Services</a></li>
-      <li><a href="/#work">Work</a></li>
-      <li><a href="/#clients">Clients</a></li>
-      <li><a href="/#faq">FAQ</a></li>
-      <li><a href="/#contact" aria-current="page">Contact</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/services">Services</a></li>
+      <li><a href="/work">Work</a></li>
+      <li><a href="/clients">Clients</a></li>
+      <li><a href="/faq">FAQ</a></li>
+      <li><a href="/contact" aria-current="page">Contact</a></li>
     </ol>
   </nav>
 
@@ -111,6 +111,323 @@
   <aside class="index"><span class="index__bar" aria-hidden="true"><i></i></span><ol aria-hidden="true"></ol><a class="index__top" href="#home" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg><span>Top</span></a></aside>
 
   <main>
+    <!-- 1. Hero -->
+    <section class="sec hero" id="home" data-label="Home" data-bg="#000B18" data-fg="light" data-aura="#0052A2,#000B18,#4d8fd6">
+      <h2 class="hero__title">
+        <span class="hero__line">Great</span>
+        <span class="hero__line hero__line--in2">brands grow</span>
+        <span class="hero__line">from <span class="hero__pill" aria-hidden="true"><svg viewBox="0 0 48 24"><path class="hero__spark" d="M4 19 L15 11 L22 15 L36 6"/><path class="hero__spark-tip" d="M29 5.5 L37 5.5 L37 13.5"/></svg></span></span>
+        <span class="hero__line hero__line--in1"><span class="hero__accent">deep roots.</span></span>
+      </h2>
+      <!-- The MG mark in glass: the supplied render (assets/mg-glass.webp, its black backdrop baked out to transparency so it drops
+           into the page) with a liquid-glass layer laid exactly over the letters (the SVG's viewBox maps the mark's
+           own coordinates onto the picture): a 10% white body, a soft swell in from every edge, and a bevel — light
+           along the top-left edges, a cool bounce along the bottom-right ones (each band is the shape minus a shifted
+           copy of itself). Decorative; hidden below 1180px. -->
+      <!-- Background light on the right: glass rings with blue rims, kept off the logo itself. -->
+      <div class="hero__rings" aria-hidden="true"><i></i><i></i></div>
+      <div class="hero__glass" aria-hidden="true">
+        <img src="assets/mg-glass.webp" alt="" width="1240" height="760">
+        <svg viewBox="-201 22 2335 1431">
+          <defs>
+            <clipPath id="mark-clip"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></clipPath>
+            <mask id="mark-top" maskUnits="userSpaceOnUse" x="-201" y="22" width="2335" height="1431"><g fill="#fff"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g><g fill="#000" transform="translate(8 12)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></mask>
+            <mask id="mark-bottom" maskUnits="userSpaceOnUse" x="-201" y="22" width="2335" height="1431"><g fill="#fff"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g><g fill="#000" transform="translate(-7 -10)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></mask>
+            <filter id="mark-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="20"/></filter>
+            <filter id="mark-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>
+            <linearGradient id="mark-shine" x1="0" y1="0" x2="1" y2="0.45"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.22" stop-color="#eaf3ff" stop-opacity="0.02"/><stop offset="0.38" stop-color="#eaf3ff" stop-opacity="0.09"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.17"/><stop offset="0.62" stop-color="#eaf3ff" stop-opacity="0.09"/><stop offset="0.78" stop-color="#eaf3ff" stop-opacity="0.02"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="mark-body" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.14"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0.07"/></linearGradient>
+          </defs>
+          <g class="glass-body"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g>
+          <g clip-path="url(#mark-clip)">
+            <!-- Glare: a soft diagonal band of light that follows the pointer across the glass while it is over the logo
+                 (app.js). -->
+            <rect class="glass-shine" x="-2300" y="22" width="2000" height="1431" fill="url(#mark-shine)"/>
+            <g class="glass-swell" filter="url(#mark-soft)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g>
+            <g filter="url(#mark-blur)"><g class="glass-light" mask="url(#mark-top)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></g>
+            <g filter="url(#mark-blur)"><g class="glass-bounce" mask="url(#mark-bottom)"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></g></g>
+          </g>
+        </svg>
+      </div>
+      <!-- Foot of the hero: the About copy and the tags on the left, the calls to action on the right. -->
+      <div class="hero__foot">
+        <div class="hero__about">
+          <p>We plant strategy, grow content and scale campaigns that turn attention into revenue. Performance marketing, AI video and automation, measured in customers, not likes.</p>
+          <div class="hero__meta"><span class="hero__tags">Plant · Grow · Scale</span><span>Thodupuzha · Kerala · IN</span></div>
+        </div>
+        <div class="hero__ctas">
+          <a data-enquire class="btn btn--solid" href="#contact">Start a project <span aria-hidden="true">→</span></a>
+          <a class="btn btn--line" href="#work">See our work</a>
+        </div>
+      </div>
+      <!-- Services ticker along the bottom of the hero: the list five times, so it covers wide screens and loops without a seam; the copy is hidden
+           from screen readers. -->
+      <div class="ticker" aria-label="Services">
+        <div class="ticker__track">
+          <div class="ticker__set"><span>Google <i>Ads</i></span><span>Meta Ads</span><span>SEO &amp; <i>AEO</i></span><span>AI <i>Automation</i></span><span>Website Development</span><span>App <i>Development</i></span><span>Conversion API</span><span>AI Video <i>Studio</i></span><span>Social Media</span><span>Brand <i>Identity</i></span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Google <i>Ads</i></span><span>Meta Ads</span><span>SEO &amp; <i>AEO</i></span><span>AI <i>Automation</i></span><span>Website Development</span><span>App <i>Development</i></span><span>Conversion API</span><span>AI Video <i>Studio</i></span><span>Social Media</span><span>Brand <i>Identity</i></span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Google <i>Ads</i></span><span>Meta Ads</span><span>SEO &amp; <i>AEO</i></span><span>AI <i>Automation</i></span><span>Website Development</span><span>App <i>Development</i></span><span>Conversion API</span><span>AI Video <i>Studio</i></span><span>Social Media</span><span>Brand <i>Identity</i></span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Google <i>Ads</i></span><span>Meta Ads</span><span>SEO &amp; <i>AEO</i></span><span>AI <i>Automation</i></span><span>Website Development</span><span>App <i>Development</i></span><span>Conversion API</span><span>AI Video <i>Studio</i></span><span>Social Media</span><span>Brand <i>Identity</i></span></div>
+          <div class="ticker__set" aria-hidden="true"><span>Google <i>Ads</i></span><span>Meta Ads</span><span>SEO &amp; <i>AEO</i></span><span>AI <i>Automation</i></span><span>Website Development</span><span>App <i>Development</i></span><span>Conversion API</span><span>AI Video <i>Studio</i></span><span>Social Media</span><span>Brand <i>Identity</i></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. What we do: pinned list, the active discipline lit in the centre, with an index of all ten on the left. -->
+    <section class="sec services" id="services" data-label="Services" data-bg="#00264D" data-fg="light" data-aura="#4d8fd6,#000B18,#7fb2ea">
+      <div class="services__pin">
+        <!-- Index of the ten services: a rail fills as the list scrolls, the centred service is lit, the counter
+             follows it. Each name jumps to its place in the list. -->
+        <nav class="svc-index" aria-label="Service index">
+          <ol>
+            <i class="svc-index__rail" aria-hidden="true"></i>
+            <li><a href="#services" data-i="0"><span>01</span>Google &amp; Meta Ads</a></li>
+            <li><a href="#services" data-i="1"><span>02</span>Conversion API &amp; Tracking</a></li>
+            <li><a href="#services" data-i="2"><span>03</span>Social Media</a></li>
+            <li><a href="#services" data-i="3"><span>04</span>SEO &amp; AEO</a></li>
+            <li><a href="#services" data-i="4"><span>05</span>Conversion Copy</a></li>
+            <li><a href="#services" data-i="5"><span>06</span>AI Video Studio</a></li>
+            <li><a href="#services" data-i="6"><span>07</span>Brand Identity</a></li>
+            <li><a href="#services" data-i="7"><span>08</span>Website Development</a></li>
+            <li><a href="#services" data-i="8"><span>09</span>App Development</a></li>
+            <li><a href="#services" data-i="9"><span>10</span>AI Automation</a></li>
+          </ol>
+          <div class="svc-index__foot"><span class="svc-index__count">01 / 10</span><span>One plan</span></div>
+        </nav>
+        <!-- The big list, and under the centred service its short description (headline, line, tags). The services
+             below make room for it as the list scrolls. -->
+        <div class="services__stage">
+          <ol class="services__list">
+            <li data-group="0">Google &amp; Meta Ads</li>
+            <li data-group="0">Conversion API &amp; Tracking</li>
+            <li data-group="0">Social Media</li>
+            <li data-group="0">SEO &amp; AEO</li>
+            <li data-group="0">Conversion Copy</li>
+            <li data-group="1">AI Video Studio</li>
+            <li data-group="1">Brand Identity</li>
+            <li data-group="2">Website Development</li>
+            <li data-group="2">App Development</li>
+            <li data-group="2">AI Automation</li>
+          </ol>
+          <div class="svc-desc">
+            <h2>Ads engineered for <em>profit,</em> not clicks.</h2>
+            <p>We build acquisition systems around cost per customer and return on spend. Google Ads and Meta Ads run with clean tracking, relentless testing and budget that follows the winners.</p>
+            <ul><li>Google Ads</li><li>Meta Ads</li><li>YouTube</li><li>Retargeting</li><li>Lead generation</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>Know what every <em>rupee</em> really buys.</h2>
+            <p>Server-side tracking with Meta Conversion API and Google enhanced conversions, so your ads see real sales and leads even when cookies and iOS privacy hide them.</p>
+            <ul><li>Meta Conversion API</li><li>Google Tag Manager</li><li>GA4</li><li>Enhanced conversions</li><li>Dashboards</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>A feed that feeds your <em>pipeline.</em></h2>
+            <p>Consistent, scroll-stopping presence on the platforms your customers actually live on, planned around business goals, not a template calendar.</p>
+            <ul><li>Instagram</li><li>Facebook</li><li>LinkedIn</li><li>YouTube Shorts</li><li>X</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>Be the answer, not just a <em>result.</em></h2>
+            <p>People now ask AI before they search. We structure your content so ChatGPT, Perplexity and Google AI Overviews understand, trust and cite you, on top of solid classic SEO.</p>
+            <ul><li>Answer engine optimisation</li><li>Technical SEO</li><li>Local SEO</li><li>Content</li><li>Authority</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>Words that <em>sell</em> while you sleep.</h2>
+            <p>Landing pages, email sequences, ad hooks and scripts written for human psychology, not algorithms.</p>
+            <ul><li>Landing copy</li><li>Email flows</li><li>Ad hooks</li><li>Video scripts</li><li>Lead magnets</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>Cinematic content at the <em>speed of AI.</em></h2>
+            <p>Ads, reels, explainers and brand films produced with AI-assisted workflows. Studio quality in days, not weeks, at a fraction of a traditional shoot.</p>
+            <ul><li>AI ads</li><li>Faceless reels</li><li>Explainers</li><li>Product demos</li><li>Brand films</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>A brand people <em>remember.</em></h2>
+            <p>Positioning, identity and collateral designed as one coherent system, so you look as good as the work you do.</p>
+            <ul><li>Logo &amp; mark</li><li>Typography</li><li>Colour system</li><li>Guidelines</li><li>Pitch decks</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>Websites that <em>convert</em> the traffic we send.</h2>
+            <p>Fast, beautiful, conversion-first websites and landing pages, built to load in a blink and turn visitors into enquiries.</p>
+            <ul><li>Business websites</li><li>Landing pages</li><li>E-commerce</li><li>SEO-ready build</li><li>Analytics</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>Apps your customers <em>keep</em> on their phone.</h2>
+            <p>iOS, Android and web apps built around one business goal, from booking and ordering to dashboards and customer portals, fast to ship and ready to scale.</p>
+            <ul><li>iOS &amp; Android</li><li>Web apps</li><li>Booking &amp; ordering</li><li>Dashboards</li><li>APIs</li></ul>
+          </div>
+          <div class="svc-desc">
+            <h2>Let the systems do the <em>busywork.</em></h2>
+            <p>AI workflows and integrations that capture leads, follow up, report and remind, so your team spends its time on the work that grows the business.</p>
+            <ul><li>CRM</li><li>WhatsApp</li><li>Email flows</li><li>AI agents</li><li>Dashboards</li></ul>
+          </div>
+        </div>
+        <p class="services__note">Ten disciplines. One plan. One team.</p>
+      </div>
+    </section>
+
+    <!-- 4. Featured work: "Latest work", three project cards in a row, pinned; then the middle card zooms up
+         into the MG mark scene. -->
+    <section class="sec work" id="work" data-label="Work" data-bg="#000000" data-fg="light" data-aura="#0052A2,#02386E,#4d8fd6">
+      <div class="work__pin">
+        <div class="work__head">
+          <h2>Latest <em>work</em></h2>
+          <a class="work__all" href="/work">Browse all <span aria-hidden="true">→</span></a>
+        </div>
+        <!-- Project row: slides left on its own in a loop and pauses while the pointer is on it. The six projects are
+             listed twice (the copy hidden from screen readers) so the loop has no seam. To add a project picture, put
+             the image in assets/ and replace that card's "work__img--empty" figure (in both lists) with an <img>. -->
+        <div class="work__cards">
+          <div class="work__row">
+            <div class="work__track">
+              <div class="work__set">
+                <article class="work__card"><a href="/contact" aria-current="page"><figure class="work__img"><img src="assets/work-mindly.webp" alt="Mindly website" loading="lazy" width="1112" height="752"></figure><h3>Mindly website</h3></a></article>
+                <article class="work__card"><a href="/contact" aria-current="page"><figure class="work__img"><img src="assets/work-railroad.webp" alt="Railroad.ai landing page" loading="lazy" width="1200" height="776"></figure><h3>Railroad.ai landing page</h3></a></article>
+                <article class="work__card"><a href="/contact" aria-current="page"><figure class="work__img"><img src="assets/work-hydraoo.webp" alt="Hydraoo website" loading="lazy" width="1200" height="750"></figure><h3>Hydraoo website</h3></a></article>
+                <article class="work__card"><a href="/contact" aria-current="page"><figure class="work__img"><img src="assets/work-regatta.webp" alt="Grand Regatta website" loading="lazy" width="736" height="449"></figure><h3>Grand Regatta website</h3></a></article>
+                <article class="work__card"><a href="/contact" aria-current="page"><figure class="work__img"><img src="assets/work-jesko.webp" alt="Jesko Jets website" loading="lazy" width="890" height="538"></figure><h3>Jesko Jets website</h3></a></article>
+                <article class="work__card"><a href="/contact" aria-current="page"><figure class="work__img"><img src="assets/work-pace.webp" alt="PACE aircraft configurator" loading="lazy" width="1000" height="627"></figure><h3>PACE aircraft configurator</h3></a></article>
+              </div>
+              <div class="work__set" aria-hidden="true">
+                <article class="work__card"><a href="#contact" tabindex="-1"><figure class="work__img"><img src="assets/work-mindly.webp" alt="Mindly website design by MediaGroots" loading="lazy" width="1112" height="752"></figure><h3>Mindly website</h3></a></article>
+                <article class="work__card"><a href="#contact" tabindex="-1"><figure class="work__img"><img src="assets/work-railroad.webp" alt="Railroad.ai landing page design by MediaGroots" loading="lazy" width="1200" height="776"></figure><h3>Railroad.ai landing page</h3></a></article>
+                <article class="work__card"><a href="#contact" tabindex="-1"><figure class="work__img"><img src="assets/work-hydraoo.webp" alt="Hydraoo website design by MediaGroots" loading="lazy" width="1200" height="750"></figure><h3>Hydraoo website</h3></a></article>
+                <article class="work__card"><a href="#contact" tabindex="-1"><figure class="work__img"><img src="assets/work-regatta.webp" alt="Grand Regatta website design by MediaGroots" loading="lazy" width="736" height="449"></figure><h3>Grand Regatta website</h3></a></article>
+                <article class="work__card"><a href="#contact" tabindex="-1"><figure class="work__img"><img src="assets/work-jesko.webp" alt="Jesko Jets website design by MediaGroots" loading="lazy" width="890" height="538"></figure><h3>Jesko Jets website</h3></a></article>
+                <article class="work__card"><a href="#contact" tabindex="-1"><figure class="work__img"><img src="assets/work-pace.webp" alt="PACE aircraft configurator web app by MediaGroots" loading="lazy" width="1000" height="627"></figure><h3>PACE aircraft configurator</h3></a></article>
+              </div>
+            </div>
+          </div>
+          <!-- The zooming card. Hidden until the end of Work: then it is placed exactly over the project card nearest
+               the centre of the screen, takes that project's picture, and zooms into the MG scene with the water
+               effect (water.js). Add each new project picture here too. -->
+          <div class="work__img work__media" aria-hidden="true"><img src="assets/work-mindly.webp" alt="" loading="lazy" width="1112" height="752"><img src="assets/work-railroad.webp" alt="" loading="lazy" width="1200" height="776"><img src="assets/work-hydraoo.webp" alt="" loading="lazy" width="1200" height="750"><img src="assets/work-regatta.webp" alt="" loading="lazy" width="736" height="449"><img src="assets/work-jesko.webp" alt="" loading="lazy" width="890" height="538"><img src="assets/work-pace.webp" alt="" loading="lazy" width="1000" height="627"></div>
+        </div>
+        <!-- After the cards: the MG mark sweeps up and the screen turns pale. -->
+        <div class="work__brand">
+          <div class="wb-pale" aria-hidden="true"></div>
+          <div class="wb-wipe" aria-hidden="true"><svg viewBox="172 333 1589 806"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Clients (after jamiewindell.com's logo wall): two rows of client logos in bordered tiles drifting in
+         opposite directions, faded at both ends. Hovering the rows pauses them; the tile under the pointer lights
+         up and its logo grows a little. Each row is its set of logos twice over, so the loop has no
+         seam: to add a client, add its logo to every copy in both rows. -->
+    <section class="sec clients" id="clients" data-label="Clients" data-bg="#00264D" data-fg="light" data-aura="#0052A2,#000B18,#4d8fd6">
+      <div class="clients__inner">
+        <div class="clients__head" data-reveal>
+          <p class="clients__tag">( Clients )</p>
+          <h2 class="clients__title">Trusted by 100+ brands</h2>
+          <p class="clients__note">From family businesses to fast-growing academies. We grow them like our own.</p>
+        </div>
+        <div class="logo-rows">
+          <div class="logo-row">
+          <ul class="logo-track" style="--n:12">
+            <li><img src="assets/client-aroma-prime.png" alt="Aroma Prime logo" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="Padathil Stays logo" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-pure-gold.png" alt="Pure Gold logo" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-tripips.png" alt="Tripips Academy logo" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-conztek.png" alt="Conztek Academy logo" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-oyster.png" alt="Oyster Gypsum logo" loading="lazy" width="342" height="218"></li>
+            <li aria-hidden="true"><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li aria-hidden="true"><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li aria-hidden="true"><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li aria-hidden="true"><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li aria-hidden="true"><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li aria-hidden="true"><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li aria-hidden="true"><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li aria-hidden="true"><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li aria-hidden="true"><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li aria-hidden="true"><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li aria-hidden="true"><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li aria-hidden="true"><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li aria-hidden="true"><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li aria-hidden="true"><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li aria-hidden="true"><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li aria-hidden="true"><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li aria-hidden="true"><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li aria-hidden="true"><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+          </ul>
+          </div>
+          <div class="logo-row">
+          <ul class="logo-track logo-track--right" style="--n:12" aria-hidden="true">
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+          </ul>
+          </div>
+          <div class="logo-row">
+          <ul class="logo-track logo-track--slow" style="--n:12" aria-hidden="true">
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+            <li><img src="assets/client-pure-gold.png" alt="" loading="lazy" width="230" height="230"></li>
+            <li><img src="assets/client-oyster.png" alt="" loading="lazy" width="342" height="218"></li>
+            <li><img src="assets/client-padathil-stays.png" alt="" loading="lazy" width="197" height="217"></li>
+            <li><img src="assets/client-conztek.png" alt="" loading="lazy" width="365" height="365"></li>
+            <li><img src="assets/client-aroma-prime.png" alt="" loading="lazy" width="162" height="162"></li>
+            <li><img src="assets/client-tripips.png" alt="" loading="lazy" width="818" height="657"></li>
+          </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FAQ -->
+    <section class="sec faq" id="faq" data-label="FAQ" data-bg="#00264D" data-fg="light" data-aura="#4d8fd6,#000B18,#0052A2">
+      <div class="faq__head" data-reveal>
+        <p class="faq__tag">( FAQ )</p>
+        <h2 class="faq__title">Questions, <i>answered</i></h2>
+      </div>
+      <div class="faq__list">
+        <details data-reveal><summary>What does MediaGroots do?</summary><p>MediaGroots is a digital marketing and growth studio in Kerala. We run Google Ads and Meta Ads, SEO and answer-engine optimisation, Conversion API tracking, AI automation, AI video, website development and app development, as one plan with one team.</p></details>
+        <details data-reveal><summary>Which cities and countries do you work in?</summary><p>We are based in Thodupuzha, Kerala, and work with brands across India, including Kochi, Mumbai, Bangalore, Mysore and Delhi, and in Dubai and the UAE, the UK and Canada. Everything runs remotely, with calls in your time zone.</p></details>
+        <details data-reveal><summary>How much do Google Ads and Meta Ads management cost?</summary><p>It depends on your goals, markets and monthly ad budget. Ad spend is paid directly to Google and Meta; our management fee is agreed upfront. Call or email us for a clear proposal after a short discovery call.</p></details>
+        <details data-reveal><summary>What is Conversion API and do I need it?</summary><p>Conversion API (CAPI) sends your sales and leads to Meta and Google from your server, so tracking still works when browsers and iOS privacy block cookies. If you run paid ads, it makes your reporting and your ad optimisation far more accurate.</p></details>
+        <details data-reveal><summary>How long does SEO take to show results?</summary><p>Local and low-competition searches can move in weeks; competitive terms usually take three to six months of steady work. We track rankings, enquiries and revenue, and we never promise a ranking we cannot control.</p></details>
+        <details data-reveal><summary>Do you build websites and mobile apps?</summary><p>Yes. We design and build fast, conversion-focused websites and iOS, Android and web apps, with SEO structure and tracking set up from day one.</p></details>
+        <details data-reveal><summary>How do we get started?</summary><p>Call +91 95441 95766 or email mediagroots@gmail.com. We start with a discovery call, map your goals and budget, then send a plan you can say yes or no to.</p></details>
+      </div>
+    </section>
+
+    <!-- 7. Contact: the closing screen. Pale blue, "Let's grow together" with the call to action and contact details
+         on the right; the tagline centred below; along the bottom line, the office crew walks about (crew.js). -->
     <section class="sec contact" id="contact" data-label="Contact" data-bg="#dbe6f7" data-fg="dark" data-aura="#b9d2f0,#dbe6f7,#9cc4ef">
       <p class="contact__tag">( Next step )</p>
       <div class="contact__row">
@@ -169,7 +486,7 @@
 
 
   <script src="water.js?v=9e8cdedc2b" defer></script>
-  <script src="app.js?v=e04acd1502" defer></script>
+  <script src="app.js?v=062ae4a03f" defer></script>
   <script src="crew.js?v=4cba92b375" defer></script>
 </body>
 </html>
