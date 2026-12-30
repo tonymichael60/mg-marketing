@@ -49,10 +49,6 @@
     study.addEventListener('pointerdown', e => { if (e.target === study) study.close(); });
   }
 
-  /* Phones: a part's own page (/about, /work ...) ends with that part. Contact follows it only on wider screens; on a phone
-     it filled a whole further screen, as if the home page carried on. It has its own page in the menu. */
-  if (matchMedia('(max-width: 760px)').matches && $$('main > .sec').length === 2) $('#contact')?.remove();
-
   /* Section colours and side index */
   const sections = $$('.sec');
   // Layout ruler: the right edge of the header logo. The hero's left column starts on this line (--rule in
@@ -488,8 +484,7 @@
   // hold: how much scrolling Work and the next section share (styles.css). secRect stretches it to a full screen, so the
   // hand-over plays the same whatever its length.
   const clientsSec = clientsInner?.closest('.sec');
-  // Work as the last part of its page (/work on a phone) hands over to nothing: it ends on the MG mark.
-  const readHold = () => (work && !work.nextElementSibling ? 0 : (clientsSec && -parseFloat(getComputedStyle(clientsSec).scrollMarginTop)) || stageH);
+  const readHold = () => (clientsSec && -parseFloat(getComputedStyle(clientsSec).scrollMarginTop)) || stageH;
   let hold = readHold();
   // Where a section starts and ends as seen by the reader. Work and Clients overlap by a pinned screen (styles.css).
   // frame() measures all sections once, before it changes anything, and works from that.
@@ -499,7 +494,7 @@
     const r = box(sec);
     let { top, bottom } = r;
     if (sec === clientsSec) { top += hold; if (top > 0) top *= stageH / hold; }
-    if (sec === work && hold) { bottom -= hold; if (bottom < stageH) bottom = stageH - (stageH - bottom) * stageH / hold; }
+    if (sec === work) { bottom -= hold; if (bottom < stageH) bottom = stageH - (stageH - bottom) * stageH / hold; }
     return { top, bottom };
   };
   const secTop = sec => sec.getBoundingClientRect().top + scrollY + (sec === clientsSec ? hold : 0);
