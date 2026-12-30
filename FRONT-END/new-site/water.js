@@ -23,7 +23,7 @@
   near.observe(host.closest('section') || host);
   // The files alone are fetched, quietly, from the first scroll: on a slow connection a quick scroll reached the scene
   // before its picture and showed a black screen.
-  addEventListener('scroll', () => idle(() => host.querySelectorAll('img').forEach(im => { const f = new Image(); f.fetchPriority = 'low'; f.src = im.src; })), { once: true, passive: true });
+  addEventListener('scroll', () => idle(() => host.querySelectorAll('img').forEach(im => { const f = new Image(); f.fetchPriority = 'low'; const tall = im.parentNode.querySelector('source'); f.src = tall && matchMedia(tall.media).matches ? tall.srcset : im.src; })), { once: true, passive: true });
 
   function setup() {
   const imgs = [...host.querySelectorAll('img')];

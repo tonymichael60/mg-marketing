@@ -329,7 +329,7 @@
     if (!work) return false;
     const vw = sizedW, vh = stageH, r = secRect(work), len = BRAND_VH * vh;
     const b = clamp((-r.top - (r.bottom - r.top - vh - len)) / len, 0, 1) * BRAND_END;
-    const zoomOn = seg(b, 0, 0.47) > 0;
+    const zoomOn = b > 0;
     if (zoomOn && !workPick) { mediaShift = [0, 0]; workMedia.style.transform = ''; workPick = pickWorkCard(); mediaAt = null; }
     else if (!zoomOn && workPick) dropWorkCard();
     // The card's untransformed centre: its on-screen centre less the shift applied last frame.
@@ -338,7 +338,10 @@
       mediaAt = { w: workMedia.offsetWidth, h: workMedia.offsetHeight, cx: m.left + m.width / 2 - mediaShift[0], cy: m.top + m.height / 2 - mediaShift[1] };
     }
     const { w, h, cx, cy } = mediaAt;
-    const z = smooth(seg(b, 0, 0.47)), s = 1 + (Math.max(vw / w, vh / h) * 1.04 - 1) * z;
+    // On an upright screen the card reaches the sides long before the top and bottom, so it zooms sooner: the screen
+    // is covered before the water turns pale (a dark strip showed along the bottom).
+    const zoomEnd = vh > vw ? 0.35 : 0.47;
+    const z = smooth(seg(b, 0, zoomEnd)), s = 1 + (Math.max(vw / w, vh / h) * 1.04 - 1) * z;
     mediaShift = [(vw / 2 - cx) * z, (vh / 2 - cy) * z];
     workMedia.style.transform = z ? `translate(${mediaShift[0].toFixed(1)}px, ${mediaShift[1].toFixed(1)}px) scale(${s.toFixed(4)})` : '';
     // Corners square off as it grows, and the phone card row stops clipping it.
