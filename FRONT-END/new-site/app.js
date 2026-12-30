@@ -18,7 +18,38 @@
   const enquiry = $('#enquiry');
   if (enquiry?.showModal) {
     const form = $('form', enquiry);
-    $$('[data-enquire]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); enquiry.showModal(); }));
+    const note = $('.enquiry__note', enquiry), alt = $('.enquiry__alt', enquiry);
+    // Sending straight to the inbox: the server says whether it can, and Turnstile (Cloudflare's check against bots, loaded
+    // only once the form is opened) gives the token it asks for. Until both are there the visitor's email app is used.
+    let widget = null, asked = false, waiting = null;
+    const token = () => window.turnstile.getResponse(widget) || new Promise((ok, no) => { waiting = ok; setTimeout(no, 20000, new Error('no token')); });
+    const prepare = async () => {
+      if (asked) return;
+      asked = true;
+      try {
+        const { sitekey } = await (await fetch('/api/enquiry')).json();
+        if (!sitekey) return;
+        await new Promise((ok, no) => body.appendChild(Object.assign(document.createElement('script'), { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', onload: ok, onerror: no })));
+        widget = window.turnstile.render($('.enquiry__check', enquiry), { sitekey, theme: 'dark', appearance: 'interaction-only', callback: t => { waiting?.(t); waiting = null; } });
+        note.textContent = 'Email goes straight to us. WhatsApp opens with your details filled in: press send there.';
+      } catch { asked = false; }
+    };
+    const sendMail = async f => {
+      alt.disabled = true; alt.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(f), token: await token() }) });
+        const out = await res.json();
+        if (!res.ok) throw Object.assign(new Error(out.error), { shown: res.status < 500 });
+        form.reset();
+        note.textContent = 'Thank you. Your enquiry is sent, and we will get back to you soon.';
+      } catch (e) {
+        note.textContent = `${e.shown ? e.message : 'It could not be sent just now.'} You can also send it on WhatsApp.`;
+      }
+      note.classList.add('is-said');
+      alt.disabled = false; alt.textContent = 'Send by email';
+      window.turnstile.reset(widget);   // a token works once
+    };
+    $$('[data-enquire]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); enquiry.showModal(); prepare(); }));
     $('.enquiry__close', enquiry).addEventListener('click', () => enquiry.close());
     // The box fills the dialog, so a press that lands on the dialog itself is on the dimmed backdrop.
     enquiry.addEventListener('pointerdown', e => { if (e.target === enquiry) enquiry.close(); });
@@ -26,7 +57,8 @@
       e.preventDefault();
       const f = new FormData(form);
       const text = `New project enquiry\nName: ${f.get('name')}\nOrganisation: ${f.get('organisation')}\nService: ${f.get('service')}\nPhone: ${f.get('phone')}\nEmail: ${f.get('email')}`;
-      if (e.submitter?.value === 'email') location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Project enquiry: ${f.get('organisation')}`)}&body=${encodeURIComponent(text)}`;
+      if (e.submitter?.value === 'email' && widget) sendMail(f);
+      else if (e.submitter?.value === 'email') location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Project enquiry: ${f.get('organisation')}`)}&body=${encodeURIComponent(text)}`;
       else open(`https://wa.me/${form.dataset.phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     });
   }
@@ -40,9 +72,12 @@
       const a = e.target.closest('[data-case]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      // case-name-1.jpg, -2.jpg ...: each is loaded as the reader gets near it.
-      pages.replaceChildren(...Array.from({ length: Number(a.dataset.case) }, (_, i) => Object.assign(new Image(2160, 2400),
-        { className: 'case__page', loading: 'lazy', alt: i ? '' : $('img', a)?.alt || 'Case study', src: a.href.replace(/-1\.jpg$/, `-${i + 1}.jpg`) })));
+      // Saved in the portal: the first card of each project has its pictures and text (worker/render.mjs). In the static page
+      // they are case-name-1.jpg, -2.jpg ... Each picture is loaded as the reader gets near it.
+      const own = $$('.work__set [data-pages]').find(x => x.href === a.href);
+      const pics = own ? JSON.parse(own.dataset.pages) : Array.from({ length: Number(a.dataset.case) }, (_, i) => ({ src: a.href.replace(/-1\.jpg$/, `-${i + 1}.jpg`), w: 2160, h: 2400 }));
+      pages.replaceChildren(...pics.map((p, i) => Object.assign(new Image(p.w, p.h), { className: 'case__page', loading: 'lazy', alt: i ? '' : $('img', own || a)?.alt || 'Case study', src: p.src })));
+      if (own?.dataset.text) pages.append(Object.assign(document.createElement('p'), { className: 'case__text', textContent: own.dataset.text }));
       study.showModal(); study.scrollTop = 0;
     });
     $('.case__close', study).addEventListener('click', () => study.close());
@@ -301,7 +336,8 @@
     const setUp = () => {
       $$('.work__set.is-copy', workRow).forEach(s => s.remove());
       if (!phone.matches) { workRow.scrollLeft = 0; return; }
-      for (let i = 0; i < 2; i++) {
+      // Two copies, or more when there are too few cards to fill the screen.
+      for (let i = 0, n = Math.max(2, Math.ceil(innerWidth / workSet.getBoundingClientRect().width) + 1); i < n; i++) {
         const copy = workSet.cloneNode(true);
         copy.classList.add('is-copy');
         copy.setAttribute('aria-hidden', 'true');

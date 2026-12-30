@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<!-- Generated from index.html by scripts/new-site-pages.mjs: edit that script, not this file. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Our work | MediaGroots</title>
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="/assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <!-- Waiting screen for a slow or failing connection: the MG logo on dark (#wait, first thing in the body), drawn from this page
+       alone. While it is there the rest of the page is hidden, so the bare unstyled page never shows. The logo waits 0.3s, so
+       a normal load never flashes it, and after 10s a line says it is still trying. -->
+  <style>
+    html { background: #000B18; }
+    #wait { display: none; }
+    .is-js #wait { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; }
+    .is-js #wait ~ * { display: none !important; }
+    #wait svg { width: min(76vw, 438px); fill: currentColor; animation: wait-in 0.5s ease 0.3s both, wait-breathe 1.8s ease-in-out 0.8s infinite alternate; }
+    #wait p { position: absolute; bottom: 14%; margin: 0; font: 15px/1.5 system-ui, sans-serif; opacity: 0.7; animation: wait-in 0.5s ease 10s backwards; }
+    @keyframes wait-in { from { opacity: 0; } }
+    @keyframes wait-breathe { to { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { #wait svg { animation: none; } }
+  </style>
+  <script>document.documentElement.classList.add('is-js');</script>
+</head>
+<body>
+  <div id="wait" role="status" aria-label="Loading"><svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg><p>Slow connection, still loading…</p></div>
+  <!-- In the body on purpose: a stylesheet in the head keeps the browser from drawing anything, the logo above included. -->
+  <link rel="stylesheet" href="/styles.css?v=ee6ce2c66a">
+  <!-- Opening, once per visit (kept for the browser tab), and again on a computer refresh. Desktop, home page: the header bubble forms and spreads and bursts
+       out of the header bar over the complete page (html.nav-intro, app.js); other desktop pages just fade in. Phones and
+       tablets have no header bar: a loading screen with the glass MG mark covers the page until the fonts, the mark and a
+       short minimum have passed, then it fades away (html.m-load). Timeouts keep the page from ever staying hidden.
+       Kept after the stylesheet on purpose: it measures the screen, which before the styles are in can make a browser
+       draw the bare page. -->
+  <script>(function () { var h = document.documentElement, home = /\/(index\.html)?$/.test(location.pathname); if (home) h.classList.add('is-home');
+    /* This runs once styles.css has arrived or failed (--css is set in it). Failed: keep the logo and ask again every 3s; once
+       it is in, start the page afresh, now with the file at hand. */
+    if (!getComputedStyle(h).getPropertyValue('--css')) {
+      var again = function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = document.querySelector('link[rel="stylesheet"]').href;
+        l.onload = function () { location.reload(); }; l.onerror = function () { l.remove(); setTimeout(again, 3000); }; document.head.appendChild(l); };
+      setTimeout(again, 1000); return;
+    }
+    document.getElementById('wait').remove();
+    var seen = false, wide = innerWidth > 1180;
+    if (wide && !home) return;
+    try { seen = sessionStorage.getItem('mg-opened') === '1'; sessionStorage.setItem('mg-opened', '1'); } catch (e) {}
+    /* On a computer a refresh plays it again: the header shows "MG marketing." first, then the buttons. */
+    var nav = performance.getEntriesByType('navigation')[0];
+    if (wide && nav && nav.type === 'reload') seen = false;
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (wide) { h.classList.add('nav-intro'); setTimeout(function () { h.classList.remove('nav-intro'); }, 6000); return; }
+    h.classList.add('m-load'); var t0 = Date.now(), over = false;
+    var done = function () { if (over) return; over = true; h.classList.add('m-out', 'm-opened'); setTimeout(function () { h.classList.remove('m-load', 'm-out'); }, 700); };
+    var ready = function () { setTimeout(done, Math.max(0, 1200 - (Date.now() - t0))); };
+    var logo = new Image(); logo.src = '/assets/mg-glass.webp';
+    addEventListener('DOMContentLoaded', function () { Promise.all([document.fonts.load('700 1em Urbanist'), document.fonts.load('400 1em Manrope'), logo.decode()]).then(ready, ready); });
+    setTimeout(done, 5000);
+  })();</script>
+  <!-- Ambient layers: drifting colour aura and film grain, tinted per section by app.js. -->
+  <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="top__logo" href="/" aria-label="MediaGroots home">
+      <img src="/assets/mg-logo.png" alt="" width="1208" height="160">
+    </a>
+    <!-- The menu as a header bar on wide screens; below 1180px it folds back into the Menu button and overlay. -->
+    <nav class="top__nav" aria-label="Sections">
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/work" aria-current="page">Work</a>
+      <a href="/clients">Clients</a>
+      <a href="/faq">FAQ</a>
+    </nav>
+    <div class="top__end">
+      <a class="top__chat" href="#contact">Let’s chat <span aria-hidden="true">→</span></a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
+    </div>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Main" hidden>
+    <!-- Each part of the site also has its own page (generated from this file by scripts/new-site-pages.mjs). -->
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/services">Services</a></li>
+      <li><a href="/work" aria-current="page">Work</a></li>
+      <li><a href="/clients">Clients</a></li>
+      <li><a href="/faq">FAQ</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <!-- Side index: which section is in view. -->
+  <aside class="index"><span class="index__bar" aria-hidden="true"><i></i></span><ol aria-hidden="true"></ol><a class="index__top" href="#home" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg><span>Top</span></a></aside>
+
+  <main>
+    <section class="sec project" id="project" data-label="Project" data-bg="#000B18" data-fg="light" data-aura="#0052A2,#02386E,#4d8fd6">
+      <div class="project__in">
+        <a class="project__back" href="/work">← All work</a>
+        <h1>Our work</h1>
+        <div class="project__text"></div>
+        <div class="project__pages"></div>
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact" data-label="Contact" data-bg="#dbe6f7" data-fg="dark" data-aura="#b9d2f0,#dbe6f7,#9cc4ef">
+      <p class="contact__tag">( Next step )</p>
+      <div class="contact__row">
+        <h2 class="contact__title">Let’s grow<br><i>together</i></h2>
+        <div class="contact__side">
+          <p>Tell us where you want to be in twelve months. We map the roots that get you there, then grow it with you.</p>
+          <a data-enquire class="btn btn--solid" href="mailto:mediagroots@gmail.com">Start a project <span aria-hidden="true">→</span></a>
+          <ul class="contact__details">
+            <li><b>Email</b><a href="mailto:mediagroots@gmail.com">mediagroots@gmail.com</a></li>
+            <li><b>Phone</b><a href="tel:+919544195766">+91 95441 95766</a></li>
+            <li><b>Office</b><span>Thodupuzha, Kerala, India</span></li>
+            <li><b>Serving</b><span>Kochi · Mumbai · Bangalore · Mysore · Delhi · Dubai &amp; UAE · UK · Canada</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="contact__tagline">Growth rooted with <i>strategy</i></p>
+      <div class="contact__foot">
+        <div class="crew" aria-hidden="true"></div>
+        <ul class="contact__social"><li><a href="https://www.instagram.com/mediagroots.marketing" target="_blank" rel="noopener me">Instagram</a></li><li><a href="https://www.linkedin.com/company/mediagroots/" target="_blank" rel="noopener me">LinkedIn</a></li></ul>
+        <p class="contact__copy">© 2026 MediaGroots. All rights reserved.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- A work card opens its case study here, over the page, to scroll through: nothing is downloaded. Each case study
+       is its PDF cut into sharp pictures, top to bottom: swift scripts/pdf-pages.swift file.pdf new-site/assets/case-name
+       prints how many there are, which goes in the card's data-case. -->
+  <dialog class="case" id="case" aria-label="Case study">
+    <button class="case__close" type="button" aria-label="Close">×</button>
+    <div class="case__pages"></div>
+  </dialog>
+
+  <!-- "Start a project" enquiry. "Send by email" goes straight to the inbox (worker/enquiry.mjs); where that is not set up or
+       fails, and for WhatsApp, the answers open as a ready message in the visitor's own app. -->
+  <dialog class="enquiry" id="enquiry" aria-labelledby="enquiry-title">
+    <div class="enquiry__box">
+      <button class="enquiry__close" type="button" aria-label="Close">×</button>
+      <p class="enquiry__tag">( Start a project )</p>
+      <h2 class="enquiry__title" id="enquiry-title">Tell us about your brand</h2>
+      <form class="enquiry__form" data-phone="919544195766" data-email="mediagroots@gmail.com">
+        <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Organisation name<input name="organisation" autocomplete="organization" required maxlength="120"></label>
+        <label class="enquiry__wide">Service needed
+          <select name="service" required>
+            <option value="" disabled selected>Choose a service</option>
+            <option>Google Ads</option>
+            <option>Meta Ads</option>
+            <option>SEO and AEO</option>
+            <option>Conversion API and tracking</option>
+            <option>AI automation</option>
+            <option>Website development</option>
+            <option>App development</option>
+            <option>AI video and content</option>
+            <option>Not sure yet</option>
+          </select>
+        </label>
+        <label>Contact number<input name="phone" type="tel" autocomplete="tel" required pattern="\+?[0-9 \(\)\-]{7,20}" title="7 to 20 digits, spaces allowed"></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+        <button class="btn btn--solid" value="whatsapp">Send on WhatsApp <span aria-hidden="true">→</span></button>
+        <button class="enquiry__alt" value="email">Send by email</button>
+        <div class="enquiry__check"></div>
+        <p class="enquiry__note" role="status">WhatsApp or your email app opens with your details filled in. Press send there.</p>
+      </form>
+    </div>
+  </dialog>
+
+
+  <script src="/water.js?v=9e8cdedc2b" defer></script>
+  <script src="/app.js?v=20d0981298" defer></script>
+  <script src="/crew.js?v=4cba92b375" defer></script>
+</body>
+</html>

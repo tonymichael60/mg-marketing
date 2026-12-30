@@ -155,9 +155,36 @@ for (const page of pages) {
   fs.writeFileSync(path.join(dir, '404.html'), html);
 }
 
+// project.html: the page of one project. The Worker fills in the project and serves it at /work/its-name (worker/render.mjs);
+// on its own it is an empty shell, so it is not for search engines.
+{
+  const shell = `    <section class="sec project" id="project" data-label="Project" data-bg="#000B18" data-fg="light" data-aura="#0052A2,#02386E,#4d8fd6">
+      <div class="project__in">
+        <a class="project__back" href="/work">← All work</a>
+        <h1>Our work</h1>
+        <div class="project__text"></div>
+        <div class="project__pages"></div>
+      </div>
+    </section>`;
+  let html = `${before}  <main>\n${shell}\n\n${section('contact')}\n${after}`
+    .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, '<title>Our work | MediaGroots</title>\n  <meta name="robots" content="noindex">');
+  html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="/"');
+  html = replaceOnce(html, '<a href="/" aria-current="page">Home</a>', '<a href="/">Home</a>')
+    .replaceAll('<a href="/work">', '<a href="/work" aria-current="page">')
+    .replace(/((?:href|src)="|logo\.src = ')(?=assets\/|[\w-]+\.(?:js|css)\?)/g, '$1/');
+  html = replaceOnce(html, '<html lang="en">', '<html lang="en">\n<!-- Generated from index.html by scripts/new-site-pages.mjs: edit that script, not this file. -->');
+  fs.writeFileSync(path.join(dir, 'project.html'), html);
+}
+
+// up.html (the admin portal) is written by hand; only its ?v= are set here.
+{
+  const file = path.join(dir, 'up.html');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/"\/([\w-]+\.(?:js|css))\?v=\w+"/g, (_, f) => `"/${f}?v=${fileVersion(path.join(dir, f))}"`));
+}
+
 // robots.txt, sitemap.xml, llms.txt
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(dir, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.entries(PAGES).map(([k, p]) => `  <url><loc>${p.path ? abs(p.path) : SITE + '/'}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>${k === 'index' ? '1.0' : k === 'services' || k === 'contact' ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(dir, 'llms.txt'), `# MediaGroots\n\n> Digital marketing and growth studio based in Thodupuzha, Kerala, India. We serve brands in Kochi, Mumbai, Bangalore, Mysore, Delhi, Dubai and the UAE, the UK, Canada and across India.\n\n## Services\n${SERVICES.map(([n, d]) => `- ${n}: ${d}`).join('\n')}\n\n## Pages\n${Object.values(PAGES).map(p => `- [${p.name}](${p.path ? abs(p.path) : SITE + '/'}): ${p.desc.replace('{phone}', BIZ.phoneShown)}`).join('\n')}\n\n## Contact\n- Email: ${BIZ.email}\n- Phone: ${BIZ.phoneShown}\n- Instagram: ${BIZ.instagram}\n- LinkedIn: ${BIZ.linkedin}\n`);
-console.log(`Wrote ${pages.length} pages, 404.html, robots.txt, sitemap.xml and llms.txt to new-site/.`);
+console.log(`Wrote ${pages.length} pages, 404.html, project.html, robots.txt, sitemap.xml and llms.txt to new-site/.`);

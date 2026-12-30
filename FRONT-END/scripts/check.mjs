@@ -9,7 +9,7 @@ import {fileVersion} from './file-version.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const name = 'new-site', dir = path.join(root, name);
 const problems = [], pages = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
-const isLocal = u => u && !/^([a-z]+:|\/\/|#|%23)/i.test(u); // %23 is a # inside an inline SVG
+const isLocal = u => u && !/^([a-z]+:|\/\/|#|%23|\/cdn-cgi\/)/i.test(u); // %23 is a # inside an inline SVG; /cdn-cgi/ is Cloudflare's own
 // Pages are linked without .html (/about), which is the address the host serves them at.
 const exists = u => { const p = decodeURIComponent(u.split(/[?#]/)[0]); return p === '/' || fs.existsSync(path.join(dir, p)) || fs.existsSync(path.join(dir, `${p}.html`)); };
 

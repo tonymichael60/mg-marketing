@@ -467,7 +467,7 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 /* Phones: the light inside each logo tile stays still (it gave every tile layers of its own), and the 3.5% film grain is off. */
 @media (max-width: 760px) { .logo-track li::before { animation: none; } .grain { display: none; } }
 /* Phones: two sets of five logos already cover the screen and loop; the other two would be 30 more animated tiles. */
-@media (max-width: 760px) { .logo-track { --n: 5 !important; } .logo-track li:nth-child(n + 11) { display: none; } }
+@media (max-width: 760px) { .logo-track { --n: var(--pn, 5) !important; } .logo-track:not([data-live]) li:nth-child(n + 11), .logo-track .is-wide { display: none; } }
 @media (max-width: 760px) { .logo-track li { width: 132px; height: 72px; margin-right: 12px; } .logo-rows { gap: 0; } .clients { padding: 100px 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-track, .logo-track li::before, .crew__station *, .crew__guy--desk *, .crew__guy--board * { animation: none !important; } .logo-row { overflow-x: auto; } }
 
@@ -724,6 +724,10 @@ html:has(.enquiry[open]) { overflow: hidden; }
 .enquiry__wide, .enquiry__note { grid-column: 1 / -1; }
 .enquiry__form .btn { justify-content: center; border: 0; color: #fff; font-family: var(--sans); cursor: pointer; border-radius: 999px; }
 .enquiry__alt { min-height: 48px; border: 1px solid rgba(244, 242, 234, 0.3); border-radius: 999px; background: none; color: inherit; font: 500 16px var(--sans); cursor: pointer; }
+.enquiry__note.is-said { font-size: 16px; font-weight: 600; color: #fff; }
+.enquiry__check { grid-column: 1 / -1; }
+.enquiry__check:empty { display: none; }
+.enquiry__alt:disabled { opacity: 0.6; cursor: default; }
 .enquiry__note { margin: 0; font-size: 13px; color: rgba(244, 242, 234, 0.55); }
 @media (max-width: 560px) { .enquiry__form { grid-template-columns: 1fr; } }
 
@@ -771,4 +775,16 @@ html:has(.case[open]) { overflow: hidden; }
 .case { width: min(1080px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-height: none; padding: 0; border: 0; border-radius: 16px; overflow: auto; overscroll-behavior: contain; background: #000b18; color: #f4f2ea; }
 .case::backdrop { background: rgba(0, 6, 16, 0.8); }
 .case__page { display: block; width: 100%; height: auto; }
+.case__text { max-width: 70ch; margin: 0 auto; padding: 48px 24px 64px; font-size: 18px; line-height: 1.6; white-space: pre-line; }
+
+/* A project's own page (/work/name; project.html, filled in by worker/render.mjs). */
+.project { padding-top: 140px; }
+.project__in { max-width: 1080px; margin: 0 auto; }
+.project__back { display: inline-block; padding: 10px 0; color: var(--muted); text-decoration: none; }
+.project__back:hover { color: var(--fg); }
+.project h1 { margin: 12px 0 28px; font-size: clamp(36px, 5vw, 72px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.project__text { max-width: 70ch; margin-bottom: 40px; font-size: 18px; line-height: 1.6; color: var(--muted); }
+.project__text p { white-space: pre-line; }
+.project__pages { overflow: hidden; border-radius: 16px; }
+.project__pages img { display: block; width: 100%; height: auto; }
 .case__close { position: sticky; top: 12px; float: right; z-index: 1; width: 44px; height: 44px; margin: 12px 12px -68px 0; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(0, 11, 24, 0.8); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }

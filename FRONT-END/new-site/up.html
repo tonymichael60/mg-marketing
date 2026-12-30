@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | MediaGroots</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/up.css?v=d636406eb6">
+</head>
+<body>
+  <!-- The admin portal at /up: projects and client logos. The Worker (worker/index.mjs) serves it to signed-in admins only. -->
+  <header class="bar">
+    <img src="/assets/mg-logo.png" alt="MediaGroots" width="1208" height="160">
+    <h1>Admin</h1>
+    <nav><a href="/" target="_blank" rel="noopener">View site</a><a href="/cdn-cgi/access/logout">Sign out</a></nav>
+  </header>
+  <main>
+    <div class="tabs" role="group" aria-label="What to edit">
+      <button type="button" data-tab="projects" aria-pressed="true">Projects</button>
+      <button type="button" data-tab="clients" aria-pressed="false">Client logos</button>
+    </div>
+    <div class="head"><p id="hint"></p><button type="button" class="main" id="add">Add project</button></div>
+    <p id="status" role="status"></p>
+    <ul id="list"></ul>
+  </main>
+
+  <dialog id="project" aria-labelledby="project-title">
+    <form method="dialog">
+      <h2 id="project-title">Add project</h2>
+      <label>Project name<input name="title" required maxlength="90" placeholder="Padathil Stays website"></label>
+      <div class="field">
+        <span id="cover-label">Main picture</span>
+        <p class="tip">Shown on the card. Wide pictures fit best (3:2, 1600 × 1067 or larger); others are cropped to the middle.</p>
+        <div class="cover" id="cover"></div>
+        <label class="pick">Choose picture<input type="file" id="cover-file" accept="image/*" aria-describedby="cover-label"></label>
+      </div>
+      <div class="field">
+        <span id="pages-label">Case study</span>
+        <p class="tip">A PDF, or pictures in reading order. Long pages are cut into pieces so they load quickly.</p>
+        <ol class="pages" id="pages"></ol>
+        <label class="pick">Add PDF or pictures<input type="file" id="pages-file" accept="application/pdf,image/*" multiple aria-describedby="pages-label"></label>
+      </div>
+      <label>Text <small>(optional)</small><textarea name="summary" rows="4" maxlength="5000" placeholder="A few lines about the work. Also used as the description in Google."></textarea></label>
+      <label class="check"><input type="checkbox" name="visible" checked> Show on the site</label>
+      <p class="error" role="alert"></p>
+      <div class="foot"><button type="button" class="cancel">Cancel</button><button class="main" value="save">Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="client" aria-labelledby="client-title">
+    <form method="dialog">
+      <h2 id="client-title">Add client logo</h2>
+      <label>Client name<input name="name" required maxlength="80" placeholder="Aroma Prime"></label>
+      <div class="field">
+        <span id="logo-label">Logo</span>
+        <p class="tip">PNG, SVG or JPG. The site shows every logo in white, as in this preview.</p>
+        <div class="logo" id="logo"></div>
+        <label class="pick">Choose logo<input type="file" id="logo-file" accept="image/*" aria-describedby="logo-label"></label>
+        <label class="check" id="cut" hidden><input type="checkbox"> Remove the plain background</label>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="foot"><button type="button" class="cancel">Cancel</button><button class="main" value="save">Save</button></div>
+    </form>
+  </dialog>
+
+  <noscript>The admin portal needs JavaScript.</noscript>
+  <script type="module" src="/up.js?v=dc301b0bb4"></script>
+</body>
+</html>

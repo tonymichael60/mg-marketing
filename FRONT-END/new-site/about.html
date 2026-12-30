@@ -41,7 +41,7 @@
 <body>
   <div id="wait" role="status" aria-label="Loading"><svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg><p>Slow connection, still loading…</p></div>
   <!-- In the body on purpose: a stylesheet in the head keeps the browser from drawing anything, the logo above included. -->
-  <link rel="stylesheet" href="styles.css?v=8d7fc3b369">
+  <link rel="stylesheet" href="styles.css?v=ee6ce2c66a">
   <!-- Opening, once per visit (kept for the browser tab), and again on a computer refresh. Desktop, home page: the header bubble forms and spreads and bursts
        out of the header bar over the complete page (html.nav-intro, app.js); other desktop pages just fade in. Phones and
        tablets have no header bar: a loading screen with the glass MG mark covers the page until the fonts, the mark and a
@@ -204,7 +204,8 @@
     <div class="case__pages"></div>
   </dialog>
 
-  <!-- "Start a project" enquiry. The site has no server: the answers go out as a ready message on WhatsApp or email. -->
+  <!-- "Start a project" enquiry. "Send by email" goes straight to the inbox (worker/enquiry.mjs); where that is not set up or
+       fails, and for WhatsApp, the answers open as a ready message in the visitor's own app. -->
   <dialog class="enquiry" id="enquiry" aria-labelledby="enquiry-title">
     <div class="enquiry__box">
       <button class="enquiry__close" type="button" aria-label="Close">×</button>
@@ -231,14 +232,15 @@
         <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
         <button class="btn btn--solid" value="whatsapp">Send on WhatsApp <span aria-hidden="true">→</span></button>
         <button class="enquiry__alt" value="email">Send by email</button>
-        <p class="enquiry__note">WhatsApp or your email app opens with your details filled in. Press send there.</p>
+        <div class="enquiry__check"></div>
+        <p class="enquiry__note" role="status">WhatsApp or your email app opens with your details filled in. Press send there.</p>
       </form>
     </div>
   </dialog>
 
 
   <script src="water.js?v=9e8cdedc2b" defer></script>
-  <script src="app.js?v=e8c7833548" defer></script>
+  <script src="app.js?v=20d0981298" defer></script>
   <script src="crew.js?v=4cba92b375" defer></script>
 </body>
 </html>
