@@ -734,26 +734,21 @@ html:has(.enquiry[open]) { overflow: hidden; }
   .hero__glass { width: calc(var(--h) * 4.3); right: calc(var(--pad-r) + var(--h) * 1.4 - var(--h) * 4.3 * 0.1597); }
 }
 
-/* Work with a few projects (one .work__set): no loop, the cards stand centred at the row's card size, uncropped. */
-.work__track:has(> .work__set:only-child) { width: 100%; justify-content: center; animation: none; }
-.work__cards:has(.work__set:only-child) { width: calc(100vw - var(--wl, 0px) - var(--pad-r)); }
-.work__set:only-child { gap: clamp(16px, 2vw, 32px); }
-.work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { margin: 0; }
-.work__cards:has(.work__set:only-child) .work__img { aspect-ratio: 3 / 2; }
-.work__cards:has(.work__set:only-child) .work__row { -webkit-mask-image: none; mask-image: none; }
+/* Work with a few projects (the second set is .work__set--loop): above phone size there is no loop, the cards stand
+   centred, uncropped. Phones keep the sliding row of large portrait cards. */
 .work__card h3 small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
-.work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { width: min(26vw, 430px); }
-@media (max-width: 1180px) { .work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { width: 28vw; } }
-/* Phones: a list, picture beside name, so three fit the pinned screen. The zooming picture is as wide as a list picture. */
-@media (max-width: 760px) {
-  .work__set:only-child { flex-direction: column; align-items: center; }
-  .work__cards:has(.work__set:only-child) .work__card { width: calc(100vw - 2 * var(--pad)); }
-  .work__cards:has(.work__set:only-child) .work__media { width: calc((100vw - 2 * var(--pad)) * 0.46); }
-  .work__set:only-child .work__card a { display: flex; align-items: center; gap: 14px; }
-  .work__set:only-child .work__img { flex: 0 0 46%; border-radius: 12px; }
-  .work__set:only-child .work__card h3 { margin: 0; font-size: 16px; line-height: 1.25; }
-  .work__set:only-child .work__card h3 small { font-size: 12px; }
+@media (min-width: 761px) {
+  .work__set--loop { display: none; }
+  .work__track:has(> .work__set--loop) { width: 100%; justify-content: center; animation: none; }
+  .work__cards:has(.work__set--loop) { width: calc(100vw - var(--wl, 0px) - var(--pad-r)); }
+  .work__cards:has(.work__set--loop) .work__set:first-child { gap: clamp(16px, 2vw, 32px); }
+  .work__cards:has(.work__set--loop) :is(.work__card, .work__media) { width: min(26vw, 430px); margin: 0; }
+  .work__cards:has(.work__set--loop) .work__img { aspect-ratio: 3 / 2; }
+  .work__cards:has(.work__set--loop) .work__row { -webkit-mask-image: none; mask-image: none; }
 }
+@media (min-width: 761px) and (max-width: 1180px) { .work__cards:has(.work__set--loop) :is(.work__card, .work__media) { width: 28vw; } }
+/* Three cards go round in half the time six did, so the row slides at the same pace. */
+@media (max-width: 760px) { .work__track:has(> .work__set--loop) { animation-duration: 30s; } }
 
 /* Case study viewer (dialog in index.html, opened by app.js): the whole case study, scrolled inside the box. */
 html:has(.case[open]) { overflow: hidden; }
