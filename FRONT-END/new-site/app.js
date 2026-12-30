@@ -14,6 +14,23 @@
   /* Every page shares this script; the home page has all the sections, the other pages one or two. Each
      section's behaviour below runs only when that section is on the page. */
 
+  /* "Start a project" opens the enquiry form (index.html). Without this script the links keep working as links. */
+  const enquiry = $('#enquiry');
+  if (enquiry?.showModal) {
+    const form = $('form', enquiry);
+    $$('[data-enquire]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); enquiry.showModal(); }));
+    $('.enquiry__close', enquiry).addEventListener('click', () => enquiry.close());
+    // The box fills the dialog, so a press that lands on the dialog itself is on the dimmed backdrop.
+    enquiry.addEventListener('pointerdown', e => { if (e.target === enquiry) enquiry.close(); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const text = `New project enquiry\nName: ${f.get('name')}\nOrganisation: ${f.get('organisation')}\nService: ${f.get('service')}\nPhone: ${f.get('phone')}\nEmail: ${f.get('email')}`;
+      if (e.submitter?.value === 'email') location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Project enquiry: ${f.get('organisation')}`)}&body=${encodeURIComponent(text)}`;
+      else open(`https://wa.me/${form.dataset.phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    });
+  }
+
   /* Section colours and side index */
   const sections = $$('.sec');
   // Layout ruler: the right edge of the header logo. The hero's left column starts on this line (--rule in
@@ -472,7 +489,7 @@
   // One continuous scroll through the whole page: no stops at section ends and no automatic jumps into the
   // next section. Every pinned scene plays straight from the scroll position.
   addEventListener('wheel', e => {
-    if (e.ctrlKey || Math.abs(e.deltaY) < 1 || !menu.hidden) return;
+    if (e.ctrlKey || Math.abs(e.deltaY) < 1 || !menu.hidden || enquiry?.open) return;
     const dir = Math.sign(e.deltaY);
     // Scrolling the other way during a glide (back-to-top, client names) takes over straight away.
     if (gliding && dir !== gliding.dir) cancelGlide();
