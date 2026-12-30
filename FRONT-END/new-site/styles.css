@@ -466,8 +466,8 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 .sec.is-asleep :is(.services__pin, .crew) { visibility: hidden; }
 /* Phones: the light inside each logo tile stays still (it gave every tile layers of its own), and the 3.5% film grain is off. */
 @media (max-width: 760px) { .logo-track li::before { animation: none; } .grain { display: none; } }
-/* Phones: two sets of six logos already cover the screen and loop; the other two were 36 more animated tiles. */
-@media (max-width: 760px) { .logo-track { --n: 6 !important; } .logo-track li:nth-child(n + 13) { display: none; } }
+/* Phones: two sets of five logos already cover the screen and loop; the other two would be 30 more animated tiles. */
+@media (max-width: 760px) { .logo-track { --n: 5 !important; } .logo-track li:nth-child(n + 11) { display: none; } }
 @media (max-width: 760px) { .logo-track li { width: 132px; height: 72px; margin-right: 12px; } .logo-rows { gap: 0; } .clients { padding: 100px 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-track, .logo-track li::before, .crew__station *, .crew__guy--desk *, .crew__guy--board * { animation: none !important; } .logo-row { overflow-x: auto; } }
 
@@ -733,3 +733,31 @@ html:has(.enquiry[open]) { overflow: hidden; }
   .hero { --h: max(60px, min(5.89vw, 9.42vh)); --g4: max(12px, calc(var(--h) / 6.854)); padding-top: calc(var(--h) * 0.96); padding-bottom: max(48px, calc(var(--h) * 0.62)); }
   .hero__glass { width: calc(var(--h) * 4.3); right: calc(var(--pad-r) + var(--h) * 1.4 - var(--h) * 4.3 * 0.1597); }
 }
+
+/* Work with a few projects (one .work__set): no loop, the cards stand centred at the row's card size, uncropped. */
+.work__track:has(> .work__set:only-child) { width: 100%; justify-content: center; animation: none; }
+.work__cards:has(.work__set:only-child) { width: calc(100vw - var(--wl, 0px) - var(--pad-r)); }
+.work__set:only-child { gap: clamp(16px, 2vw, 32px); }
+.work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { margin: 0; }
+.work__cards:has(.work__set:only-child) .work__img { aspect-ratio: 3 / 2; }
+.work__cards:has(.work__set:only-child) .work__row { -webkit-mask-image: none; mask-image: none; }
+.work__card h3 small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { width: min(26vw, 430px); }
+@media (max-width: 1180px) { .work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { width: 28vw; } }
+/* Phones: a list, picture beside name, so three fit the pinned screen. The zooming picture is as wide as a list picture. */
+@media (max-width: 760px) {
+  .work__set:only-child { flex-direction: column; align-items: center; }
+  .work__cards:has(.work__set:only-child) .work__card { width: calc(100vw - 2 * var(--pad)); }
+  .work__cards:has(.work__set:only-child) .work__media { width: calc((100vw - 2 * var(--pad)) * 0.46); }
+  .work__set:only-child .work__card a { display: flex; align-items: center; gap: 14px; }
+  .work__set:only-child .work__img { flex: 0 0 46%; border-radius: 12px; }
+  .work__set:only-child .work__card h3 { margin: 0; font-size: 16px; line-height: 1.25; }
+  .work__set:only-child .work__card h3 small { font-size: 12px; }
+}
+
+/* Case study viewer (dialog in index.html, opened by app.js): the whole case study, scrolled inside the box. */
+html:has(.case[open]) { overflow: hidden; }
+.case { width: min(1080px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-height: none; padding: 0; border: 0; border-radius: 16px; overflow: auto; overscroll-behavior: contain; background: #000b18; color: #f4f2ea; }
+.case::backdrop { background: rgba(0, 6, 16, 0.8); }
+.case__page { display: block; width: 100%; height: auto; }
+.case__close { position: sticky; top: 12px; float: right; z-index: 1; width: 44px; height: 44px; margin: 12px 12px -68px 0; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(0, 11, 24, 0.8); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }

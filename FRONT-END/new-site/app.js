@@ -31,6 +31,22 @@
     });
   }
 
+  /* Work cards open their case study over the page. Without this script the link opens the picture itself. */
+  const study = $('#case');
+  if (study?.showModal) {
+    const pages = $('.case__pages', study);
+    $$('[data-case]').forEach(a => a.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      // case-name-1.jpg, -2.jpg ...: each is loaded as the reader gets near it.
+      pages.replaceChildren(...Array.from({ length: Number(a.dataset.case) }, (_, i) => Object.assign(new Image(2160, 2400),
+        { className: 'case__page', loading: 'lazy', alt: i ? '' : $('img', a)?.alt || 'Case study', src: a.href.replace(/-1\.jpg$/, `-${i + 1}.jpg`) })));
+      study.showModal(); study.scrollTop = 0;
+    }));
+    $('.case__close', study).addEventListener('click', () => study.close());
+    study.addEventListener('pointerdown', e => { if (e.target === study) study.close(); });
+  }
+
   /* Section colours and side index */
   const sections = $$('.sec');
   // Layout ruler: the right edge of the header logo. The hero's left column starts on this line (--rule in
@@ -503,7 +519,7 @@
   // One continuous scroll through the whole page: no stops at section ends and no automatic jumps into the
   // next section. Every pinned scene plays straight from the scroll position.
   addEventListener('wheel', e => {
-    if (e.ctrlKey || Math.abs(e.deltaY) < 1 || !menu.hidden || enquiry?.open) return;
+    if (e.ctrlKey || Math.abs(e.deltaY) < 1 || !menu.hidden || $('dialog[open]')) return;
     const dir = Math.sign(e.deltaY);
     // Scrolling the other way during a glide (back-to-top, client names) takes over straight away.
     if (gliding && dir !== gliding.dir) cancelGlide();

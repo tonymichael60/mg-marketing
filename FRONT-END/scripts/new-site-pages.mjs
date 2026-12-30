@@ -39,7 +39,7 @@ const PAGES = {
   services: {path: 'services',  name: 'Services', title: 'SEO, Google Ads, Meta Ads & AI Automation | MediaGroots',
              desc: 'SEO, Google Ads, Meta Ads, Conversion API tracking, AI automation, website development and app development from one team in Kerala.'},
   work:     {path: 'work',      name: 'Work',     title: 'Website & Campaign Portfolio | MediaGroots',
-             desc: 'Recent websites, landing pages and web apps built by MediaGroots, including Mindly, Railroad.ai, Hydraoo, Grand Regatta, Jesko Jets and PACE.'},
+             desc: 'Recent MediaGroots work: websites for Padathil Stays and Orchid Spell Bee, and branding with lead generation for Conztek Academy in Kochi.'},
   clients:  {path: 'clients',   name: 'Clients',  title: 'Trusted by 100+ Brands | MediaGroots Marketing',
              desc: 'From family businesses to fast-growing academies, 100+ brands trust MediaGroots with their digital marketing, websites and automation.'},
   faq:      {path: 'faq',       name: 'FAQ',      title: 'Digital Marketing FAQ: Costs, SEO, Tracking | MediaGroots',
