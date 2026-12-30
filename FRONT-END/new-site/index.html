@@ -40,7 +40,7 @@
 <body>
   <div id="wait" role="status" aria-label="Loading"><svg viewBox="172 333 1589 806" aria-hidden="true"><path d="M172 333H291L966 750L1642 333H1761V553L966 1042L419 712V1139L172 1002Z"/><path d="M1065 1090L1322 931V1015H1624V816H1508L1706 694H1761V1139H1065Z"/></svg><p>Slow connection, still loading…</p></div>
   <!-- In the body on purpose: a stylesheet in the head keeps the browser from drawing anything, the logo above included. -->
-  <link rel="stylesheet" href="styles.css?v=1b0025bf76">
+  <link rel="stylesheet" href="styles.css?v=2c76d94bf8">
   <!-- Opening, once per visit (kept for the browser tab), and again on a computer refresh. Desktop, home page: the header bubble forms and spreads and bursts
        out of the header bar over the complete page (html.nav-intro, app.js); other desktop pages just fade in. Phones and
        tablets have no header bar: a loading screen with the glass MG mark covers the page until the fonts, the mark and a
@@ -270,29 +270,25 @@
         <div class="work__head">
           <h2>Latest <em>work</em></h2>
         </div>
-        <!-- Project row. Computers and tablets: the projects stand centred, side by side. Phones: large portrait cards
-             sliding in a loop, which needs the set twice (work__set--loop is the phone-only copy). To show another project,
-             add its card to both sets and its picture to .work__media below; its -tall.jpg (3:4) is the phone picture.
-             Four or more do not fit side by side: then drop the work__set--loop class and the row loops everywhere. -->
+        <!-- Project row. The projects stand centred, side by side; on phones they are large cards the reader swipes sideways.
+             To show another, add its card to this set, its picture to .work__media and a dot to .work__dots below. Four or
+             more do not fit side by side: then repeat the set (aria-hidden="true", links tabindex="-1") and the row slides
+             in a loop above phone size, pausing while the pointer is on it. -->
         <div class="work__cards">
           <div class="work__row">
             <div class="work__track">
               <div class="work__set">
-                <article class="work__card"><a data-case="9" href="/assets/case-padathil-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><picture><source media="(max-width: 760px)" srcset="assets/work-padathil-tall.jpg" width="960" height="1280"><img src="assets/work-padathil.jpg" alt="Padathil Stays website designed and built by MediaGroots" loading="lazy" width="1600" height="1067"></picture></figure><h3>Padathil Stays website <small>View case study</small></h3></a></article>
-                <article class="work__card"><a data-case="9" href="/assets/case-orchid-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><picture><source media="(max-width: 760px)" srcset="assets/work-orchid-tall.jpg" width="960" height="1280"><img src="assets/work-orchid.jpg" alt="Orchid Spell Bee website designed and built by MediaGroots" loading="lazy" width="1600" height="1067"></picture></figure><h3>Orchid Spell Bee website <small>View case study</small></h3></a></article>
-                <article class="work__card"><a data-case="8" href="/assets/case-conztek-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><picture><source media="(max-width: 760px)" srcset="assets/work-conztek-tall.jpg" width="960" height="1280"><img src="assets/work-conztek.jpg" alt="Conztek Academy branding and lead generation by MediaGroots" loading="lazy" width="1600" height="1067"></picture></figure><h3>Conztek Academy branding <small>View case study</small></h3></a></article>
-              </div>
-              <div class="work__set work__set--loop" aria-hidden="true">
-                <article class="work__card"><a tabindex="-1" data-case="9" href="/assets/case-padathil-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><picture><source media="(max-width: 760px)" srcset="assets/work-padathil-tall.jpg" width="960" height="1280"><img src="assets/work-padathil.jpg" alt="" loading="lazy" width="1600" height="1067"></picture></figure><h3>Padathil Stays website <small>View case study</small></h3></a></article>
-                <article class="work__card"><a tabindex="-1" data-case="9" href="/assets/case-orchid-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><picture><source media="(max-width: 760px)" srcset="assets/work-orchid-tall.jpg" width="960" height="1280"><img src="assets/work-orchid.jpg" alt="" loading="lazy" width="1600" height="1067"></picture></figure><h3>Orchid Spell Bee website <small>View case study</small></h3></a></article>
-                <article class="work__card"><a tabindex="-1" data-case="8" href="/assets/case-conztek-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><picture><source media="(max-width: 760px)" srcset="assets/work-conztek-tall.jpg" width="960" height="1280"><img src="assets/work-conztek.jpg" alt="" loading="lazy" width="1600" height="1067"></picture></figure><h3>Conztek Academy branding <small>View case study</small></h3></a></article>
+                <article class="work__card"><a data-case="9" href="/assets/case-padathil-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><img src="assets/work-padathil.jpg" alt="Padathil Stays website designed and built by MediaGroots" loading="lazy" width="1600" height="1067"></figure><h3>Padathil Stays website <small>View case study</small></h3></a></article>
+                <article class="work__card"><a data-case="9" href="/assets/case-orchid-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><img src="assets/work-orchid.jpg" alt="Orchid Spell Bee website designed and built by MediaGroots" loading="lazy" width="1600" height="1067"></figure><h3>Orchid Spell Bee website <small>View case study</small></h3></a></article>
+                <article class="work__card"><a data-case="8" href="/assets/case-conztek-1.jpg" target="_blank" rel="noopener"><figure class="work__img"><img src="assets/work-conztek.jpg" alt="Conztek Academy branding and lead generation by MediaGroots" loading="lazy" width="1600" height="1067"></figure><h3>Conztek Academy branding <small>View case study</small></h3></a></article>
               </div>
             </div>
           </div>
+          <div class="work__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
           <!-- The zooming card. Hidden until the end of Work: then it is placed exactly over the project card nearest
                the centre of the screen, takes that project's picture, and zooms into the MG scene with the water
                effect (water.js). Add each new project picture here too. -->
-          <div class="work__img work__media" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="assets/work-padathil-tall.jpg" width="960" height="1280"><img src="assets/work-padathil.jpg" alt="" loading="lazy" width="1600" height="1067"></picture><picture><source media="(max-width: 760px)" srcset="assets/work-orchid-tall.jpg" width="960" height="1280"><img src="assets/work-orchid.jpg" alt="" loading="lazy" width="1600" height="1067"></picture><picture><source media="(max-width: 760px)" srcset="assets/work-conztek-tall.jpg" width="960" height="1280"><img src="assets/work-conztek.jpg" alt="" loading="lazy" width="1600" height="1067"></picture></div>
+          <div class="work__img work__media" aria-hidden="true"><img src="assets/work-padathil.jpg" alt="" loading="lazy" width="1600" height="1067"><img src="assets/work-orchid.jpg" alt="" loading="lazy" width="1600" height="1067"><img src="assets/work-conztek.jpg" alt="" loading="lazy" width="1600" height="1067"></div>
         </div>
         <!-- After the cards: the MG mark sweeps up and the screen turns pale. -->
         <div class="work__brand">
@@ -474,8 +470,8 @@
   </dialog>
 
 
-  <script src="water.js?v=8d1b312eec" defer></script>
-  <script src="app.js?v=e6392d7a29" defer></script>
+  <script src="water.js?v=9e8cdedc2b" defer></script>
+  <script src="app.js?v=751a8a44b8" defer></script>
   <script src="crew.js?v=4cba92b375" defer></script>
 </body>
 </html>
