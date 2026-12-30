@@ -746,18 +746,19 @@ html:has(.enquiry[open]) { overflow: hidden; }
   .work__cards:has(.work__set:only-child) .work__row { -webkit-mask-image: none; mask-image: none; }
 }
 @media (min-width: 761px) and (max-width: 1180px) { .work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { width: 28vw; } }
-/* Phones: the reader swipes the cards sideways, each one stopping in line with the heading. The whole picture shows, as
-   on a computer; the row runs from edge to edge, and up and down swipes still scroll the page. */
+/* Phones: the cards drift sideways on their own and the reader can swipe them at any time (app.js moves the row and adds
+   the copies that make it endless). The whole picture shows, as on a computer; the row runs from edge to edge, and up
+   and down swipes still scroll the page. Heading and cards stand centred between the header and the bottom of the
+   visible screen (svh: with the address bar showing). */
 @media (max-width: 760px) {
-  .work__pin { padding-top: max(110px, 25vh); }
+  .work__pin { justify-content: center; padding-top: 78px; padding-bottom: calc(100vh - 100svh); }
   .work__cards { width: 100vw; margin-left: calc(-1 * var(--pad)); }
-  .work__row { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
+  .work__row { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
   .work__row::-webkit-scrollbar { display: none; }
   .work__track { animation: none; }
-  .work__set { gap: 14px; padding: 0 var(--pad); }
-  .work__set[aria-hidden] { display: none; }
+  .work__set { gap: 14px; padding-right: 14px; }
+  .work__set[aria-hidden]:not(.is-copy) { display: none; }
   .work__card, .work__media { width: 84vw; margin: 0; }
-  .work__card { scroll-snap-align: start; }
   .work__img { aspect-ratio: 3 / 2; }
   .work__card h3 { font-size: 22px; }
   .work__dots { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
