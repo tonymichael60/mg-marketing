@@ -734,21 +734,36 @@ html:has(.enquiry[open]) { overflow: hidden; }
   .hero__glass { width: calc(var(--h) * 4.3); right: calc(var(--pad-r) + var(--h) * 1.4 - var(--h) * 4.3 * 0.1597); }
 }
 
-/* Work with a few projects (the second set is .work__set--loop): above phone size there is no loop, the cards stand
-   centred, uncropped. Phones keep the sliding row of large portrait cards. */
+/* Work with a few projects (one .work__set): above phone size there is no loop, the cards stand centred, uncropped. */
 .work__card h3 small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.work__dots { display: none; }
 @media (min-width: 761px) {
-  .work__set--loop { display: none; }
-  .work__track:has(> .work__set--loop) { width: 100%; justify-content: center; animation: none; }
-  .work__cards:has(.work__set--loop) { width: calc(100vw - var(--wl, 0px) - var(--pad-r)); }
-  .work__cards:has(.work__set--loop) .work__set:first-child { gap: clamp(16px, 2vw, 32px); }
-  .work__cards:has(.work__set--loop) :is(.work__card, .work__media) { width: min(26vw, 430px); margin: 0; }
-  .work__cards:has(.work__set--loop) .work__img { aspect-ratio: 3 / 2; }
-  .work__cards:has(.work__set--loop) .work__row { -webkit-mask-image: none; mask-image: none; }
+  .work__track:has(> .work__set:only-child) { width: 100%; justify-content: center; animation: none; }
+  .work__cards:has(.work__set:only-child) { width: calc(100vw - var(--wl, 0px) - var(--pad-r)); }
+  .work__set:only-child { gap: clamp(16px, 2vw, 32px); }
+  .work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { width: min(26vw, 430px); margin: 0; }
+  .work__cards:has(.work__set:only-child) .work__img { aspect-ratio: 3 / 2; }
+  .work__cards:has(.work__set:only-child) .work__row { -webkit-mask-image: none; mask-image: none; }
 }
-@media (min-width: 761px) and (max-width: 1180px) { .work__cards:has(.work__set--loop) :is(.work__card, .work__media) { width: 28vw; } }
-/* Three cards go round in half the time six did, so the row slides at the same pace. */
-@media (max-width: 760px) { .work__track:has(> .work__set--loop) { animation-duration: 30s; } }
+@media (min-width: 761px) and (max-width: 1180px) { .work__cards:has(.work__set:only-child) :is(.work__card, .work__media) { width: 28vw; } }
+/* Phones: the reader swipes the cards sideways, each one stopping in line with the heading. The whole picture shows, as
+   on a computer; the row runs from edge to edge, and up and down swipes still scroll the page. */
+@media (max-width: 760px) {
+  .work__pin { padding-top: max(110px, 25vh); }
+  .work__cards { width: 100vw; margin-left: calc(-1 * var(--pad)); }
+  .work__row { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
+  .work__row::-webkit-scrollbar { display: none; }
+  .work__track { animation: none; }
+  .work__set { gap: 14px; padding: 0 var(--pad); }
+  .work__set[aria-hidden] { display: none; }
+  .work__card, .work__media { width: 84vw; margin: 0; }
+  .work__card { scroll-snap-align: start; }
+  .work__img { aspect-ratio: 3 / 2; }
+  .work__card h3 { font-size: 22px; }
+  .work__dots { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
+  .work__dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.3); transition: width 0.3s var(--ease), background 0.3s; }
+  .work__dots i.is-on { width: 24px; background: #fff; }
+}
 
 /* Case study viewer (dialog in index.html, opened by app.js): the whole case study, scrolled inside the box. */
 html:has(.case[open]) { overflow: hidden; }

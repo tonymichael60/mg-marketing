@@ -1,6 +1,6 @@
 // Builds a page for each part of the new site from new-site/index.html, so the home page stays the single source:
-// each page is the whole home page with its own <head> and <h1>; app.js starts it at its section, so scrolling
-// carries on to the rest. Run after editing new-site/index.html:
+// each page is the home page's shell (head, header, menu, side index, badge, scripts) with only its own section,
+// followed by the Contact section as a closing call to action. Run after editing new-site/index.html:
 //   npm run pages
 // It also sets the ?v= on each script and stylesheet from the file's contents, so run it after editing those too.
 import fs from 'node:fs';
@@ -100,12 +100,12 @@ home = home.replace(/"([\w-]+\.(?:js|css))\?v=\w+"/g, (_, f) => `"${f}?v=${fileV
 fs.writeFileSync(path.join(dir, 'index.html'), home);
 
 const pages = [
-  {file: 'about.html', key: 'about', id: 'home'},
-  {file: 'services.html', key: 'services', id: 'services'},
-  {file: 'work.html', key: 'work', id: 'work'},
-  {file: 'clients.html', key: 'clients', id: 'clients'},
-  {file: 'faq.html', key: 'faq', id: 'faq'},
-  {file: 'contact.html', key: 'contact', id: 'contact'},
+  {file: 'about.html', key: 'about', ids: ['home']},
+  {file: 'services.html', key: 'services', ids: ['services']},
+  {file: 'work.html', key: 'work', ids: ['work']},
+  {file: 'clients.html', key: 'clients', ids: ['clients']},
+  {file: 'faq.html', key: 'faq', ids: ['faq']},
+  {file: 'contact.html', key: 'contact', ids: []},
 ];
 
 function section(id) {
@@ -121,15 +121,13 @@ function replaceOnce(html, from, to) {
 const [before, rest] = home.split('  <main>');
 const after = rest.slice(rest.indexOf('  </main>'));
 for (const page of pages) {
-  let html = withSeo(home, page.key, home);
-  // One <h1> per page: the page's own section heading. About is the hero, which has it already.
-  if (page.id !== 'home') {
-    html = html.replace(/<h1( class="hero__title"[^>]*)>([\s\S]*?)<\/h1>/, '<h2$1>$2</h2>');
-    const own = section(page.id);
-    html = replaceOnce(html, own, page.key === 'services'
-      ? replaceOnce(own, '<p class="services__note">Ten disciplines. One plan. One team.</p>', '<h1 class="services__note">Ten disciplines. One plan. One team.</h1>')
-      : own.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/, '<h1$1>$2</h1>'));
-  }
+  const sections = [...page.ids, 'contact'].map(section).join('\n\n');
+  let html = withSeo(`${before}  <main>\n${sections}\n${after}`, page.key, home);
+  // One <h1> per page: the page's own heading (the home page has it in the hero).
+  if (page.key === 'services') html = replaceOnce(html, '<p class="services__note">Ten disciplines. One plan. One team.</p>', '<h1 class="services__note">Ten disciplines. One plan. One team.</h1>');
+  else if (page.key !== 'about') html = html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/, '<h1$1>$2</h1>');
+  html = replaceOnce(html, '<a class="top__logo" href="#home"', '<a class="top__logo" href="/"');
+  if (!page.ids.includes('work')) html = html.replaceAll('href="#work"', 'href="/work"');
   html = replaceOnce(html, '<a href="/" aria-current="page">Home</a>', '<a href="/">Home</a>');
   const link = `<a href="/${page.key}">`;
   html = replaceOnce(html, link, link) // must exist

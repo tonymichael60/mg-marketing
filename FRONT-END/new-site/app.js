@@ -244,9 +244,6 @@
   const veil = document.createElement('div');
   veil.className = 'jump-veil';
   body.appendChild(veil);
-  /* Every part has its own address (/about, /work ...) and each of them serves the whole page: a link jumps to its
-     section and puts the address in the bar, so scrolling carries on from there. About is the hero. */
-  const PARTS = { '/': 'home', '/about': 'home', '/services': 'services', '/work': 'work', '/clients': 'clients', '/faq': 'faq', '/contact': 'contact' };
   const jump = target => {
     const y = secTop(target);
     if (reduce) { scrollTo({ top: y, behavior: 'instant' }); return; }
@@ -259,20 +256,15 @@
       requestAnimationFrame(() => veil.classList.remove('is-on'));
     }, 260);
   };
-  const markCurrent = () => $$('.top__nav a, #menu a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === location.pathname));
-  $$('.top a, #menu a').forEach(a => a.addEventListener('click', e => {
-    const href = a.getAttribute('href');
-    const id = href.startsWith('#') ? href.slice(1) : PARTS[href];
-    const target = id && document.getElementById(id);
-    // A new tab or window, or a section this page does not have (404): the browser follows the link.
+  // Links to a section of this page: the logo, "Let's chat", "See our work". Left to the browser, the jump is lost among the
+  // pinned scenes. The service names, "Back to top" and "Start a project" have their own handling.
+  $$('a[href^="#"]:not([data-enquire], [data-i], .index__top)').forEach(a => a.addEventListener('click', e => {
+    const target = document.getElementById(a.getAttribute('href').slice(1));
     if (!target || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    const path = href.startsWith('/') ? href : id === 'home' ? '/' : `/${id}`;
-    if (location.pathname !== path) history.pushState(null, '', path);
-    markCurrent();
+    setMenu(false);
     jump(target);
   }));
-  addEventListener('popstate', () => { const target = document.getElementById(PARTS[location.pathname]); if (target) { markCurrent(); jump(target); } });
   $$('.index__top').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     if (reduce) scrollTo({ top: 0, behavior: 'instant' }); else glide(0, Math.min(1600, 700 + scrollY * 0.04));
@@ -290,12 +282,18 @@
   const BRAND_VH = 0.95, BRAND_END = 0.68;
   const workPin = $('.work__pin'), workMedia = $('.work__media'), workCards = $('.work__cards');
   // Everything but the zooming picture fades as it zooms.
-  const workSide = [$('.work__head'), $('.work__track')].filter(Boolean);
+  const workSide = [$('.work__head'), $('.work__track'), $('.work__dots')].filter(Boolean);
   const workTrack = $('.work__track'), workPics = $$('.work__media img').map(im => im.getAttribute('src'));
   // At the start of the scene: stop the row, find the project card (with a picture) nearest the centre of the
   // screen, put the zooming card exactly over it with the same picture, and hide the card itself, so that card
   // is the one that grows. Undone when the page scrolls back above the scene.
   let workPick = null;
+  // Phones: the dots under the cards follow the reader's swipe.
+  const workRow = $('.work__row'), workDots = $$('.work__dots i');
+  workRow?.addEventListener('scroll', () => {
+    const at = Math.round(workRow.scrollLeft / Math.max(1, workRow.scrollWidth - workRow.clientWidth) * (workDots.length - 1));
+    workDots.forEach((d, i) => d.classList.toggle('is-on', i === at));
+  }, { passive: true });
   function pickWorkCard() {
     const box = workCards.getBoundingClientRect(), mid = innerWidth / 2;
     let best = null, bestD = Infinity;
@@ -697,13 +695,4 @@
   rest();
   addEventListener('resize', request);
   frame();
-
-  // Opened at a part's own address: start at that section. A refresh or Back keeps the browser's own position.
-  const first = !location.hash && PARTS[location.pathname] !== 'home' && document.getElementById(PARTS[location.pathname]);
-  if (first && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
-    const go = () => { scrollTo({ top: secTop(first), behavior: 'instant' }); frame(); return scrollY; };
-    const at = go();
-    // Sizes can still settle while pictures and fonts arrive: line up again, unless the reader has moved.
-    if (document.readyState !== 'complete') addEventListener('load', () => { if (Math.abs(scrollY - at) < 2) go(); }, { once: true });
-  }
 })();
