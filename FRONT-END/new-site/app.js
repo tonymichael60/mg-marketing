@@ -35,17 +35,23 @@
   const study = $('#case');
   if (study?.showModal) {
     const pages = $('.case__pages', study);
-    $$('[data-case]').forEach(a => a.addEventListener('click', e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    // Listened for on the row, so the copies of the cards made for phones open theirs too.
+    $('.work__row')?.addEventListener('click', e => {
+      const a = e.target.closest('[data-case]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       // case-name-1.jpg, -2.jpg ...: each is loaded as the reader gets near it.
       pages.replaceChildren(...Array.from({ length: Number(a.dataset.case) }, (_, i) => Object.assign(new Image(2160, 2400),
         { className: 'case__page', loading: 'lazy', alt: i ? '' : $('img', a)?.alt || 'Case study', src: a.href.replace(/-1\.jpg$/, `-${i + 1}.jpg`) })));
       study.showModal(); study.scrollTop = 0;
-    }));
+    });
     $('.case__close', study).addEventListener('click', () => study.close());
     study.addEventListener('pointerdown', e => { if (e.target === study) study.close(); });
   }
+
+  /* Phones: a part's own page (/about, /work ...) ends with that part. Contact follows it only on wider screens; on a phone
+     it filled a whole further screen, as if the home page carried on. It has its own page in the menu. */
+  if (matchMedia('(max-width: 760px)').matches && $$('main > .sec').length === 2) $('#contact')?.remove();
 
   /* Section colours and side index */
   const sections = $$('.sec');
@@ -288,12 +294,57 @@
   // screen, put the zooming card exactly over it with the same picture, and hide the card itself, so that card
   // is the one that grows. Undone when the page scrolls back above the scene.
   let workPick = null;
-  // Phones: the dots under the cards follow the reader's swipe.
-  const workRow = $('.work__row'), workDots = $$('.work__dots i');
-  workRow?.addEventListener('scroll', () => {
-    const at = Math.round(workRow.scrollLeft / Math.max(1, workRow.scrollWidth - workRow.clientWidth) * (workDots.length - 1));
-    workDots.forEach((d, i) => d.classList.toggle('is-on', i === at));
-  }, { passive: true });
+  /* Phones: the row of cards drifts sideways on its own and can be swiped at any time; it carries on shortly after the
+     reader lets go. The set is there three times and the row is kept in the middle one, so it never ends either way. */
+  const workRow = $('.work__row'), workDots = $$('.work__dots i'), workSet = $('.work__set');
+  if (workRow && workSet) {
+    const phone = matchMedia('(max-width: 760px)'), SPEED = 34, REST = 2200;   // pixels a second; pause after a swipe, ms
+    let span = 0, pad = 0, pos = 0, held = false, restUntil = 0, last = 0, shown = false, raf = 0;
+    const setPos = x => { pos = x; workRow.scrollLeft = x; };
+    const measure = () => { span = workSet.getBoundingClientRect().width; pad = parseFloat(getComputedStyle(workPin).paddingLeft) || 0; };
+    const setUp = () => {
+      $$('.work__set.is-copy', workRow).forEach(s => s.remove());
+      if (!phone.matches) { workRow.scrollLeft = 0; return; }
+      for (let i = 0; i < 2; i++) {
+        const copy = workSet.cloneNode(true);
+        copy.classList.add('is-copy');
+        copy.setAttribute('aria-hidden', 'true');
+        $$('a', copy).forEach(a => { a.tabIndex = -1; });
+        $$('.work__img', copy).forEach(f => { f.style.visibility = ''; });
+        workSet.after(copy);
+      }
+      measure();
+      setPos(span - pad);   // the first card in line with the heading
+    };
+    const step = now => {
+      raf = shown && phone.matches ? requestAnimationFrame(step) : 0;
+      const dt = Math.min(50, now - last); last = now;
+      const at = workRow.scrollLeft;
+      // Not where the drift left it: the reader is swiping, or the row is still gliding from a swipe.
+      if (Math.abs(at - pos) > 1.5) { pos = at; restUntil = now + REST; }
+      if (held || now < restUntil - REST + 150) return;
+      // Back into the middle set, by exactly one set, so nothing is seen to move.
+      if (pos >= span * 2 - pad) setPos(pos - span); else if (pos < span - pad) setPos(pos + span);
+      if (!reduce && now >= restUntil && !workPick && !$('dialog[open]')) setPos(pos + SPEED * dt / 1000);
+    };
+    const hold = v => () => { held = v; restUntil = performance.now() + REST; };
+    workRow.addEventListener('touchstart', hold(true), { passive: true });
+    ['touchend', 'touchcancel'].forEach(t => workRow.addEventListener(t, hold(false), { passive: true }));
+    // The dots follow the card at the front.
+    workRow.addEventListener('scroll', () => {
+      if (!span) return;
+      const n = workDots.length, i = Math.round((workRow.scrollLeft + pad) / (span / n)) % n;
+      workDots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+    }, { passive: true });
+    new IntersectionObserver(([e]) => {
+      shown = e.isIntersecting;
+      if (shown && !raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    }).observe(workRow);
+    phone.addEventListener('change', () => { setUp(); if (shown && !raf) raf = requestAnimationFrame(step); });
+    let w = innerWidth;
+    addEventListener('resize', () => { if (innerWidth === w || !phone.matches) return; w = innerWidth; const k = (pos + pad) / span; measure(); setPos(k * span - pad); });
+    setUp();
+  }
   function pickWorkCard() {
     const box = workCards.getBoundingClientRect(), mid = innerWidth / 2;
     let best = null, bestD = Infinity;
@@ -437,7 +488,8 @@
   // hold: how much scrolling Work and the next section share (styles.css). secRect stretches it to a full screen, so the
   // hand-over plays the same whatever its length.
   const clientsSec = clientsInner?.closest('.sec');
-  const readHold = () => (clientsSec && -parseFloat(getComputedStyle(clientsSec).scrollMarginTop)) || stageH;
+  // Work as the last part of its page (/work on a phone) hands over to nothing: it ends on the MG mark.
+  const readHold = () => (work && !work.nextElementSibling ? 0 : (clientsSec && -parseFloat(getComputedStyle(clientsSec).scrollMarginTop)) || stageH);
   let hold = readHold();
   // Where a section starts and ends as seen by the reader. Work and Clients overlap by a pinned screen (styles.css).
   // frame() measures all sections once, before it changes anything, and works from that.
@@ -447,7 +499,7 @@
     const r = box(sec);
     let { top, bottom } = r;
     if (sec === clientsSec) { top += hold; if (top > 0) top *= stageH / hold; }
-    if (sec === work) { bottom -= hold; if (bottom < stageH) bottom = stageH - (stageH - bottom) * stageH / hold; }
+    if (sec === work && hold) { bottom -= hold; if (bottom < stageH) bottom = stageH - (stageH - bottom) * stageH / hold; }
     return { top, bottom };
   };
   const secTop = sec => sec.getBoundingClientRect().top + scrollY + (sec === clientsSec ? hold : 0);
@@ -555,7 +607,9 @@
     if (!gliding) sections.forEach((s, i) => { const r = secRect(s); if (r.top <= mid && r.bottom > mid && !(s.style.opacity && +s.style.opacity < 0.5)) setSection(i); });
 
     // Reveals
-    for (const el of $$('[data-reveal]:not(.is-in)')) if (el.getBoundingClientRect().top < innerHeight * 0.88) el.classList.add('is-in');
+    // At the very end of the page everything shows: what sits lowest there can come no further up the screen.
+    const hiddenYet = $$('[data-reveal]:not(.is-in)'), atEnd = hiddenYet.length && scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    for (const el of hiddenYet) if (atEnd || el.getBoundingClientRect().top < innerHeight * 0.88) el.classList.add('is-in');
 
 
   // Services: only while it is near the screen, plus one last pass on the way out.
