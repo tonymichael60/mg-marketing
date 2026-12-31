@@ -27,7 +27,7 @@
       if (asked) return;
       asked = true;
       try {
-        const { sitekey } = await (await fetch('/api/enquiry')).json();
+        const { sitekey } = await (await fetch('/enquiry/send')).json();
         if (!sitekey) return;
         await new Promise((ok, no) => body.appendChild(Object.assign(document.createElement('script'), { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', onload: ok, onerror: no })));
         widget = window.turnstile.render($('.enquiry__check', enquiry), { sitekey, theme: 'dark', appearance: 'interaction-only', callback: t => { waiting?.(t); waiting = null; } });
@@ -37,7 +37,7 @@
     const sendMail = async f => {
       alt.disabled = true; alt.textContent = 'Sending…';
       try {
-        const res = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(f), token: await token() }) });
+        const res = await fetch('/enquiry/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(f), token: await token() }) });
         const out = await res.json();
         if (!res.ok) throw Object.assign(new Error(out.error), { shown: res.status < 500 });
         form.reset();

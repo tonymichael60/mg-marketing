@@ -1,4 +1,5 @@
 // "Start a project": the answers go straight to the business inbox. Cloudflare Turnstile keeps bots out.
+// It is at /enquiry/send, not under /api/: on mediagroots.com that belongs to another system (Frappe).
 //   GET   tells the form whether sending works, with the public Turnstile key
 //   POST  { name, organisation, service, phone, email, token }
 // Until it is set up (README.md) the form opens the visitor's own email app, as it did before.

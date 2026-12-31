@@ -3,7 +3,7 @@
 //   /work/<name>         a page for each project
 //   /media/<file>        pictures uploaded in the portal
 //   /up                  the admin portal, for signed-in admins only (access.mjs, admin.mjs)
-//   /api/enquiry         the "Start a project" form (enquiry.mjs)
+//   /enquiry/send        the "Start a project" form (enquiry.mjs)
 import { isAdmin } from './access.mjs';
 import { admin } from './admin.mjs';
 import { enquiry } from './enquiry.mjs';
@@ -14,9 +14,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url), path = url.pathname;
     if (path === '/up' || path.startsWith('/up/')) return portal(request, env, path);
-    if (path === '/api/enquiry') return enquiry(request, env);
+    if (path === '/enquiry/send') return enquiry(request, env);
     if (path.startsWith('/media/')) return media(request, env, ctx, path);
-    if (path.startsWith('/api/') || !['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(request);
+    if (!['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(request);
 
     // The database being unreachable must never take the site down: the static page is served as it is.
     const site = await readSite(env).catch(e => { console.error('content not read:', e.message); return null; });
