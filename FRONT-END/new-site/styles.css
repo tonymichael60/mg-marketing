@@ -823,3 +823,20 @@ html:has(.case[open]) { overflow: hidden; }
 .crew__guy.is-dancing .crew__head { animation: crew-dance-head 3.6s steps(1) infinite; }
 @keyframes crew-pose { 0% { opacity: 1; } 12.5% { opacity: 0; } }
 @keyframes crew-dance-head { 0% { transform: translateY(0px); } 12.5% { transform: translateY(0px); } 25% { transform: translateY(8px); } 37.5% { transform: translateY(8px); } 50% { transform: translateY(8px); } 62.5% { transform: translateY(4px); } 75% { transform: translateY(0px); } 87.5% { transform: translateY(0px); } }
+
+/* Phones: all of Contact on one screen, from the heading to the crew and the footer. --spare is the height a screen
+   has beyond the shortest one this fits (640px); it is shared out between the parts, so no one stretch is left empty. */
+@media (max-width: 760px) {
+  .sec.contact, .faq + .contact { --spare: max(0px, 100svh - 640px); min-height: 100svh; padding-top: calc(68px + var(--spare) * 0.1); padding-bottom: 14px; }
+  .contact__tag { display: none; }
+  .contact__row { gap: calc(10px + var(--spare) * 0.12); }
+  .contact__title { font-size: min(13vw, 6.6svh); }
+  .contact__side > p { margin-bottom: calc(10px + var(--spare) * 0.1); font-size: 14px; line-height: 1.5; }
+  .contact .btn--solid { padding-block: 11px; }
+  .contact__details { margin-top: calc(12px + var(--spare) * 0.14); gap: calc(5px + var(--spare) * 0.03); font-size: 14px; }
+  .contact__details li { padding-top: calc(5px + var(--spare) * 0.03); }
+  .contact__tagline { margin: auto 0 0; padding: 10px 0 calc(92px + var(--spare) * 0.2); font-size: 6vw; }
+  .contact__foot { padding-top: 8px; row-gap: 6px; }
+  .contact__social { font-size: 13px; }
+  .contact__copy { font-size: 11px; }
+}
