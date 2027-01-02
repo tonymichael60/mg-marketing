@@ -534,8 +534,6 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 @keyframes crew-chart { 0% { stroke-dashoffset: 80; } 60%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 80; opacity: 0; } }
 .crew__guy svg { display: block; width: 100%; height: auto; overflow: visible; transform: scaleX(var(--face, 1)); transition: transform 0.25s ease; }
 .crew__guy g { transform-box: view-box; }
-.crew__eyes { animation: crew-blink 4.6s infinite var(--blink, 0s); }
-@keyframes crew-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
 /* Walking: legs and arms swing in opposite pairs, the body bobs a little with each step. */
 .crew__guy.is-walking .crew__leg--a { animation: crew-step 0.52s ease-in-out infinite alternate; }
 .crew__guy.is-walking .crew__leg--b { animation: crew-step 0.52s ease-in-out infinite alternate-reverse; }
@@ -555,7 +553,7 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 @keyframes crew-sip { 0%, 100% { transform: rotate(10deg); } 35%, 65% { transform: rotate(148deg); } }
 .crew__guy--sip.is-busy .crew__head { animation: crew-tilt 2.6s ease-in-out infinite; }
 @keyframes crew-tilt { 35%, 65% { transform: rotate(-8deg); } }
-.crew__guy--call.is-busy .crew__arm--front { transform: rotate(-165deg); }
+.crew__guy--call.is-busy .crew__arm--front { transform: rotate(-130deg); }
 .crew__guy--call.is-busy .crew__head { animation: crew-nod 1.1s ease-in-out infinite; }
 .crew__guy--call.is-busy .crew__arm--back { animation: crew-talk 1.4s ease-in-out infinite; }
 @keyframes crew-nod { 50% { transform: rotate(5deg) translateY(1px); } }
@@ -568,6 +566,24 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 .crew__guy--carry .crew__arm--front, .crew__guy--carry.is-walking .crew__arm--front { animation: none; transform: rotate(72deg); }
 .crew__guy--carry .crew__arm--back, .crew__guy--carry.is-walking .crew__arm--back { animation: none; transform: rotate(-72deg); }
 .crew__guy--carry.is-busy .crew__body { animation: crew-bob 0.9s ease-in-out infinite alternate; }
+/* Sitting (marketing head, developers): the upper body drops onto the chair and both hands type on the lap. */
+.crew__seat, .crew__lap { display: none; }
+.crew__guy--sit.is-busy :is(.crew__seat, .crew__lap) { display: inline; }
+.crew__guy--sit.is-busy :is(.crew__legs, .crew__held) { display: none; }
+.crew__guy--sit.is-busy .crew__upper { transform: translateY(12px); }
+.crew__guy--sit.is-busy .crew__head { transform: rotate(5deg) translateY(1px); }
+.crew__guy--sit.is-busy .crew__arm--front { animation: crew-lap-f 0.3s steps(2) infinite; }
+.crew__guy--sit.is-busy .crew__arm--back { animation: crew-lap-b 0.36s steps(2) infinite; }
+@keyframes crew-lap-f { from { transform: rotate(-34deg); } to { transform: rotate(-40deg); } }
+@keyframes crew-lap-b { from { transform: rotate(-52deg); } to { transform: rotate(-58deg); } }
+/* On the phone: carried up in front while walking, and held to the ear when stopped (the call rules above). */
+.crew__guy--call.is-walking .crew__arm--front { animation: none; transform: rotate(-72deg); }
+/* Filming: the camera is held out in front and stays level while the legs walk, as a gimbal keeps it; stopped, the
+   body sinks and rises slowly through the shot. */
+.crew__guy--shoot .crew__arm--front, .crew__guy--shoot.is-walking .crew__arm--front { animation: none; transform: rotate(-58deg); }
+.crew__guy--shoot .crew__gimbal { transform: rotate(58deg); }
+.crew__guy--shoot .crew__arm--back, .crew__guy--shoot.is-walking .crew__arm--back { animation: none; transform: rotate(-30deg); }
+.crew__guy--shoot.is-busy .crew__body { animation: crew-bob 1.6s ease-in-out infinite alternate; }
 /* At a desk: both hands on the keyboard, typing, head tipped towards the screen. At the whiteboard: the marker
    arm raised to the board, drawing the growth line, the other arm at rest. */
 .crew__guy--desk .crew__arm--front { animation: crew-key-f 0.3s steps(2) infinite; }
@@ -581,7 +597,13 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 .crew__guy--wave.is-busy .crew__arm--front { animation: crew-wave 0.5s ease-in-out infinite alternate; }
 .crew__guy--wave.is-busy .crew__body { animation: crew-bob 0.5s ease-in-out infinite alternate; }
 @keyframes crew-wave { from { transform: rotate(-140deg); } to { transform: rotate(-168deg); } }
-@media (max-width: 760px) { .crew { --gw: 46px; } .contact__tagline { padding: 7vh 0 110px; } }
+@media (max-width: 760px) {
+  /* One row (crew.js): smaller figures, using nearly the whole screen width, with no desk or board. */
+  .crew { --gw: 41px; left: -12px; right: -12px; } .contact__tagline { padding: 7vh 0 110px; }
+  .crew__station { display: none; }
+  .crew__guy--desk .crew__arm { animation: none; } .crew__guy--desk .crew__arm--front, .crew__guy--desk .crew__arm--back { animation: none; }
+  .crew__say { max-width: 92px; padding: 2px 6px; font-size: 10px; }
+}
 .contact__social { margin: 0; padding: 0; list-style: none; display: flex; gap: 24px; font-size: 14px; }
 .contact__social a { text-decoration: none; }
 .contact__social a:hover { color: #0052A2; }
@@ -776,3 +798,28 @@ html:has(.case[open]) { overflow: hidden; }
 .case::backdrop { background: rgba(0, 6, 16, 0.8); }
 .case__page { display: block; width: 100%; height: auto; }
 .case__close { position: sticky; top: 12px; float: right; z-index: 1; width: 44px; height: 44px; margin: 12px 12px -68px 0; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(0, 11, 24, 0.8); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+
+/* The crew's shared moments (crew.js): what they say, how they feel, and the cash. */
+.crew__say { position: absolute; left: 50%; bottom: calc(100% + 2px); width: max-content; max-width: 130px; translate: calc(-50% + var(--dx, 0px)) 6px; padding: 4px 9px; border: 1.5px solid #0b1a2b; border-radius: 12px; background: #fff; color: #0b1a2b; font-size: 12px; font-weight: 600; line-height: 1.25; text-align: center; opacity: 0; transition: opacity 0.2s, translate 0.2s; }
+.crew__say.is-on { opacity: 1; translate: calc(-50% + var(--dx, 0px)) 0; z-index: 2; }
+.crew__guy:has(.crew__say.is-on) { z-index: 3 !important; }
+.crew__guy.is-happy .crew__body { animation: crew-bob 0.4s ease-in-out infinite alternate; }
+.crew__guy.is-tense .crew__head { animation: crew-shake 0.18s linear infinite alternate; }
+.crew__guy.is-laughing .crew__head { animation: crew-laugh 0.22s ease-in-out infinite alternate; }
+.crew__guy.is-laughing .crew__body { animation: crew-bob 0.16s ease-in-out infinite alternate; }
+.crew__guy.is-throwing .crew__held { display: none; }
+.crew__guy.is-throwing .crew__arm--front { animation: crew-throw 0.3s ease-in-out infinite alternate; }
+.crew__guy.is-throwing .crew__body { animation: crew-bob 0.3s ease-in-out infinite alternate; }
+.crew__note { position: absolute; left: -11px; top: 0; z-index: 2; width: 26px; height: 15px; border: 1.5px solid #14532d; border-radius: 2px; background: #5fce7a; box-shadow: inset 0 0 0 2px #b7efc5; color: #14532d; font: normal 800 10px/12px sans-serif; text-align: center; opacity: 0; }
+@keyframes crew-shake { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes crew-laugh { from { transform: rotate(-9deg); } to { transform: rotate(7deg) translateY(2px); } }
+@keyframes crew-throw { from { transform: rotate(-55deg); } to { transform: rotate(-115deg); } }
+@media (max-width: 760px) { .crew__say { max-width: 92px; padding: 2px 6px; font-size: 10px; } }
+/* A dance, in held poses on the beat (drawn in crew.js). The head rides down with the squats. */
+.crew__moves { display: none; }
+.crew__pose { opacity: 0; animation: crew-pose 3.6s steps(1) infinite; }
+.crew__guy.is-dancing .crew__moves { display: inline; }
+.crew__guy.is-dancing :is(.crew__legs, .crew__arm, .crew__torso) { display: none; }
+.crew__guy.is-dancing .crew__head { animation: crew-dance-head 3.6s steps(1) infinite; }
+@keyframes crew-pose { 0% { opacity: 1; } 12.5% { opacity: 0; } }
+@keyframes crew-dance-head { 0% { transform: translateY(0px); } 12.5% { transform: translateY(0px); } 25% { transform: translateY(8px); } 37.5% { transform: translateY(8px); } 50% { transform: translateY(8px); } 62.5% { transform: translateY(4px); } 75% { transform: translateY(0px); } 87.5% { transform: translateY(0px); } }
