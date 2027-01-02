@@ -14,6 +14,25 @@
   /* Every page shares this script; the home page has all the sections, the other pages one or two. Each
      section's behaviour below runs only when that section is on the page. */
 
+  /* The client logo rows can be dragged by mouse or finger. Dragging moves the row's own CSS animation along, so
+     it carries on from where it was let go. The class holds it still; calling pause() would override hover's pause. */
+  $$('.logo-track').forEach(track => {
+    const row = track.parentElement, back = track.classList.contains('logo-track--right') ? -1 : 1;
+    let x = null;
+    row.addEventListener('pointerdown', e => { if (e.button === 0) { x = e.clientX; row.setPointerCapture(e.pointerId); track.classList.add('is-drag'); } });
+    row.addEventListener('pointermove', e => {
+      const run = x !== null && track.getAnimations()[0];
+      if (!run) return;
+      // One run of the animation is half the track: the second half repeats the first, so time wraps around.
+      const time = run.effect.getTiming().duration, half = track.scrollWidth / 2;
+      run.currentTime = (((run.currentTime - back * (e.clientX - x) / half * time) % time) + time) % time;
+      x = e.clientX;
+    });
+    const drop = () => { x = null; track.classList.remove('is-drag'); };
+    row.addEventListener('pointerup', drop);
+    row.addEventListener('pointercancel', drop);
+  });
+
   /* "Start a project" opens the enquiry form (index.html). Without this script the links keep working as links. */
   const enquiry = $('#enquiry');
   if (enquiry?.showModal) {

@@ -430,7 +430,11 @@ html.m-opened .hero__foot { animation-duration: 0.9s; animation-delay: 0.25s; }
 .logo-row { padding: 6px 0 14px; }
 .logo-rows { padding: 10px 0 34px; margin-bottom: -34px; }
 /* Hovering a row pauses only that row; the other rows keep moving. */
-.logo-track:hover { animation-play-state: paused; }
+.logo-track:hover, .logo-track.is-drag { animation-play-state: paused; }
+/* Draggable: sideways moves the row, up and down still scrolls the page. */
+.logo-row { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.logo-row:active { cursor: grabbing; }
+.logo-row img { pointer-events: none; }
 .logo-track li { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: clamp(170px, 15vw, 240px); height: clamp(84px, 7vw, 112px); margin-right: 16px;
   position: relative; overflow: hidden; border-radius: 22px;
   /* Liquid water: a clear, blue-tinted pane of water. Light pools along the top and bottom edges as on a drop,
