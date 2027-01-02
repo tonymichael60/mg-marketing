@@ -350,6 +350,8 @@
       if (!span) return;
       const n = workDots.length, i = Math.round((workRow.scrollLeft + pad) / (span / n)) % n;
       workDots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+      // Swiped while the front card is already popped out: put it back and pop out the card now at the front.
+      if (workPick) { dropWorkCard(); request(); }
     }, { passive: true });
     new IntersectionObserver(([e]) => {
       shown = e.isIntersecting;
